@@ -60,6 +60,9 @@ final class IslandModel {
     var cameraPreviewOn = false
     @ObservationIgnored var toggleMicMute: () -> Void = {}
 
+    // Quota de l'abonnement Claude (5 heures, 7 jours), relayé par la ligne d'état de Claude Code.
+    var claudeUsage: ClaudeUsage?
+
     // Raccourcis Apple lancés depuis l'île (état par nom, le temps de l'exécution).
     var shortcutStates: [String: ShortcutRunState] = [:]
     @ObservationIgnored var runShortcut: (String) -> Void = { _ in }
@@ -220,6 +223,7 @@ final class IslandModel {
         case .portal: Prefs.portalInIsland && PortalService.shared.recent.map { Date().timeIntervalSince($0.date) < 15 * 60 } ?? false
         case .agents: activityVisible
         case .shortcuts: Prefs.shortcutsInIsland && !Prefs.shortcuts.isEmpty
+        case .claudeUsage: claudeUsage != nil
         }
     }
 
@@ -233,6 +237,7 @@ final class IslandModel {
         case .portal: Layout.portalShelf
         case .agents: CGFloat(agentSessions.count) * Layout.agentLine
         case .shortcuts: Layout.shortcutsRow
+        case .claudeUsage: Layout.usageLine
         }
     }
 
@@ -279,6 +284,7 @@ enum Layout {
     static let taskLine: CGFloat = 24
     static let fileShelf: CGFloat = 80
     static let shortcutsRow: CGFloat = 42
+    static let usageLine: CGFloat = 28
     static let cameraPreview: CGFloat = 150
     static let prompterWidth: CGFloat = 560
     /// Texte et commandes du prompteur, sous l'encoche.
@@ -316,6 +322,7 @@ struct Toast: Equatable, Identifiable {
         case portal(name: String, symbol: String)
         case agent(AgentEvent)
         case meeting(minutes: Int)
+        case claudeUsage(percent: Int)
     }
     let id = UUID()
     let kind: Kind
