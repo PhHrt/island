@@ -29,7 +29,7 @@ struct IslandView: View {
         .onTapGesture {
             // Un clic sur le bouton AirPlay remonte jusqu'ici : sans ce garde-fou, il refermait l'île.
             if model.isExpanded, model.ignoresIslandTap {
-                DebugLog.write("tap ignoré (popup)")
+                DebugLog.write("tap ignoré (AirPlay ou popup)")
                 return
             }
             model.isExpanded.toggle()

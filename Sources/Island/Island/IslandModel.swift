@@ -41,8 +41,8 @@ final class IslandModel {
     private var popupsOpen = 0
     private var popupStartedAt: Date?
     private var popupEndedAt: Date?
-    /// Dernier clic sur un contrôle qui ouvre une popup (bouton AirPlay).
-    @ObservationIgnored var popupButtonPressedAt: Date?
+    /// Bouton AirPlay affiché dans l'île : un clic dessus ne doit pas ouvrir ou fermer l'île.
+    @ObservationIgnored weak var airPlayButton: NSView?
 
     func beginPopup() {
         popupsOpen += 1
@@ -56,11 +56,15 @@ final class IslandModel {
         DebugLog.write("popup: fin (\(popupsOpen))")
     }
 
-    /// Vrai si un clic sur l'île doit être ignoré : une popup est ouverte, vient de se fermer,
-    /// ou le bouton AirPlay vient d'être pressé. Sinon ce clic, qui remonte jusqu'à l'île, la refermerait.
+    /// Vrai si un clic sur l'île doit être ignoré : il tombe sur le bouton AirPlay (le geste de l'île le voit
+    /// avant que la popup ne s'ouvre), une popup est ouverte, ou elle vient de se fermer.
     var ignoresIslandTap: Bool {
-        let recent: (Date?) -> Bool = { d in d.map { Date().timeIntervalSince($0) < 0.8 } ?? false }
-        return isPopupOpen || recent(popupEndedAt) || recent(popupButtonPressedAt)
+        if let b = airPlayButton, let w = b.window {
+            let rect = w.convertToScreen(b.convert(b.bounds, to: nil)).insetBy(dx: -6, dy: -6)
+            if rect.contains(NSEvent.mouseLocation) { return true }
+        }
+        let recentlyClosed = popupEndedAt.map { Date().timeIntervalSince($0) < 0.8 } ?? false
+        return isPopupOpen || recentlyClosed
     }
 
     /// Vrai tant qu'une popup est ouverte. Une popup restée « ouverte » plus de 2 minutes est ignorée,

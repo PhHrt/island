@@ -266,8 +266,8 @@ struct AirPlayButton: NSViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(model: model) }
 
     func makeNSView(context: Context) -> AVRoutePickerView {
-        let v = PressAwareRoutePicker()
-        v.onPress = { [model] in model.popupButtonPressedAt = Date() }
+        let v = AVRoutePickerView()
+        model.airPlayButton = v
         v.isRoutePickerButtonBordered = false
         v.setRoutePickerButtonColor(.secondaryLabelColor, for: .normal)
         v.setRoutePickerButtonColor(.labelColor, for: .active)
@@ -289,16 +289,6 @@ struct AirPlayButton: NSViewRepresentable {
         func routePickerViewDidEndPresentingRoutes(_ routePickerView: AVRoutePickerView) {
             MainActor.assumeIsolated { model.endPopup() }
         }
-    }
-}
-
-/// Bouton AirPlay qui signale l'appui avant que la popup ne s'ouvre.
-final class PressAwareRoutePicker: AVRoutePickerView {
-    var onPress: () -> Void = {}
-
-    override func mouseDown(with event: NSEvent) {
-        onPress()
-        super.mouseDown(with: event)
     }
 }
 
