@@ -25,6 +25,7 @@ struct AgentEventsTests {
         #expect(AgentSignal(notificationName: "dev.island.agent.activity") == .activity)
         #expect(AgentSignal(notificationName: "dev.island.agent.done") == .event(.done))
         #expect(AgentSignal(notificationName: "dev.island.agent.nope") == nil)
-        #expect(AgentSignal.allNotificationNames.count == AgentEvent.allCases.count + 1)
+        #expect(AgentSignal(notificationName: "dev.island.agent.permission") == .permission)
+        #expect(AgentSignal.allNotificationNames.count == AgentEvent.allCases.count + 2)
     }
 }

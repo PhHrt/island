@@ -9,10 +9,13 @@ import IslandCore
 final class AgentAlertProvider {
     private weak var model: IslandModel?
     private static weak var current: AgentAlertProvider?
+    private var answered: Set<String> = []
+    private var expiryTask: Task<Void, Never>?
 
     func start(model: IslandModel) {
         self.model = model
         Self.current = self
+        model.respondToPermission = { [weak self] request, decision in self?.respond(request, decision) }
         let center = CFNotificationCenterGetDarwinNotifyCenter()
         let observer = Unmanaged.passUnretained(self).toOpaque()
         for name in AgentSignal.allNotificationNames {
@@ -20,9 +23,11 @@ final class AgentAlertProvider {
                                             name as CFString, nil, .deliverImmediately)
         }
         refreshActivity()
+        refreshPermission()
     }
 
     func stop() {
+        expiryTask?.cancel()
         CFNotificationCenterRemoveEveryObserver(CFNotificationCenterGetDarwinNotifyCenter(),
                                                 Unmanaged.passUnretained(self).toOpaque())
         Self.current = nil
@@ -37,6 +42,8 @@ final class AgentAlertProvider {
         switch signal {
         case .activity:
             refreshActivity()
+        case .permission:
+            refreshPermission()
         case .event(let event):
             guard Prefs.agentAlerts, let model else { return }
             if Prefs.agentSounds {
@@ -53,6 +60,33 @@ final class AgentAlertProvider {
             return
         }
         model.agentActivity = AgentActivity.parse(data)
+    }
+
+    /// Affiche la plus ancienne demande en attente. Une demande sans réponse expire seule (le terminal reprend).
+    private func refreshPermission() {
+        guard let model else { return }
+        guard Prefs.agentPermissions else {
+            model.pendingPermission = nil
+            return
+        }
+        model.pendingPermission = PermissionRequest.pendingRequest(
+            among: AgentPermissions.loadRequests(), answered: answered, now: Date())
+        if model.pendingPermission != nil { scheduleExpiry() }
+    }
+
+    private func scheduleExpiry() {
+        expiryTask?.cancel()
+        expiryTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(PermissionRequest.timeout + 0.5))
+            guard !Task.isCancelled else { return }
+            self?.refreshPermission()
+        }
+    }
+
+    private func respond(_ request: PermissionRequest, _ decision: PermissionDecision) {
+        answered.insert(request.id)
+        AgentPermissions.respond(to: request, with: decision)
+        refreshPermission()
     }
 }
 

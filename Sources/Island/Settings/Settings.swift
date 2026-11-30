@@ -21,6 +21,7 @@ enum Prefs {
         static let agentAlerts = "agentAlerts"
         static let agentSounds = "agentSounds"
         static let agentActivity = "agentActivity"
+        static let agentPermissions = "agentPermissions"
         static let theme = "theme"
         static let screen = "screen"
         // Phase 3
@@ -79,6 +80,7 @@ enum Prefs {
             Key.agentAlerts: true,
             Key.agentSounds: true,
             Key.agentActivity: true,
+            Key.agentPermissions: true,
             Key.theme: Theme.dark.rawValue,
             Key.screen: ScreenChoice.notch.rawValue,
             Key.lockScreen: true,
@@ -108,6 +110,7 @@ enum Prefs {
     static var agentAlerts: Bool { d.bool(forKey: Key.agentAlerts) }
     static var agentSounds: Bool { d.bool(forKey: Key.agentSounds) }
     static var agentActivity: Bool { d.bool(forKey: Key.agentActivity) }
+    static var agentPermissions: Bool { d.bool(forKey: Key.agentPermissions) }
     static var theme: Theme { Theme(rawValue: d.string(forKey: Key.theme) ?? "") ?? .dark }
     static var portal: Bool { d.bool(forKey: Key.portal) }
     static var notchlessPillVisible: Bool { d.bool(forKey: Key.notchlessPillVisible) }

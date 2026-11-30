@@ -18,6 +18,7 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.agentAlerts) private var agentAlerts = true
     @AppStorage(Prefs.Key.agentSounds) private var agentSounds = true
     @AppStorage(Prefs.Key.agentActivity) private var agentActivity = true
+    @AppStorage(Prefs.Key.agentPermissions) private var agentPermissions = true
     @AppStorage(Prefs.Key.theme) private var theme = Prefs.Theme.dark.rawValue
     @AppStorage(Prefs.Key.screen) private var screen = Prefs.ScreenChoice.notch.rawValue
     @AppStorage(Prefs.Key.notchlessPillVisible) private var notchlessPill = false
@@ -69,6 +70,7 @@ struct GeneralSettings: View {
                 Toggle("Jouer un son", isOn: $agentSounds)
                     .disabled(!agentAlerts)
                 Toggle("Afficher l'activité en cours (vue ouverte)", isOn: $agentActivity)
+                Toggle("Autoriser ou refuser depuis l'île (Bash, écriture, édition, web)", isOn: $agentPermissions)
                 Text("Reçoit les signaux des hooks Claude Code : voir docs/AGENT-HOOKS.md.")
                     .font(.caption).foregroundStyle(.secondary)
             }

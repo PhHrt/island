@@ -1,7 +1,8 @@
 # Island et les agents IA : hooks Claude Code
 
 Island affiche ce que fait Claude Code (fichier lu ou modifié, commande lancée, décision attendue) dans la vue
-ouverte, et signale par un toast et un son la fin d'une tâche ou une décision attendue.
+ouverte, signale par un toast et un son la fin d'une tâche ou une décision attendue, et permet d'autoriser ou de
+refuser une action (Bash, écriture, édition, web) depuis l'île.
 Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
 
 ## Installation
@@ -16,7 +17,9 @@ Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
       { "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" } ] }
     ],
     "PreToolUse": [
-      { "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" } ] }
+      { "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" } ] },
+      { "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|WebFetch",
+        "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh permission", "timeout": 25 } ] }
     ],
     "PostToolUse": [
       { "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" } ] }
@@ -39,6 +42,19 @@ Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
 
 3. Lance Island (ou relance-la). Réglages → « Agents IA » : alertes, son, activité.
 
+## Autorisations depuis l'île
+
+Pour les outils listés dans `matcher`, le hook `permission` écrit une demande, et l'île affiche une carte
+« Autoriser » / « Refuser » en haut de la vue ouverte. La réponse part dans la sortie du hook
+(`permissionDecision` de `PreToolUse`, voir la [doc des hooks](https://code.claude.com/docs/en/hooks)).
+
+- Pas de réponse en 20 secondes, île fermée ou réglage désactivé : rien n'est décidé, et Claude Code demande
+  dans le terminal comme avant.
+- Une autorisation donnée dans l'île contourne la demande du terminal pour cet appel. Une règle `deny` de
+  `settings.json` reste prioritaire si tu en as une (à vérifier selon ta config).
+- Les lectures ne passent pas par ce hook.
+- Si tu as déjà autorisé un outil dans `settings.json`, Claude Code ne demande plus rien : l'île ne s'affichera pas.
+
 ## Test sans Claude Code
 
 ```bash
@@ -49,6 +65,9 @@ echo '{"hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_pat
 ```
 
 ## Ce qui est gardé, et où
+
+- Demandes de permission : `~/Library/Application Support/Island/agent/permissions/`, une demande et une réponse
+  par appel, supprimées dès qu'elles sont traitées ou expirées.
 
 - Signaux `done` et `attention` : seulement un nom de notification, rien d'autre.
 - Activité : `~/Library/Application Support/Island/agent/last-activity.json`, le dernier événement seulement.
@@ -64,4 +83,5 @@ echo '{"hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_pat
   une permission.
 - Seule la dernière activité est gardée : pas d'historique.
 - Codex n'est pas encore branché.
+- La carte de permission n'a pas de compte à rebours visible ; elle disparaît après 20 secondes.
 - L'activité n'apparaît que dans la vue ouverte ; la vue compacte reste inchangée.

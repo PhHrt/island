@@ -22,16 +22,20 @@ public enum AgentEvent: String, Equatable, Sendable, CaseIterable {
 public enum AgentSignal: Equatable, Sendable {
     case event(AgentEvent)
     case activity
+    case permission
 
     public static let activityNotificationName = AgentEvent.notificationPrefix + "activity"
+    public static let permissionNotificationName = AgentEvent.notificationPrefix + "permission"
 
     public static var allNotificationNames: [String] {
-        AgentEvent.allCases.map(\.notificationName) + [activityNotificationName]
+        AgentEvent.allCases.map(\.notificationName) + [activityNotificationName, permissionNotificationName]
     }
 
     public init?(notificationName: String) {
         if notificationName == Self.activityNotificationName {
             self = .activity
+        } else if notificationName == Self.permissionNotificationName {
+            self = .permission
         } else if let event = AgentEvent(notificationName: notificationName) {
             self = .event(event)
         } else {

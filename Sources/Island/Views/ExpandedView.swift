@@ -8,6 +8,11 @@ struct ExpandedView: View {
 
     var body: some View {
         VStack(spacing: 10) {
+            if let request = model.pendingPermission {
+                PermissionCard(request: request) { decision in
+                    model.respondToPermission(request, decision)
+                }
+            }
             if let np = model.nowPlaying, Prefs.showMusic {
                 PlayerView(nowPlaying: np)
                 if model.hasSyncedLyrics, let lyrics = model.lyrics {
@@ -35,6 +40,40 @@ struct ExpandedView: View {
         .padding(.horizontal, 22)
         .padding(.bottom, 14)
         .foregroundStyle(.primary)
+    }
+}
+
+/// Demande d'autorisation de Claude Code : Autoriser ou Refuser sans changer de fenêtre.
+/// Sans réponse, la demande expire et Claude Code demande dans le terminal.
+struct PermissionCard: View {
+    let request: PermissionRequest
+    let decide: (PermissionDecision) -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "hand.raised.fill")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Claude Code demande l'autorisation")
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Text(request.summary)
+                    .font(.system(size: 13, weight: .medium))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                if let project = request.project {
+                    Text(project).font(.system(size: 10.5)).foregroundStyle(.tertiary).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+            Button("Refuser") { decide(.deny) }
+                .buttonStyle(.bordered)
+            Button("Autoriser") { decide(.allow) }
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+        }
+        .controlSize(.small)
     }
 }
 
