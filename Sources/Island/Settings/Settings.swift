@@ -48,6 +48,7 @@ enum Prefs {
         static let portalInIsland = "portalInIsland"
         static let callControls = "callControls"
         static let prompter = "prompter"
+        static let gestures = "gestures"
         static let prompterText = "prompterText"
         static let prompterSpeed = "prompterSpeed"
         static let prompterFontSize = "prompterFontSize"
@@ -117,6 +118,7 @@ enum Prefs {
             Key.portalInIsland: true,
             Key.callControls: true,
             Key.prompter: true,
+            Key.gestures: true,
             Key.prompterText: "",
             Key.prompterSpeed: PrompterClock.defaultSpeed,
             Key.prompterFontSize: 22.0,
@@ -151,6 +153,7 @@ enum Prefs {
     static var portalInIsland: Bool { d.bool(forKey: Key.portalInIsland) }
     static var callControls: Bool { d.bool(forKey: Key.callControls) }
     static var prompter: Bool { d.bool(forKey: Key.prompter) }
+    static var gestures: Bool { d.bool(forKey: Key.gestures) }
     static var prompterText: String { d.string(forKey: Key.prompterText) ?? "" }
     static var prompterSpeed: Double {
         get { PrompterClock.clampSpeed(d.double(forKey: Key.prompterSpeed)) }
