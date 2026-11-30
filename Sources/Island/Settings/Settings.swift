@@ -42,6 +42,7 @@ enum Prefs {
         static let meetingToasts = "meetingToasts"
         static let reminders = "reminders"
         static let remindersCount = "remindersCount"
+        static let shelf = "shelf"
     }
 
     enum Theme: String, CaseIterable, Identifiable {
@@ -103,6 +104,7 @@ enum Prefs {
             Key.meetingToasts: true,
             Key.reminders: true,
             Key.remindersCount: 3,
+            Key.shelf: true,
         ])
     }
 
@@ -129,6 +131,7 @@ enum Prefs {
     static var agenda: Bool { d.bool(forKey: Key.agenda) }
     static var meetingToasts: Bool { d.bool(forKey: Key.meetingToasts) }
     static var reminders: Bool { d.bool(forKey: Key.reminders) }
+    static var shelf: Bool { d.bool(forKey: Key.shelf) }
     static var remindersCount: Int { min(5, max(1, d.integer(forKey: Key.remindersCount))) }
     static var lockScreen: Bool { d.bool(forKey: Key.lockScreen) }
     static var lockScreenBottom: Bool { d.bool(forKey: Key.lockScreenBottom) }

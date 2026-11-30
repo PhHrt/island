@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var agentActivity: AgentActivityProvider?
     private var agentPermissions: AgentPermissionProvider?
     private var agenda: AgendaProvider?
+    private var shelf: ShelfProvider?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -83,6 +84,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ag.start()
         agenda = ag
 
+        let sp = ShelfProvider(model: model)
+        sp.start()
+        shelf = sp
+
         let bat = BatteryProvider(model: model)
         bat.start()
         battery = bat
@@ -124,6 +129,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                         DebugLog.write("eq status \(app): \(EQStore.shared.engineStatus[app]?.label ?? "aucun")")
                     }
+                    return
+                }
+                // `shelf-add:<chemin>` pose un fichier sur l'étagère, comme un glisser-déposer.
+                if command.hasPrefix("shelf-add:") {
+                    self.model.addToShelf([URL(fileURLWithPath: String(command.dropFirst("shelf-add:".count)))])
                     return
                 }
                 switch command {

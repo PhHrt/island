@@ -36,6 +36,22 @@ struct IslandView: View {
             DebugLog.write("tap -> \(model.isExpanded ? "ouvre" : "ferme")")
             if model.isExpanded, Prefs.haptics { Haptics.tap() }
         }
+        .onDrop(of: [.fileURL], isTargeted: Binding(
+            get: { model.shelfTargeted },
+            set: { model.shelfTargeted = Prefs.shelf && $0 }
+        )) { providers in
+            guard Prefs.shelf else { return false }
+            for provider in providers {
+                _ = provider.loadObject(ofClass: URL.self) { url, _ in
+                    guard let url else { return }
+                    DispatchQueue.main.async {
+                        model.addToShelf([url])
+                        model.isExpanded = true
+                    }
+                }
+            }
+            return true
+        }
         .contextMenu {
             Button("Réglages…") {
                 NSApp.activate()
