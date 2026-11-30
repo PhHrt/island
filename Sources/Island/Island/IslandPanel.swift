@@ -86,13 +86,14 @@ final class IslandPanelController {
         }
         // Prompteur : la molette ou le trackpad avance ou recule le texte à la main.
         if let s = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel], handler: { [weak self] event in
-            MainActor.assumeIsolated {
+            let delta = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY : event.scrollingDeltaY * 12
+            let consumed = MainActor.assumeIsolated { () -> Bool in
                 guard let self, self.model.mode == .prompter,
-                      self.islandRect().contains(NSEvent.mouseLocation) else { return event }
-                let delta = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY : event.scrollingDeltaY * 12
+                      self.islandRect().contains(NSEvent.mouseLocation) else { return false }
                 self.model.nudgePrompter(by: -delta)
-                return nil
+                return true
             }
+            return consumed ? nil : event
         }) {
             monitors.append(s)
         }

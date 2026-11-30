@@ -93,6 +93,17 @@ final class IslandModel {
     // Demande d'autorisation d'un agent IA en attente de réponse (carte en haut de la vue ouverte).
     var pendingPermission: PermissionRequest?
     @ObservationIgnored var respondToPermission: (PermissionRequest, PermissionDecision) -> Void = { _, _ in }
+    /// Réponses aux questions à choix (par texte de question), ou « répondre dans le terminal ».
+    @ObservationIgnored var answerQuestions: (PermissionRequest, [String: String]) -> Void = { _, _ in }
+    @ObservationIgnored var answerInTerminal: (PermissionRequest) -> Void = { _ in }
+
+    /// Hauteur de la carte en haut de l'île ouverte : autorisation, ou question et ses choix.
+    var permissionCardHeight: CGFloat {
+        guard let request = pendingPermission else { return 0 }
+        guard let question = request.questions.first else { return Layout.permissionCard }
+        let most = request.questions.map(\.options.count).max() ?? question.options.count
+        return Layout.questionHeader + CGFloat(most) * Layout.questionOption + Layout.questionFooter
+    }
 
     // Toast affiché en ce moment (géré par post(_:)).
     private(set) var toast: Toast?
@@ -180,7 +191,7 @@ final class IslandModel {
             return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.expandedWidth),
                           height: n.height + Layout.expandedBase + blocks
                               + (visibleSections.isEmpty ? Layout.musicPlaceholder : 0)
-                              + (pendingPermission != nil ? Layout.permissionCard : 0)
+                              + permissionCardHeight
                               + (cameraPreviewOn ? Layout.cameraPreview : 0))
         case .prompter:
             return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.prompterWidth),
@@ -254,6 +265,10 @@ enum Layout {
     static let portalShelf: CGFloat = 56
     static let agentLine: CGFloat = 34
     static let permissionCard: CGFloat = 66
+    /// Carte de question : en-tête (agent, question), une ligne par choix, puis les boutons.
+    static let questionHeader: CGFloat = 58
+    static let questionOption: CGFloat = 34
+    static let questionFooter: CGFloat = 30
     static let agendaLine: CGFloat = 32
     static let taskLine: CGFloat = 24
     static let fileShelf: CGFloat = 80

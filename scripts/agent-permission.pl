@@ -2,6 +2,8 @@
 # Hook PermissionRequest de Claude Code : quand Claude Code s'apprête à demander une autorisation,
 # demande à Island d'autoriser ou de refuser. Ne se déclenche pas pour les outils déjà autorisés.
 # Écrit la demande, attend la réponse pendant 20 s, puis répond à Claude Code sur sa sortie standard.
+# Hook PreToolUse sur AskUserQuestion : montre les questions à choix dans Island et renvoie les réponses
+# (60 s ; « Terminal » dans l'île rend la main tout de suite).
 # Sans réponse, si Island n'est pas ouverte ou si la fonction est désactivée, rien n'est affiché :
 # Claude Code demande alors dans le terminal, comme sans Island. Ce script ne doit jamais bloquer longtemps.
 use strict;
@@ -11,7 +13,8 @@ use JSON::PP;
 use File::Path qw(make_path);
 use Time::HiRes qw(time sleep);
 
-use constant TIMEOUT => 20;   # doit rester égal à PermissionRequest.timeout (Swift)
+use constant TIMEOUT          => 20;   # doit rester égal à PermissionRequest.timeout (Swift)
+use constant QUESTION_TIMEOUT => 60;   # doit rester égal à PermissionRequest.questionTimeout (Swift)
 
 my $raw = do { local $/; <STDIN> };
 my $in  = eval { JSON::PP->new->utf8->decode(defined $raw ? $raw : '') };
@@ -20,6 +23,14 @@ exit 0 unless ref $in eq 'HASH';
 exit 0 unless island_wants_decisions();
 
 my $ti = ref $in->{tool_input} eq 'HASH' ? $in->{tool_input} : {};
+my $event = defined $in->{hook_event_name} ? $in->{hook_event_name} : 'PermissionRequest';
+my $tool  = defined $in->{tool_name} ? $in->{tool_name} : '';
+my $is_question = $event eq 'PreToolUse' && $tool eq 'AskUserQuestion';
+# PreToolUse ne sert qu'aux questions : tout autre outil suit le circuit normal.
+exit 0 if $event eq 'PreToolUse' && !$is_question;
+my $questions = $is_question && ref $ti->{questions} eq 'ARRAY' ? $ti->{questions} : undef;
+exit 0 if $is_question && !($questions && @$questions);
+my $timeout = $is_question ? QUESTION_TIMEOUT : TIMEOUT;
 my $target = '';
 for my $key (qw(file_path command pattern url description)) {
     if (defined $ti->{$key} && !ref $ti->{$key} && length $ti->{$key}) { $target = $ti->{$key}; last }
@@ -34,22 +45,42 @@ my $id       = sprintf('%d-%d-%d', int(time), $$, int(rand(1_000_000)));
 my $req_file = "$req_dir/$id.json";
 my $res_file = "$res_dir/$id.json";
 
-write_json($req_file, {
-    id     => $id,
-    tool   => defined $in->{tool_name} ? $in->{tool_name} : '',
-    target => substr($target, 0, 300),
-    cwd    => defined $in->{cwd} ? $in->{cwd} : '',
-    at     => int(time),
-});
+my %request = (
+    id      => $id,
+    tool    => $tool,
+    target  => substr($target, 0, 300),
+    cwd     => defined $in->{cwd} ? $in->{cwd} : '',
+    at      => int(time),
+    timeout => $timeout,
+);
+$request{questions} = $questions if $questions;
+write_json($req_file, \%request);
 system('/usr/bin/notifyutil', '-p', 'dev.island.agent.permission');
 
-my $deadline = time + TIMEOUT;
+my $deadline = time + $timeout;
 while (time < $deadline) {
     if (-e $res_file) {
         my $res = eval { read_json($res_file) };
         unlink $req_file, $res_file;
         my $decision = ref $res eq 'HASH' ? ($res->{decision} // '') : '';
-        if ($decision eq 'allow' || $decision eq 'deny') {
+        if ($is_question && $decision eq 'answer' && ref $res->{answers} eq 'HASH') {
+            # Réponses par texte de question ; on renvoie les questions telles quelles avec les réponses.
+            my %answers;
+            for my $q (@$questions) {
+                next unless ref $q eq 'HASH' && defined $q->{question};
+                my $a = $res->{answers}{ $q->{question} };
+                $answers{ $q->{question} } = $a if defined $a && !ref $a && length $a;
+            }
+            if (%answers) {
+                print JSON::PP->new->utf8->canonical->encode({
+                    hookSpecificOutput => {
+                        hookEventName      => 'PreToolUse',
+                        permissionDecision => 'allow',
+                        updatedInput       => { questions => $questions, answers => \%answers },
+                    },
+                });
+            }
+        } elsif (!$is_question && ($decision eq 'allow' || $decision eq 'deny')) {
             my %d = (behavior => $decision);
             $d{message} = 'Refusé dans Island' if $decision eq 'deny';
             print JSON::PP->new->utf8->canonical->encode({
@@ -59,12 +90,18 @@ while (time < $deadline) {
                 },
             });
         }
-        exit 0;
+        finish();
     }
     sleep 0.2;
 }
 unlink $req_file, $res_file;
-exit 0;
+finish();
+
+# Prévient l'île que la demande est close (réponse, terminal ou délai dépassé) : la carte disparaît.
+sub finish {
+    system('/usr/bin/notifyutil', '-p', 'dev.island.agent.permission');
+    exit 0;
+}
 
 # Island tourne-t-elle, et la fonction est-elle activée (réglage « Agents IA ») ?
 sub island_wants_decisions {

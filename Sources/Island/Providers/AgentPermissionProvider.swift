@@ -12,6 +12,12 @@ final class AgentPermissionProvider {
     init(model: IslandModel) {
         self.model = model
         model.respondToPermission = { [weak self] request, decision in self?.respond(to: request, with: decision) }
+        model.answerQuestions = { [weak self] request, answers in
+            self?.send(PermissionRequest.answersData(id: request.id, answers: answers), for: request)
+        }
+        model.answerInTerminal = { [weak self] request in
+            self?.send(PermissionRequest.terminalData(id: request.id), for: request)
+        }
     }
 
     func start() {
@@ -34,21 +40,27 @@ final class AgentPermissionProvider {
         }
         model.pendingPermission = PermissionRequest.pendingRequest(
             among: Self.loadRequests(), answered: answered, now: Date())
-        if model.pendingPermission != nil { scheduleExpiry() }
+        if let pending = model.pendingPermission { scheduleExpiry(pending) }
     }
 
-    private func scheduleExpiry() {
+    private func scheduleExpiry(_ request: PermissionRequest) {
         expiryTask?.cancel()
+        let left = request.timeout - Date().timeIntervalSince(request.createdAt)
         expiryTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(PermissionRequest.timeout + 0.5))
+            try? await Task.sleep(for: .seconds(max(0, left) + 0.5))
             guard !Task.isCancelled else { return }
             self?.refresh()
         }
     }
 
     private func respond(to request: PermissionRequest, with decision: PermissionDecision) {
+        send(PermissionRequest.responseData(id: request.id, decision: decision), for: request)
+    }
+
+    private func send(_ data: Data, for request: PermissionRequest) {
         answered.insert(request.id)
-        Self.writeResponse(to: request, decision: decision)
+        Self.writeResponse(data, for: request)
+        DebugLog.write("agent: réponse \(request.isQuestion ? "question" : "autorisation") \(request.id)")
         refresh()
     }
 
@@ -64,10 +76,9 @@ final class AgentPermissionProvider {
             .compactMap(PermissionRequest.parse)
     }
 
-    private static func writeResponse(to request: PermissionRequest, decision: PermissionDecision) {
+    private static func writeResponse(_ data: Data, for request: PermissionRequest) {
         let dir = PermissionRequest.baseURL.appendingPathComponent("responses")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let data = PermissionRequest.responseData(id: request.id, decision: decision)
         try? data.write(to: dir.appendingPathComponent("\(request.id).json"), options: .atomic)
     }
 }

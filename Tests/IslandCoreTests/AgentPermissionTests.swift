@@ -42,4 +42,42 @@ struct AgentPermissionTests {
         let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: String])
         #expect(json == ["id": "42-1-7", "decision": "allow"])
     }
+
+    @Test func parsesQuestionsWithTheirOwnTimeout() throws {
+        let data = Data(#"""
+        {"id":"q1","tool":"AskUserQuestion","cwd":"/Users/x/dev/island","at":1000,"timeout":60,
+         "questions":[{"question":"Quel format ?","header":"Format","multiSelect":false,
+                       "options":[{"label":"Résumé","description":"Court"},{"label":"Détaillé"},{"description":"sans libellé"}]}]}
+        """#.utf8)
+        let r = try #require(PermissionRequest.parse(data))
+        #expect(r.isQuestion)
+        #expect(r.timeout == 60)
+        #expect(r.questions.first?.options.map(\.label) == ["Résumé", "Détaillé"])
+        #expect(r.questions.first?.options.first?.description == "Court")
+        #expect(r.isPending(at: Date(timeIntervalSince1970: 1_050)))
+        #expect(!r.isPending(at: Date(timeIntervalSince1970: 1_060)))
+        #expect(r.remaining(at: Date(timeIntervalSince1970: 1_049.5)) == 11)
+    }
+
+    @Test func permissionKeepsShortTimeout() throws {
+        let r = try #require(PermissionRequest.parse(Data(#"{"id":"p","tool":"Bash","at":1000}"#.utf8)))
+        #expect(!r.isQuestion)
+        #expect(r.timeout == PermissionRequest.timeout)
+    }
+
+    @Test func multiSelectJoinsLabelsInOptionOrder() {
+        let q = AgentQuestion(question: "Quelles parties ?", options: [.init(label: "Intro"), .init(label: "Plan"), .init(label: "Conclusion")],
+                              multiSelect: true)
+        #expect(q.answer(selecting: ["Conclusion", "Intro"]) == "Intro, Conclusion")
+        #expect(q.answer(selecting: ["Plan"]) == "Plan")
+    }
+
+    @Test func answersAndTerminalResponsesAreValidJSON() throws {
+        let answers = PermissionRequest.answersData(id: "q1", answers: ["Quel format ?": "Résumé"])
+        let json = try #require(try JSONSerialization.jsonObject(with: answers) as? [String: Any])
+        #expect(json["decision"] as? String == "answer")
+        #expect(json["answers"] as? [String: String] == ["Quel format ?": "Résumé"])
+        let terminal = try #require(try JSONSerialization.jsonObject(with: PermissionRequest.terminalData(id: "q1")) as? [String: String])
+        #expect(terminal == ["id": "q1", "decision": "terminal"])
+    }
 }
