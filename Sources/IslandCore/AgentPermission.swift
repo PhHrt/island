@@ -43,7 +43,7 @@ public struct PermissionRequest: Equatable, Identifiable, Sendable {
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let id = json["id"] as? String, !id.isEmpty else { return nil }
         let cwd = json["cwd"] as? String ?? ""
-        let at = (json["at"] as? Double) ?? (json["at"] as? Int).map(Double.init) ?? Date().timeIntervalSince1970
+        let at = (json["at"] as? Double) ?? (json["at"] as? Int).map { Double($0) } ?? Date().timeIntervalSince1970
         return PermissionRequest(
             id: id,
             tool: json["tool"] as? String ?? "",

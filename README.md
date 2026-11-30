@@ -24,6 +24,7 @@ French UI, macOS 26+. Several features rely on private macOS APIs and may break 
 | Écran verrouillé | Lecteur, paroles mot par mot et widgets par-dessus l'écran verrouillé |
 | Portal | Photos, vidéos, fichiers et presse-papiers envoyés de l'iPhone au Mac, en réseau local et chiffré |
 | Apparence | Thèmes Sombre, Verre (Liquid Glass) et Clair ; choix de l'écran |
+| Agents IA | Claude Code dans l'île : activité en cours, fin de tâche, autorisations Autoriser / Refuser ([guide](docs/AGENT-HOOKS.md)) |
 
 ## Configuration requise
 
