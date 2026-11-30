@@ -2,7 +2,8 @@ import AVKit
 import IslandCore
 import SwiftUI
 
-/// Vue ouverte : lecteur + paroles, puis une ligne d'état (date, météo, Concentration, sortie audio, batterie).
+/// Vue ouverte : carte d'autorisation éventuelle, blocs dans l'ordre choisi dans les réglages, puis la ligne d'état
+/// (date, météo, Concentration, sortie audio, batterie).
 struct ExpandedView: View {
     @Environment(IslandModel.self) private var model
 
@@ -13,13 +14,10 @@ struct ExpandedView: View {
                     model.respondToPermission(request, decision)
                 }
             }
-            if let np = model.nowPlaying, Prefs.showMusic {
-                PlayerView(nowPlaying: np)
-                if model.hasSyncedLyrics, let lyrics = model.lyrics {
-                    ExpandedLyrics(lyrics: lyrics, nowPlaying: np)
-                        .frame(height: Layout.expandedLyrics - 10)
-                }
-            } else {
+            ForEach(model.visibleSections) { section in
+                sectionView(section)
+            }
+            if model.visibleSections.isEmpty {
                 HStack(spacing: 10) {
                     ArtworkView(image: nil, size: 52, corner: 12)
                     VStack(alignment: .leading, spacing: 2) {
@@ -29,33 +27,42 @@ struct ExpandedView: View {
                     Spacer()
                 }
             }
-            if let event = model.agendaEvent {
-                AgendaEventRow(event: event)
-            }
-            ForEach(model.agendaTasks) { task in
-                AgendaTaskRow(task: task)
-            }
-            if model.shelfVisible {
-                ShelfRow()
-            }
-            if let item = PortalService.shared.recent, Date().timeIntervalSince(item.date) < 15 * 60 {
-                PortalShelf(item: item)
-            }
-            if model.activityVisible {
-                ForEach(model.agentSessions) { session in
-                    Button { model.jumpToSession(session) } label: {
-                        AgentActivityRow(activity: session.activity)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .help(session.jump.placeLabel.isEmpty ? "Session Claude Code"
-                          : "Revenir à la session (\(session.jump.placeLabel))")
-                }
-            }
             StatusRow()
         }
         .padding(.horizontal, 22)
         .padding(.bottom, 14)
         .foregroundStyle(.primary)
+    }
+
+    @ViewBuilder
+    private func sectionView(_ section: ExpandedSection) -> some View {
+        switch section {
+        case .music:
+            if let np = model.nowPlaying {
+                PlayerView(nowPlaying: np)
+                if model.hasSyncedLyrics, let lyrics = model.lyrics {
+                    ExpandedLyrics(lyrics: lyrics, nowPlaying: np)
+                        .frame(height: Layout.expandedLyrics - 10)
+                }
+            }
+        case .agenda:
+            if let event = model.agendaEvent { AgendaEventRow(event: event) }
+        case .reminders:
+            ForEach(model.agendaTasks) { AgendaTaskRow(task: $0) }
+        case .shelf:
+            ShelfRow()
+        case .portal:
+            if let item = PortalService.shared.recent { PortalShelf(item: item) }
+        case .agents:
+            ForEach(model.agentSessions) { session in
+                Button { model.jumpToSession(session) } label: {
+                    AgentActivityRow(activity: session.activity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(session.jump.placeLabel.isEmpty ? "Session Claude Code"
+                      : "Revenir à la session (\(session.jump.placeLabel))")
+            }
+        }
     }
 }

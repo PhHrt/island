@@ -1,4 +1,5 @@
 import Foundation
+import IslandCore
 import ServiceManagement
 
 /// Réglages persistés dans UserDefaults. Les vues utilisent @AppStorage avec les mêmes clés.
@@ -43,6 +44,8 @@ enum Prefs {
         static let reminders = "reminders"
         static let remindersCount = "remindersCount"
         static let shelf = "shelf"
+        static let expandedOrder = "expandedOrder"
+        static let portalInIsland = "portalInIsland"
     }
 
     enum Theme: String, CaseIterable, Identifiable {
@@ -105,6 +108,8 @@ enum Prefs {
             Key.reminders: true,
             Key.remindersCount: 3,
             Key.shelf: true,
+            Key.expandedOrder: ExpandedSection.serialize(ExpandedSection.defaultOrder),
+            Key.portalInIsland: true,
         ])
     }
 
@@ -132,6 +137,8 @@ enum Prefs {
     static var meetingToasts: Bool { d.bool(forKey: Key.meetingToasts) }
     static var reminders: Bool { d.bool(forKey: Key.reminders) }
     static var shelf: Bool { d.bool(forKey: Key.shelf) }
+    static var expandedOrder: String { d.string(forKey: Key.expandedOrder) ?? "" }
+    static var portalInIsland: Bool { d.bool(forKey: Key.portalInIsland) }
     static var remindersCount: Int { min(5, max(1, d.integer(forKey: Key.remindersCount))) }
     static var lockScreen: Bool { d.bool(forKey: Key.lockScreen) }
     static var lockScreenBottom: Bool { d.bool(forKey: Key.lockScreenBottom) }
