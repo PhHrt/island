@@ -29,6 +29,20 @@ struct PortalSettings: View {
             } footer: {
                 Text("Uniquement sur le réseau local, chiffré (TLS avec la clé du QR code). Rien ne passe par Internet.")
             }
+            Section {
+                LabeledContent("En attente pour l'iPhone") {
+                    Text(portal.pendingForPhone == 0 ? "Rien" : "\(portal.pendingForPhone) envoi\(portal.pendingForPhone > 1 ? "s" : "")")
+                }
+                HStack {
+                    Button("Envoyer le presse-papiers") { portal.sendClipboardToPhone() }
+                    Button("Annuler les envois en attente") { portal.clearPhoneOutbox() }
+                        .disabled(portal.pendingForPhone == 0)
+                }
+            } header: {
+                Text("Du Mac vers l'iPhone")
+            } footer: {
+                Text("Fichiers : bouton iPhone de l'étagère, ou clic droit sur un fichier de l'étagère. Presse-papiers : menu Island. L'iPhone récupère les envois en ouvrant l'app Portal (même réseau Wi-Fi) ; un envoi non récupéré est retiré au bout d'une semaine.")
+            }
 
             Section("Appairer l'iPhone") {
                 HStack(alignment: .top, spacing: 18) {

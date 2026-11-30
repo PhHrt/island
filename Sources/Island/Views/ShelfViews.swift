@@ -17,11 +17,17 @@ struct ShelfRow: View {
                         ForEach(model.shelfItems) { ShelfTile(item: $0) }
                     }
                 }
-                VStack(spacing: 8) {
+                VStack(spacing: 5) {
                     Button { model.airDropShelf() } label: {
                         Image(systemName: "dot.radiowaves.up.forward")
                     }
                     .help("Envoyer en AirDrop")
+                    if Prefs.portal {
+                        Button { model.sendShelfToPhone() } label: {
+                            Image(systemName: "iphone.and.arrow.forward")
+                        }
+                        .help("Envoyer à l'iPhone avec Portal (récupéré à l'ouverture de l'app)")
+                    }
                     Button { model.clearShelf() } label: {
                         Image(systemName: "xmark.circle")
                     }
@@ -81,6 +87,9 @@ struct ShelfTile: View {
         .contextMenu {
             Button("Ouvrir") { NSWorkspace.shared.open(item.url) }
             Button("Afficher dans le Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
+            if Prefs.portal {
+                Button("Envoyer à l'iPhone (Portal)") { PortalService.shared.sendToPhone([item.url]) }
+            }
             Divider()
             Button("Retirer de l'étagère") { model.removeFromShelf(item) }
         }

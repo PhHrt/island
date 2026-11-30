@@ -34,12 +34,15 @@ Sans encoche (écran externe, MacBook fermé), l'île se place sur l'écran prin
 elle apparaît pour une activité ou au survol du haut de l'écran. Test sur un MacBook :
 `defaults write dev.island.app simulateNoNotch -bool YES` puis relancer Island.
 
-## Portal (iPhone → Mac)
+## Portal (iPhone ↔ Mac)
 
 - App iPhone dans `PortalApp/` : `cd PortalApp && xcodegen && open IslandPortal.xcodeproj`. Pour l'installer sur
   ton iPhone, choisis ton équipe dans Signing & Capabilities (un compte gratuit expire au bout de 7 jours).
 - Appairage : Island → Réglages → Portal, scanner le QR code (ou coller le lien sur simulateur).
 - Réseau local uniquement, TLS avec la clé du QR code (stockée dans le trousseau des deux côtés).
+- Du Mac vers l'iPhone : le Mac met les envois en attente (`~/Library/Application Support/Island/portal/outbox/`),
+  l'app Portal les récupère à son ouverture (message `fetch`, accusé de réception par envoi). Les fichiers arrivent
+  dans Fichiers > Sur mon iPhone > Portal > Reçus du Mac ; le texte est copié. Debug : `island-debug.sh "phone-send:<chemin>"`.
 - Test sans iPhone : `swift run -c release portal-send "<lien>" <port> <fichier>` (port : `island-debug.sh portal-info`).
 - Simulateur : `xcrun simctl launch booted dev.island.portal -pairLink "<lien>" -autoSendText "…"`.
 - **Renouvellement automatique** (profil gratuit de 7 jours) : `scripts/install-refresh.sh` installe une tâche

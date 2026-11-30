@@ -19,6 +19,10 @@ final class PortalModel {
     private(set) var pairing: PortalPairing?
     private(set) var macs: [PortalBrowser.Found] = []
     var state: SendState = .idle
+    /// Derniers envois reçus du Mac (fichiers rangés dans Fichiers > Sur mon iPhone > Portal, textes copiés).
+    private(set) var receivedFromMac: [ReceivedItem] = []
+    private(set) var isFetching = false
+    private(set) var fetchMessage: String?
 
     private let browser = PortalBrowser()
 
@@ -63,6 +67,48 @@ final class PortalModel {
     func unpair() {
         pairing = nil
         PhoneKeychain.delete()
+    }
+
+    // MARK: Réception depuis le Mac
+
+    /// Dossier visible dans l'app Fichiers (Sur mon iPhone > Portal > Reçus du Mac).
+    static var receivedDirectory: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Reçus du Mac", isDirectory: true)
+    }
+
+    /// Récupère les envois en attente sur le Mac. Silencieux s'il n'y a rien ou si le Mac n'est pas joignable.
+    func fetchFromMac() async {
+        guard !isFetching, let pairing, let endpoint = debugEndpoint ?? pairedMac?.endpoint else { return }
+        isFetching = true
+        defer { isFetching = false }
+        let client = PortalClient(endpoint: endpoint, key: pairing.key, senderName: UIDevice.current.name)
+        do {
+            try await client.connect()
+            let items = try await client.fetch(into: Self.receivedDirectory)
+            client.close()
+            guard !items.isEmpty else { return }
+            var copied = false
+            for item in items {
+                switch item {
+                case .file(let url, _):
+                    receivedFromMac.insert(ReceivedItem(name: url.lastPathComponent, file: url, text: nil), at: 0)
+                case .text(let text, _):
+                    UIPasteboard.general.string = text
+                    copied = true
+                    receivedFromMac.insert(ReceivedItem(name: String(text.prefix(80)), file: nil, text: text), at: 0)
+                case .image(let data, _):
+                    if let image = UIImage(data: data) { UIPasteboard.general.image = image; copied = true }
+                }
+            }
+            receivedFromMac = Array(receivedFromMac.prefix(20))
+            let files = items.filter { if case .file = $0 { true } else { false } }.count
+            fetchMessage = [files > 0 ? "\(files) fichier\(files > 1 ? "s" : "") reçu\(files > 1 ? "s" : "") du Mac" : nil,
+                            copied ? "texte copié" : nil].compactMap { $0 }.joined(separator: ", ")
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        } catch {
+            client.close()
+        }
     }
 
     // MARK: Envois
@@ -112,6 +158,14 @@ final class PortalModel {
             UINotificationFeedbackGenerator().notificationOccurred(.error)
         }
     }
+}
+
+/// Un envoi reçu du Mac : un fichier rangé sur l'iPhone, ou un texte copié dans le presse-papiers.
+struct ReceivedItem: Identifiable, Equatable {
+    let id = UUID()
+    let name: String
+    let file: URL?
+    let text: String?
 }
 
 /// Appairage stocké dans le trousseau de l'iPhone.

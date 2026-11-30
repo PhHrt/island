@@ -19,6 +19,7 @@ struct IslandPortalApp: App {
 
 struct ContentView: View {
     @Environment(PortalModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -30,6 +31,13 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("Portal")
+        }
+        // Le Mac garde ses envois ; on les récupère à l'ouverture de l'app et dès qu'il apparaît sur le réseau.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await model.fetchFromMac() } }
+        }
+        .onChange(of: model.canSend) { _, can in
+            if can { Task { await model.fetchFromMac() } }
         }
     }
 }
@@ -152,6 +160,8 @@ struct SendView: View {
                 Text("Rebond").tag("bounce")
             }
             .pickerStyle(.segmented)
+
+            ReceivedFromMacView()
 
             Spacer()
         }
@@ -279,5 +289,51 @@ struct StagedCard: View {
         }
         .padding(18)
         .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}
+
+/// Ce que le Mac a envoyé : fichiers à partager ou ouvrir, textes déjà copiés.
+struct ReceivedFromMacView: View {
+    @Environment(PortalModel.self) private var model
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Reçu du Mac").font(.subheadline.weight(.semibold))
+                Spacer()
+                if model.isFetching {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Button {
+                        Task { await model.fetchFromMac() }
+                    } label: { Label("Récupérer", systemImage: "arrow.down.circle") }
+                    .font(.footnote)
+                    .disabled(!model.canSend)
+                }
+            }
+            if let message = model.fetchMessage {
+                Label(message, systemImage: "checkmark.circle.fill").font(.footnote).foregroundStyle(.green)
+            }
+            if model.receivedFromMac.isEmpty {
+                Text("Sur le Mac : bouton iPhone de l'étagère d'Island, ou menu Island > Envoyer le presse-papiers. "
+                     + "Les fichiers arrivent dans Fichiers > Sur mon iPhone > Portal.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                ForEach(model.receivedFromMac.prefix(4)) { item in
+                    HStack(spacing: 10) {
+                        Image(systemName: item.file == nil ? "doc.on.clipboard" : "doc.fill").foregroundStyle(.tint)
+                        Text(item.name).font(.footnote).lineLimit(1)
+                        Spacer()
+                        if let file = item.file {
+                            ShareLink(item: file) { Image(systemName: "square.and.arrow.up") }
+                        } else {
+                            Text("copié").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(12)
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }

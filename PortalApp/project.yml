@@ -22,8 +22,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.island.portal
         PRODUCT_NAME: Island Portal
-        MARKETING_VERSION: "0.1.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "2"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
@@ -32,7 +32,7 @@ targets:
         DEVELOPMENT_TEAM: ""
         INFOPLIST_KEY_CFBundleDisplayName: Portal
         INFOPLIST_KEY_NSCameraUsageDescription: Portal utilise l'appareil photo pour scanner le QR code affiché par Island sur ton Mac.
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Portal envoie tes fichiers à ton Mac sur le réseau local.
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Portal échange tes fichiers avec ton Mac sur le réseau local.
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
     info:
@@ -41,6 +41,9 @@ targets:
         NSBonjourServices:
           - _islandportal._tcp
         CFBundleDevelopmentRegion: fr
+        # Reçus du Mac visibles dans l'app Fichiers (Sur mon iPhone > Portal).
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
         CFBundleURLTypes:
           - CFBundleURLSchemes: [islandportal]
             CFBundleURLName: dev.island.portal.pairing

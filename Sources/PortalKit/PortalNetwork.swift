@@ -41,6 +41,10 @@ public final class PortalServer: @unchecked Sendable {
     /// (nom, octets reçus, taille totale)
     public var onProgress: (@Sendable (String, Int64, Int64) -> Void)?
     public var onStateChange: (@Sendable (String) -> Void)?
+    /// Boîte d'envoi vers l'iPhone ; nil = rien à envoyer.
+    public var outbox: PortalOutbox?
+    /// L'iPhone a reçu un envoi du Mac (identifiant).
+    public var onDelivered: (@Sendable (String) -> Void)?
 
     private let key: Data
     private let serviceName: String?
@@ -100,7 +104,9 @@ public final class PortalServer: @unchecked Sendable {
     private func accept(_ connection: NWConnection) {
         let session = ServerSession(connection: connection, destination: destination, queue: queue)
         let id = ObjectIdentifier(session)
+        session.outbox = outbox
         session.onReceive = { [weak self] in self?.onReceive?($0) }
+        session.onDelivered = { [weak self] in self?.onDelivered?($0) }
         session.onProgress = { [weak self] in self?.onProgress?($0, $1, $2) }
         session.onClose = { [weak self] in self?.sessions[id] = nil }
         sessions[id] = session
@@ -113,6 +119,8 @@ final class ServerSession: @unchecked Sendable {
     var onReceive: ((PortalReceived) -> Void)?
     var onProgress: ((String, Int64, Int64) -> Void)?
     var onClose: (() -> Void)?
+    var onDelivered: ((String) -> Void)?
+    var outbox: PortalOutbox?
 
     private let connection: NWConnection
     private let destination: URL
@@ -188,6 +196,7 @@ final class ServerSession: @unchecked Sendable {
             guard let h = header else { return }
             header = nil
             var result = "ok"
+            var reply = true
             switch h.kind {
             case .file:
                 try fileHandle?.close()
@@ -204,12 +213,60 @@ final class ServerSession: @unchecked Sendable {
             case .clipboardImage:
                 onReceive?(.image(memory, header: h))
             case .ack:
-                break
+                // Accusé de réception de l'iPhone pour un envoi du Mac.
+                reply = false
+                if let id = h.id {
+                    outbox?.markDelivered(id: id)
+                    onDelivered?(id)
+                }
+            case .fetch:
+                reply = false
+                sendOutbox(outbox?.pending() ?? [])
+            case .outboxEnd:
+                reply = false
             }
             memory = Data()
-            connection.send(content: PortalFraming.encode(PortalHeader(kind: .ack, name: h.name, result: result)),
-                            completion: .contentProcessed { _ in })
+            if reply {
+                connection.send(content: PortalFraming.encode(PortalHeader(kind: .ack, name: h.name, result: result)),
+                                completion: .contentProcessed { _ in })
+            }
         }
+    }
+
+    /// Envoie les éléments en attente l'un après l'autre (fichiers par morceaux de 256 Ko, chaque morceau après
+    /// l'envoi du précédent pour ne pas tout charger en mémoire), puis `outboxEnd`.
+    private func sendOutbox(_ items: [PortalOutbox.Item]) {
+        guard let item = items.first else {
+            connection.send(content: PortalFraming.encode(PortalHeader(kind: .outboxEnd)), completion: .contentProcessed { _ in })
+            return
+        }
+        let rest = Array(items.dropFirst())
+        switch item.content {
+        case .text(let text):
+            let data = Data(text.utf8)
+            let header = PortalHeader(kind: .clipboardText, name: item.name, size: Int64(data.count), sender: "Mac", id: item.id)
+            connection.send(content: PortalFraming.encode(header) + data, completion: .contentProcessed { [weak self] error in
+                if error == nil { self?.sendOutbox(rest) }
+            })
+        case .file(let url):
+            let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.int64Value ?? 0
+            guard let handle = try? FileHandle(forReadingFrom: url) else { sendOutbox(rest); return }
+            let header = PortalHeader(kind: .file, name: item.name, size: size, sender: "Mac", id: item.id)
+            connection.send(content: PortalFraming.encode(header), completion: .contentProcessed { [weak self] error in
+                guard error == nil else { try? handle.close(); return }
+                self?.stream(handle, remaining: size) { self?.sendOutbox(rest) }
+            })
+        }
+    }
+
+    private func stream(_ handle: FileHandle, remaining: Int64, then next: @escaping () -> Void) {
+        guard remaining > 0 else { try? handle.close(); next(); return }
+        let chunk = (try? handle.read(upToCount: Int(min(remaining, 256 * 1024)))) ?? Data()
+        guard !chunk.isEmpty else { try? handle.close(); connection.cancel(); return }
+        connection.send(content: chunk, completion: .contentProcessed { [weak self] error in
+            guard error == nil else { try? handle.close(); return }
+            self?.stream(handle, remaining: remaining - Int64(chunk.count), then: next)
+        })
     }
 
     private func finish() {
@@ -309,6 +366,77 @@ public final class PortalClient: @unchecked Sendable {
         try await send(PortalFraming.encode(PortalHeader(kind: .clipboardImage, size: Int64(data.count), uti: uti,
                                                          transition: transition, sender: senderName)) + data)
         _ = try await waitForAck()
+    }
+
+    /// Récupère les envois du Mac : fichiers rangés dans `directory`, textes rendus tels quels.
+    /// Chaque élément reçu est confirmé au Mac, qui le retire de sa boîte d'envoi.
+    public func fetch(into directory: URL) async throws -> [PortalReceived] {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try await send(PortalFraming.encode(PortalHeader(kind: .fetch, sender: senderName)))
+        var results: [PortalReceived] = []
+        var current: PortalHeader?
+        var handle: FileHandle?
+        var partial: URL?
+        var memory = Data()
+        var finished = false
+        defer {
+            try? handle?.close()
+            if let partial { try? FileManager.default.removeItem(at: partial) }
+        }
+        while true {
+            let data = try await receiveSome()
+            for event in try decoder.feed(data) {
+                switch event {
+                case .header(let h):
+                    if h.kind == .outboxEnd { finished = true; continue }
+                    current = h
+                    memory = Data()
+                    if h.kind == .file {
+                        let p = directory.appendingPathComponent(".portal-\(UUID().uuidString).partial")
+                        FileManager.default.createFile(atPath: p.path, contents: nil)
+                        partial = p
+                        handle = try FileHandle(forWritingTo: p)
+                    }
+                case .chunk(let d):
+                    if current?.kind == .file { try handle?.write(contentsOf: d) } else { memory.append(d) }
+                case .end:
+                    guard let h = current else {
+                        if finished { return results }
+                        continue
+                    }
+                    current = nil
+                    switch h.kind {
+                    case .file:
+                        try handle?.close()
+                        handle = nil
+                        if let p = partial {
+                            let final = PortalFileNames.unique(PortalFileNames.sanitize(h.name), in: directory)
+                            try FileManager.default.moveItem(at: p, to: final)
+                            partial = nil
+                            results.append(.file(final, header: h))
+                        }
+                    case .clipboardText:
+                        results.append(.text(String(decoding: memory, as: UTF8.self), header: h))
+                    case .clipboardImage:
+                        results.append(.image(memory, header: h))
+                    default:
+                        break
+                    }
+                    if let id = h.id { try await send(PortalFraming.encode(PortalHeader(kind: .ack, id: id))) }
+                }
+            }
+        }
+    }
+
+    private func receiveSome() async throws -> Data {
+        try await withCheckedThrowingContinuation { cont in
+            connection.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { data, _, isComplete, error in
+                if let data, !data.isEmpty { cont.resume(returning: data) }
+                else if let error { cont.resume(throwing: PortalClientError.connectionFailed("\(error)")) }
+                else if isComplete { cont.resume(throwing: PortalClientError.closed) }
+                else { cont.resume(returning: Data()) }
+            }
+        }
     }
 
     private func send(_ data: Data) async throws {

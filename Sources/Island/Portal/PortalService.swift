@@ -32,6 +32,11 @@ final class PortalService {
     @ObservationIgnored weak var model: IslandModel?
     @ObservationIgnored var onArrival: ((PortalItem) -> Void)?
     @ObservationIgnored private var server: PortalServer?
+    /// Envois du Mac vers l'iPhone, récupérés par l'app Portal à son ouverture.
+    @ObservationIgnored let outbox = PortalOutbox(directory: FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Application Support/Island/portal/outbox", isDirectory: true))
+    /// Nombre d'envois qui attendent l'iPhone.
+    private(set) var pendingForPhone = 0
 
     static var macName: String { Host.current().localizedName ?? "Mac" }
 
@@ -56,7 +61,10 @@ final class PortalService {
 
     func start() {
         guard server == nil else { return }
+        refreshPending()
         let server = PortalServer(key: pairing.key, serviceName: pairing.macName, destination: destination)
+        server.outbox = outbox
+        server.onDelivered = { [weak self] id in DispatchQueue.main.async { self?.delivered(id) } }
         server.onReceive = { [weak self] item in DispatchQueue.main.async { self?.received(item) } }
         server.onProgress = { [weak self] name, done, total in
             DispatchQueue.main.async {
@@ -97,6 +105,57 @@ final class PortalService {
     func restart() {
         stop()
         applyPreference()
+    }
+
+    // MARK: Du Mac vers l'iPhone
+
+    /// Met des fichiers en attente pour l'iPhone ; il les récupère à l'ouverture de l'app Portal.
+    func sendToPhone(_ urls: [URL]) {
+        var added = 0
+        for url in urls {
+            do {
+                try outbox.add(file: url)
+                added += 1
+            } catch {
+                DebugLog.write("portal: impossible de préparer \(url.lastPathComponent) pour l'iPhone (\(error.localizedDescription))")
+            }
+        }
+        guard added > 0 else { return }
+        queued(added == 1 ? urls[0].lastPathComponent : "\(added) fichiers")
+    }
+
+    /// Met le texte du presse-papiers en attente pour l'iPhone.
+    func sendClipboardToPhone() {
+        guard let text = NSPasteboard.general.string(forType: .string), !text.isEmpty else {
+            if let urls = NSPasteboard.general.readObjects(forClasses: [NSURL.self]) as? [URL], !urls.isEmpty {
+                sendToPhone(urls.filter(\.isFileURL))
+            }
+            return
+        }
+        guard (try? outbox.add(text: text)) != nil else { return }
+        queued("Presse-papiers")
+    }
+
+    func clearPhoneOutbox() {
+        outbox.removeAll()
+        refreshPending()
+    }
+
+    func refreshPending() {
+        pendingForPhone = outbox.pending().count
+    }
+
+    private func queued(_ name: String) {
+        refreshPending()
+        DebugLog.write("portal: pour l'iPhone, \(name) (\(pendingForPhone) en attente)")
+        if Prefs.haptics { Haptics.tap() }
+        model?.post(Toast(kind: .portalOutgoing(waiting: pendingForPhone)))
+    }
+
+    private func delivered(_ id: String) {
+        refreshPending()
+        DebugLog.write("portal: récupéré par l'iPhone (\(id))")
+        if pendingForPhone == 0 { model?.post(Toast(kind: .portalDelivered)) }
     }
 
     private func received(_ r: PortalReceived) {

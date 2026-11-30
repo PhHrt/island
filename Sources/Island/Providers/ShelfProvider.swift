@@ -21,6 +21,10 @@ final class ShelfProvider: NSObject, NSSharingServiceDelegate {
         model.removeFromShelf = { [weak self] item in self?.remove(item) }
         model.clearShelf = { [weak self] in self?.clear() }
         model.airDropShelf = { [weak self] in self?.airDrop() }
+        model.sendShelfToPhone = { [weak self] in
+            guard let self else { return }
+            PortalService.shared.sendToPhone(self.shelf.items.map(\.url))
+        }
     }
 
     func start() {
