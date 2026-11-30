@@ -1,3 +1,4 @@
+import EventKit
 import IslandCore
 import SwiftUI
 
@@ -23,6 +24,10 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.theme) private var theme = Prefs.Theme.dark.rawValue
     @AppStorage(Prefs.Key.screen) private var screen = Prefs.ScreenChoice.notch.rawValue
     @AppStorage(Prefs.Key.notchlessPillVisible) private var notchlessPill = false
+    @AppStorage(Prefs.Key.agenda) private var agenda = true
+    @AppStorage(Prefs.Key.meetingToasts) private var meetingToasts = true
+    @AppStorage(Prefs.Key.reminders) private var reminders = true
+    @AppStorage(Prefs.Key.remindersCount) private var remindersCount = 3
 
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
     @State private var loginError: String?
@@ -77,6 +82,22 @@ struct GeneralSettings: View {
                 Text("Reçoit les signaux des hooks Claude Code : voir docs/AGENT-HOOKS.md.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            Section("Agenda et Rappels") {
+                Toggle("Prochaine réunion dans l'île ouverte", isOn: $agenda)
+                Toggle("Prévenir 5 minutes avant une réunion", isOn: $meetingToasts)
+                    .disabled(!agenda)
+                if agenda, EKEventStore.authorizationStatus(for: .event) == .denied {
+                    accessDenied("Island n'a pas accès à Calendrier.", reminders: false)
+                }
+                Toggle("Rappels du jour (cocher depuis l'île)", isOn: $reminders)
+                Stepper("Rappels affichés : \(remindersCount)", value: $remindersCount, in: 1...5)
+                    .disabled(!reminders)
+                if reminders, EKEventStore.authorizationStatus(for: .reminder) == .denied {
+                    accessDenied("Island n'a pas accès à Rappels.", reminders: true)
+                }
+                Text("Lus sur le Mac avec EventKit, rien n'est envoyé. Les événements « toute la journée » et les invitations refusées sont ignorés. « Rejoindre » apparaît quand l'événement contient un lien Meet, Teams, Zoom, Webex, Whereby ou FaceTime.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section("Météo") {
                 Toggle("Afficher la météo (Open-Meteo)", isOn: $weather)
                 LabeledContent("Ville", value: weatherPlace)
@@ -109,6 +130,15 @@ struct GeneralSettings: View {
     private func search() {
         let q = placeQuery
         Task { placeResults = await WeatherProvider.searchPlaces(q) }
+    }
+
+    private func accessDenied(_ message: String, reminders: Bool) -> some View {
+        HStack {
+            Text(message).font(.caption).foregroundStyle(.orange)
+            Spacer()
+            Button("Ouvrir les Réglages") { AgendaProvider.openPrivacySettings(reminders: reminders) }
+                .controlSize(.small)
+        }
     }
 }
 

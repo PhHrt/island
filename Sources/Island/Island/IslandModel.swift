@@ -35,6 +35,13 @@ final class IslandModel {
         return Date().timeIntervalSince(activity.receivedAt) < AgentActivity.staleAfter
     }
 
+    // Agenda et Rappels (EventKit) : réunion en cours ou suivante, rappels du jour.
+    var agendaEvent: AgendaEvent?
+    var agendaTasks: [AgendaTask] = []
+    var calendarAccess: AgendaProvider.Access = .unknown
+    var remindersAccess: AgendaProvider.Access = .unknown
+    @ObservationIgnored var completeTask: (AgendaTask) -> Void = { _ in }
+
     // Demande d'autorisation d'un agent IA en attente de réponse (carte en haut de la vue ouverte).
     var pendingPermission: PermissionRequest?
     @ObservationIgnored var respondToPermission: (PermissionRequest, PermissionDecision) -> Void = { _, _ in }
@@ -122,7 +129,9 @@ final class IslandModel {
             return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.expandedWidth),
                           height: n.height + Layout.expandedBody + (hasSyncedLyrics ? Layout.expandedLyrics : 0)
                               + (shelf ? Layout.portalShelf : 0) + (activityVisible ? Layout.agentLine : 0)
-                              + (pendingPermission != nil ? Layout.permissionCard : 0))
+                              + (pendingPermission != nil ? Layout.permissionCard : 0)
+                              + (agendaEvent != nil ? Layout.agendaLine : 0)
+                              + CGFloat(agendaTasks.count) * Layout.taskLine)
         }
     }
 
@@ -156,9 +165,11 @@ enum Layout {
     static let portalShelf: CGFloat = 56
     static let agentLine: CGFloat = 34
     static let permissionCard: CGFloat = 66
+    static let agendaLine: CGFloat = 32
+    static let taskLine: CGFloat = 24
     static let topFlare: CGFloat = 10
     /// Taille fixe de la fenêtre transparente qui héberge l'île.
-    static let panelSize = CGSize(width: 760, height: 380)
+    static let panelSize = CGSize(width: 760, height: 520)
 }
 
 struct NotchMetrics: Equatable {
@@ -188,6 +199,7 @@ struct Toast: Equatable, Identifiable {
         case audioDevice(name: String, symbol: String, battery: HeadphoneBattery?)
         case portal(name: String, symbol: String)
         case agent(AgentEvent)
+        case meeting(minutes: Int)
     }
     let id = UUID()
     let kind: Kind

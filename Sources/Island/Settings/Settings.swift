@@ -37,6 +37,11 @@ enum Prefs {
         static let portal = "portal"
         static let portalFolder = "portalFolder"
         static let notchlessPillVisible = "notchlessPillVisible"
+        // Agenda et Rappels
+        static let agenda = "agenda"
+        static let meetingToasts = "meetingToasts"
+        static let reminders = "reminders"
+        static let remindersCount = "remindersCount"
     }
 
     enum Theme: String, CaseIterable, Identifiable {
@@ -94,6 +99,10 @@ enum Prefs {
             Key.lockWordByWord: true,
             Key.portal: true,
             Key.notchlessPillVisible: false,
+            Key.agenda: true,
+            Key.meetingToasts: true,
+            Key.reminders: true,
+            Key.remindersCount: 3,
         ])
     }
 
@@ -117,6 +126,10 @@ enum Prefs {
     static var theme: Theme { Theme(rawValue: d.string(forKey: Key.theme) ?? "") ?? .dark }
     static var portal: Bool { d.bool(forKey: Key.portal) }
     static var notchlessPillVisible: Bool { d.bool(forKey: Key.notchlessPillVisible) }
+    static var agenda: Bool { d.bool(forKey: Key.agenda) }
+    static var meetingToasts: Bool { d.bool(forKey: Key.meetingToasts) }
+    static var reminders: Bool { d.bool(forKey: Key.reminders) }
+    static var remindersCount: Int { min(5, max(1, d.integer(forKey: Key.remindersCount))) }
     static var lockScreen: Bool { d.bool(forKey: Key.lockScreen) }
     static var lockScreenBottom: Bool { d.bool(forKey: Key.lockScreenBottom) }
     static var screen: ScreenChoice { ScreenChoice(rawValue: d.string(forKey: Key.screen) ?? "") ?? .notch }

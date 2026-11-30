@@ -183,6 +183,7 @@ struct ToastView: View {
         case .portal(_, let symbol): symbol
         case .agent(.done): "checkmark.circle.fill"
         case .agent(.attention): "hand.raised.fill"
+        case .meeting: "calendar"
         }
     }
 
@@ -194,6 +195,7 @@ struct ToastView: View {
         case .portal: .cyan
         case .agent(.done): .green
         case .agent(.attention): .orange
+        case .meeting: .cyan
         }
     }
 
@@ -204,6 +206,7 @@ struct ToastView: View {
         case .portal: "Reçu"
         case .agent(.done): "Terminé"
         case .agent(.attention): "Décision"
+        case .meeting(let m): "\(m) min"
         }
     }
 }

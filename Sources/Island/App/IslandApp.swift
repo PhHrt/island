@@ -40,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var agentAlerts: AgentAlertProvider?
     private var agentActivity: AgentActivityProvider?
     private var agentPermissions: AgentPermissionProvider?
+    private var agenda: AgendaProvider?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -77,6 +78,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         portal.model = model
         portal.onArrival = { [weak self] item in self?.arrival.show(item) }
         portal.applyPreference()
+
+        let ag = AgendaProvider(model: model)
+        ag.start()
+        agenda = ag
 
         let bat = BatteryProvider(model: model)
         bat.start()

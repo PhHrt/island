@@ -1,0 +1,152 @@
+import AppKit
+import EventKit
+import IslandCore
+
+/// Prochaine réunion (Calendrier) et rappels du jour (Rappels), lus localement avec EventKit.
+/// Rien ne quitte le Mac. Relit tout quand l'agenda change, et toutes les 5 minutes ;
+/// recalcule la réunion affichée et l'annonce 5 min avant toutes les 20 secondes.
+@MainActor
+final class AgendaProvider {
+    enum Access: Equatable { case unknown, granted, denied }
+
+    private let model: IslandModel
+    private let store = EKEventStore()
+    private var events: [AgendaEvent] = []
+    private var announced: Set<String> = []
+    private var tick: Timer?
+    private var reload: Timer?
+    private var lastPrefs = ""
+
+    init(model: IslandModel) {
+        self.model = model
+        model.completeTask = { [weak self] task in self?.complete(task) }
+    }
+
+    func start() {
+        NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: store, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.fetch() }
+        }
+        NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.fetch() }
+        }
+        // Réglage activé ou désactivé -> on (re)demande l'accès et on relit.
+        NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if self.prefsKey != self.lastPrefs { self.requestAccessAndFetch() }
+            }
+        }
+        tick = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.update() }
+        }
+        reload = Timer.scheduledTimer(withTimeInterval: 5 * 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.fetch() }
+        }
+        requestAccessAndFetch()
+    }
+
+    private var prefsKey: String { "\(Prefs.agenda)|\(Prefs.reminders)|\(Prefs.remindersCount)" }
+
+    private func requestAccessAndFetch() {
+        lastPrefs = prefsKey
+        Task { [weak self] in
+            guard let self else { return }
+            if Prefs.agenda {
+                let ok = (try? await self.store.requestFullAccessToEvents()) ?? false
+                self.model.calendarAccess = ok ? .granted : .denied
+            }
+            if Prefs.reminders {
+                let ok = (try? await self.store.requestFullAccessToReminders()) ?? false
+                self.model.remindersAccess = ok ? .granted : .denied
+            }
+            DebugLog.write("agenda: accès calendrier=\(self.model.calendarAccess) rappels=\(self.model.remindersAccess)")
+            self.fetch()
+        }
+    }
+
+    private func fetch() {
+        fetchEvents()
+        fetchReminders()
+    }
+
+    private func fetchEvents() {
+        guard Prefs.agenda, EKEventStore.authorizationStatus(for: .event) == .fullAccess else {
+            events = []
+            update()
+            return
+        }
+        let now = Date()
+        let predicate = store.predicateForEvents(withStart: now.addingTimeInterval(-12 * 3600),
+                                                 end: now.addingTimeInterval(Agenda.horizon + 3600), calendars: nil)
+        events = store.events(matching: predicate)
+            .filter { $0.status != .canceled && !Self.declined($0) }
+            .map { e in
+                AgendaEvent(id: e.calendarItemIdentifier, title: e.title ?? "Sans titre",
+                            start: e.startDate, end: e.endDate, isAllDay: e.isAllDay,
+                            calendar: e.calendar?.title ?? "",
+                            meetingURL: MeetingLink.find(in: [e.url?.absoluteString, e.location, e.notes]))
+            }
+        update()
+    }
+
+    /// Invitation refusée : on ne l'annonce pas.
+    private static func declined(_ event: EKEvent) -> Bool {
+        event.attendees?.contains { $0.isCurrentUser && $0.participantStatus == .declined } ?? false
+    }
+
+    private func fetchReminders() {
+        guard Prefs.reminders, EKEventStore.authorizationStatus(for: .reminder) == .fullAccess else {
+            model.agendaTasks = []
+            return
+        }
+        let cal = Calendar.current
+        let endOfDay = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: Date()))
+        let predicate = store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: endOfDay, calendars: nil)
+        store.fetchReminders(matching: predicate) { [weak self] reminders in
+            let tasks: [AgendaTask] = (reminders ?? []).map { r in
+                let comps = r.dueDateComponents
+                return AgendaTask(id: r.calendarItemIdentifier, title: r.title ?? "Sans titre",
+                                  due: comps.flatMap { cal.date(from: $0) },
+                                  hasTime: comps?.hour != nil, list: r.calendar?.title ?? "")
+            }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.model.agendaTasks = Array(Agenda.dueToday(tasks, now: Date()).prefix(Prefs.remindersCount))
+            }
+        }
+    }
+
+    /// Réunion affichée et annonce 5 min avant.
+    private func update() {
+        let now = Date()
+        let shown = Prefs.agenda ? Agenda.current(among: events, now: now) : nil
+        if shown != model.agendaEvent { model.agendaEvent = shown }
+        guard Prefs.agenda, Prefs.meetingToasts,
+              let next = Agenda.toAnnounce(among: events, now: now, announced: announced) else { return }
+        announced.insert(Agenda.announceKey(next))
+        model.post(Toast(kind: .meeting(minutes: Agenda.minutesUntil(next, now: now))))
+        DebugLog.write("agenda: annonce « \(next.title) »")
+    }
+
+    /// Coche un rappel, uniquement sur un clic dans l'île.
+    private func complete(_ task: AgendaTask) {
+        guard let reminder = store.calendarItem(withIdentifier: task.id) as? EKReminder else { return }
+        reminder.isCompleted = true
+        do {
+            try store.save(reminder, commit: true)
+            model.agendaTasks.removeAll { $0.id == task.id }
+            DebugLog.write("agenda: rappel coché")
+        } catch {
+            DebugLog.write("agenda: échec en cochant un rappel : \(error.localizedDescription)")
+        }
+        fetchReminders()
+    }
+
+    /// Ouvre la page de confidentialité correspondante dans Réglages Système.
+    static func openPrivacySettings(reminders: Bool) {
+        let pane = reminders ? "Privacy_Reminders" : "Privacy_Calendars"
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+}

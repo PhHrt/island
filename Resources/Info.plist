@@ -18,6 +18,10 @@
     <key>NSAudioCaptureUsageDescription</key><string>Island capte le son de l'app choisie pour lui appliquer ton égaliseur. Rien n'est enregistré ni envoyé.</string>
     <key>NSLocalNetworkUsageDescription</key><string>Portal reçoit les fichiers envoyés depuis ton iPhone sur le réseau local.</string>
     <key>NSBonjourServices</key><array><string>_islandportal._tcp</string></array>
+    <key>NSCalendarsFullAccessUsageDescription</key><string>Island affiche ta prochaine réunion et te prévient 5 minutes avant. Ton agenda reste sur le Mac.</string>
+    <key>NSCalendarsUsageDescription</key><string>Island affiche ta prochaine réunion et te prévient 5 minutes avant. Ton agenda reste sur le Mac.</string>
+    <key>NSRemindersFullAccessUsageDescription</key><string>Island affiche tes rappels du jour et te laisse les cocher. Tes rappels restent sur le Mac.</string>
+    <key>NSRemindersUsageDescription</key><string>Island affiche tes rappels du jour et te laisse les cocher. Tes rappels restent sur le Mac.</string>
     <key>NSFocusStatusUsageDescription</key><string>Island affiche un indicateur quand un mode Concentration est actif.</string>
 </dict>
 </plist>
