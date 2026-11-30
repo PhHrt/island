@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var agentPermissions: AgentPermissionProvider?
     private var agenda: AgendaProvider?
     private var shelf: ShelfProvider?
+    private var callDevices: CallDevicesProvider?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -87,6 +88,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let sp = ShelfProvider(model: model)
         sp.start()
         shelf = sp
+
+        let calls = CallDevicesProvider(model: model)
+        calls.start()
+        callDevices = calls
 
         let bat = BatteryProvider(model: model)
         bat.start()
@@ -137,6 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     return
                 }
                 switch command {
+                case "mic-toggle": self.model.toggleMicMute()
                 case "toggle":
                     self.model.isExpanded.toggle()
                     DebugLog.write("debug toggle -> \(self.model.isExpanded) mode=\(self.model.mode)")
@@ -166,6 +172,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         nowPlaying?.stop()
+        callDevices?.stop()
         eq?.stop()
         agentPermissions?.stop()
         agentSignals?.stop()

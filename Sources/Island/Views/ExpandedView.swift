@@ -14,6 +14,9 @@ struct ExpandedView: View {
                     model.respondToPermission(request, decision)
                 }
             }
+            if model.cameraPreviewOn {
+                CameraPreviewBlock()
+            }
             ForEach(model.visibleSections) { section in
                 sectionView(section)
             }

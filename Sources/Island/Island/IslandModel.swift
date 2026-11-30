@@ -14,7 +14,10 @@ final class IslandModel {
     var notch = NotchMetrics.fallback
 
     // Interaction
-    var isExpanded = false
+    var isExpanded = false {
+        // L'aperçu caméra ne survit jamais à la fermeture de l'île.
+        didSet { if !isExpanded { cameraPreviewOn = false } }
+    }
     var isHovering = false
 
     // Données des providers
@@ -51,6 +54,11 @@ final class IslandModel {
     @ObservationIgnored var airDropShelf: () -> Void = {}
 
     var shelfVisible: Bool { Prefs.shelf && (!shelfItems.isEmpty || shelfTargeted) }
+
+    // Micro et caméra (visio).
+    var callDevices = CallDevices()
+    var cameraPreviewOn = false
+    @ObservationIgnored var toggleMicMute: () -> Void = {}
 
     // Demande d'autorisation d'un agent IA en attente de réponse (carte en haut de la vue ouverte).
     var pendingPermission: PermissionRequest?
@@ -106,6 +114,7 @@ final class IslandModel {
     var mode: Mode {
         if isExpanded || pendingPermission != nil || shelfTargeted { return .expanded }
         if toast != nil { return .compact }
+        if Prefs.callControls, callDevices.showsMutedInCompact { return .compact }
         if Prefs.showMusic, nowPlaying?.isPlaying == true { return .compact }
         return .idle
     }
@@ -139,7 +148,8 @@ final class IslandModel {
             return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.expandedWidth),
                           height: n.height + Layout.expandedBase + blocks
                               + (visibleSections.isEmpty ? Layout.musicPlaceholder : 0)
-                              + (pendingPermission != nil ? Layout.permissionCard : 0))
+                              + (pendingPermission != nil ? Layout.permissionCard : 0)
+                              + (cameraPreviewOn ? Layout.cameraPreview : 0))
         }
     }
 
@@ -212,9 +222,10 @@ enum Layout {
     static let agendaLine: CGFloat = 32
     static let taskLine: CGFloat = 24
     static let fileShelf: CGFloat = 80
+    static let cameraPreview: CGFloat = 150
     static let topFlare: CGFloat = 10
     /// Taille fixe de la fenêtre transparente qui héberge l'île.
-    static let panelSize = CGSize(width: 760, height: 600)
+    static let panelSize = CGSize(width: 760, height: 720)
 }
 
 struct NotchMetrics: Equatable {
