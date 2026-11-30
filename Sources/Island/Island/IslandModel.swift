@@ -8,7 +8,7 @@ import SwiftUI
 @MainActor
 @Observable
 final class IslandModel {
-    enum Mode: Equatable { case idle, compact, expanded }
+    enum Mode: Equatable { case idle, compact, expanded, prompter }
 
     // Géométrie de l'encoche de l'écran courant.
     var notch = NotchMetrics.fallback
@@ -59,6 +59,36 @@ final class IslandModel {
     var callDevices = CallDevices()
     var cameraPreviewOn = false
     @ObservationIgnored var toggleMicMute: () -> Void = {}
+
+    // Prompteur : le texte défile juste sous la caméra, l'île reste ouverte jusqu'à ce qu'on l'arrête.
+    var prompterOn = false
+    var prompter = PrompterClock()
+    /// Hauteur de défilement possible, mesurée par la vue du texte.
+    var prompterMaxOffset: Double = 0
+
+    func startPrompter() {
+        prompter = PrompterClock(speed: Prefs.prompterSpeed)
+        // Deux secondes pour regarder la caméra avant que le texte ne bouge.
+        prompter.play(at: Date(), after: 2)
+        isExpanded = false
+        prompterOn = true
+        DebugLog.write("prompteur: démarré")
+    }
+
+    func stopPrompter() {
+        prompterOn = false
+        isExpanded = false
+        DebugLog.write("prompteur: arrêté")
+    }
+
+    func togglePrompterPause() { prompter.toggle(at: Date(), maxOffset: prompterMaxOffset) }
+
+    func changePrompterSpeed(by steps: Double) {
+        prompter.setSpeed(prompter.speed + steps * PrompterClock.speedStep, at: Date(), maxOffset: prompterMaxOffset)
+        Prefs.prompterSpeed = prompter.speed
+    }
+
+    func nudgePrompter(by delta: Double) { prompter.nudge(by: delta, at: Date(), maxOffset: prompterMaxOffset) }
 
     // Demande d'autorisation d'un agent IA en attente de réponse (carte en haut de la vue ouverte).
     var pendingPermission: PermissionRequest?
@@ -112,7 +142,9 @@ final class IslandModel {
     }
 
     var mode: Mode {
-        if isExpanded || pendingPermission != nil || shelfTargeted { return .expanded }
+        if pendingPermission != nil || shelfTargeted { return .expanded }
+        if prompterOn { return .prompter }
+        if isExpanded { return .expanded }
         if toast != nil { return .compact }
         if Prefs.callControls, callDevices.showsMutedInCompact { return .compact }
         if Prefs.showMusic, nowPlaying?.isPlaying == true { return .compact }
@@ -150,6 +182,9 @@ final class IslandModel {
                               + (visibleSections.isEmpty ? Layout.musicPlaceholder : 0)
                               + (pendingPermission != nil ? Layout.permissionCard : 0)
                               + (cameraPreviewOn ? Layout.cameraPreview : 0))
+        case .prompter:
+            return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.prompterWidth),
+                          height: n.height + Layout.prompterHeight)
         }
     }
 
@@ -223,6 +258,9 @@ enum Layout {
     static let taskLine: CGFloat = 24
     static let fileShelf: CGFloat = 80
     static let cameraPreview: CGFloat = 150
+    static let prompterWidth: CGFloat = 560
+    /// Texte et commandes du prompteur, sous l'encoche.
+    static let prompterHeight: CGFloat = 156
     static let topFlare: CGFloat = 10
     /// Taille fixe de la fenêtre transparente qui héberge l'île.
     static let panelSize = CGSize(width: 760, height: 720)

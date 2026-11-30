@@ -27,6 +27,9 @@ struct StatusRow: View {
             if Prefs.callControls {
                 CallButtons()
             }
+            if Prefs.prompter {
+                PrompterButton()
+            }
             OutputMenu()
             AirPlayButton().frame(width: 18, height: 18).help("AirPlay")
             if let b = model.battery {
