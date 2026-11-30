@@ -6,7 +6,7 @@ public enum PermissionDecision: String, Equatable, Sendable {
     case deny
 }
 
-/// Une demande de permission envoyée par le hook PreToolUse (scripts/agent-permission.pl).
+/// Une demande de permission envoyée par le hook PermissionRequest (scripts/agent-permission.pl).
 /// L'agent attend la réponse ; sans réponse dans `timeout`, c'est le terminal qui demande.
 public struct PermissionRequest: Equatable, Identifiable, Sendable {
     public let id: String

@@ -1,5 +1,6 @@
 #!/usr/bin/perl
-# Hook PreToolUse de Claude Code : demande à Island d'autoriser ou de refuser un outil.
+# Hook PermissionRequest de Claude Code : quand Claude Code s'apprête à demander une autorisation,
+# demande à Island d'autoriser ou de refuser. Ne se déclenche pas pour les outils déjà autorisés.
 # Écrit la demande, attend la réponse pendant 20 s, puis répond à Claude Code sur sa sortie standard.
 # Sans réponse, si Island n'est pas ouverte ou si la fonction est désactivée, rien n'est affiché :
 # Claude Code demande alors dans le terminal, comme sans Island. Ce script ne doit jamais bloquer longtemps.
@@ -49,12 +50,12 @@ while (time < $deadline) {
         unlink $req_file, $res_file;
         my $decision = ref $res eq 'HASH' ? ($res->{decision} // '') : '';
         if ($decision eq 'allow' || $decision eq 'deny') {
-            my $reason = $decision eq 'allow' ? 'Approuvé dans Island' : 'Refusé dans Island';
+            my %d = (behavior => $decision);
+            $d{message} = 'Refusé dans Island' if $decision eq 'deny';
             print JSON::PP->new->utf8->canonical->encode({
                 hookSpecificOutput => {
-                    hookEventName            => 'PreToolUse',
-                    permissionDecision       => $decision,
-                    permissionDecisionReason => $reason,
+                    hookEventName => 'PermissionRequest',
+                    decision      => \%d,
                 },
             });
         }

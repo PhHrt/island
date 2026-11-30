@@ -17,7 +17,9 @@ Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
       { "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" } ] }
     ],
     "PreToolUse": [
-      { "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" } ] },
+      { "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" } ] }
+    ],
+    "PermissionRequest": [
       { "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|WebFetch",
         "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh permission", "timeout": 25 } ] }
     ],
@@ -44,16 +46,18 @@ Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
 
 ## Autorisations depuis l'île
 
-Pour les outils listés dans `matcher`, le hook `permission` écrit une demande, et l'île affiche une carte
-« Autoriser » / « Refuser » en haut de la vue ouverte. La réponse part dans la sortie du hook
-(`permissionDecision` de `PreToolUse`, voir la [doc des hooks](https://code.claude.com/docs/en/hooks)).
+Le hook `permission` est branché sur `PermissionRequest`, qui ne se déclenche que lorsque Claude Code
+s'apprête à demander une autorisation, pour les outils listés dans `matcher`. Il écrit une demande, et l'île
+affiche une carte « Autoriser » / « Refuser » en haut de la vue ouverte. La réponse part dans la sortie du hook
+(`decision.behavior` de `PermissionRequest`, voir la [doc des hooks](https://code.claude.com/docs/en/hooks)).
+Ne pas le brancher sur `PreToolUse` : ce hook passe avant chaque appel d'outil, même déjà autorisé, et chaque
+commande attendrait alors l'île jusqu'à 20 secondes.
 
 - Pas de réponse en 20 secondes, île fermée ou réglage désactivé : rien n'est décidé, et Claude Code demande
   dans le terminal comme avant.
-- Une autorisation donnée dans l'île contourne la demande du terminal pour cet appel. Une règle `deny` de
-  `settings.json` reste prioritaire si tu en as une (à vérifier selon ta config).
+- Une autorisation donnée dans l'île remplace la demande du terminal pour cet appel seulement.
 - Les lectures ne passent pas par ce hook.
-- Si tu as déjà autorisé un outil dans `settings.json`, Claude Code ne demande plus rien : l'île ne s'affichera pas.
+- Si un outil est déjà autorisé (règle `allow`, mode automatique), Claude Code ne demande rien : l'île non plus.
 
 ## Test sans Claude Code
 

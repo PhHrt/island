@@ -3,7 +3,7 @@
 #   scripts/agent-hook.sh done        # tâche terminée (hook Stop) : toast et son
 #   scripts/agent-hook.sh attention   # décision attendue (hook Notification) : toast et son
 #   scripts/agent-hook.sh activity    # activité en cours (PreToolUse, PostToolUse, UserPromptSubmit, Stop, Notification)
-#   scripts/agent-hook.sh permission  # demande d'autorisation (PreToolUse) : attend la réponse de l'île, 20 s max
+#   scripts/agent-hook.sh permission  # demande d'autorisation (PermissionRequest) : attend la réponse de l'île, 20 s max
 # Pour `activity` et `permission`, le JSON du hook arrive sur l'entrée standard et est traité par scripts/*.pl.
 # Voir docs/AGENT-HOOKS.md.
 dir=$(dirname "$0")
