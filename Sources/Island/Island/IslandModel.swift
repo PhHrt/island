@@ -60,6 +60,10 @@ final class IslandModel {
     var cameraPreviewOn = false
     @ObservationIgnored var toggleMicMute: () -> Void = {}
 
+    // Raccourcis Apple lancés depuis l'île (état par nom, le temps de l'exécution).
+    var shortcutStates: [String: ShortcutRunState] = [:]
+    @ObservationIgnored var runShortcut: (String) -> Void = { _ in }
+
     // Prompteur : le texte défile juste sous la caméra, l'île reste ouverte jusqu'à ce qu'on l'arrête.
     var prompterOn = false
     var prompter = PrompterClock()
@@ -215,6 +219,7 @@ final class IslandModel {
         case .shelf: shelfVisible
         case .portal: Prefs.portalInIsland && PortalService.shared.recent.map { Date().timeIntervalSince($0.date) < 15 * 60 } ?? false
         case .agents: activityVisible
+        case .shortcuts: Prefs.shortcutsInIsland && !Prefs.shortcuts.isEmpty
         }
     }
 
@@ -227,6 +232,7 @@ final class IslandModel {
         case .shelf: Layout.fileShelf
         case .portal: Layout.portalShelf
         case .agents: CGFloat(agentSessions.count) * Layout.agentLine
+        case .shortcuts: Layout.shortcutsRow
         }
     }
 
@@ -272,6 +278,7 @@ enum Layout {
     static let agendaLine: CGFloat = 32
     static let taskLine: CGFloat = 24
     static let fileShelf: CGFloat = 80
+    static let shortcutsRow: CGFloat = 42
     static let cameraPreview: CGFloat = 150
     static let prompterWidth: CGFloat = 560
     /// Texte et commandes du prompteur, sous l'encoche.

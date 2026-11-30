@@ -3,7 +3,7 @@ import Foundation
 /// Blocs de l'île ouverte, que l'on peut réordonner et masquer dans les réglages.
 /// La carte d'autorisation reste toujours en haut, la ligne d'état (date, météo, batterie) toujours en bas.
 public enum ExpandedSection: String, CaseIterable, Sendable, Identifiable {
-    case music, agenda, reminders, shelf, portal, agents
+    case music, agenda, reminders, shelf, portal, agents, shortcuts
 
     public var id: String { rawValue }
 
@@ -15,6 +15,7 @@ public enum ExpandedSection: String, CaseIterable, Sendable, Identifiable {
         case .shelf: "Étagère"
         case .portal: "Dernier envoi Portal"
         case .agents: "Sessions Claude Code"
+        case .shortcuts: "Raccourcis"
         }
     }
 
@@ -26,11 +27,12 @@ public enum ExpandedSection: String, CaseIterable, Sendable, Identifiable {
         case .shelf: "tray.full"
         case .portal: "iphone.and.arrow.forward"
         case .agents: "sparkles"
+        case .shortcuts: "square.2.layers.3d"
         }
     }
 
     /// Ordre par défaut, celui d'avant le réglage.
-    public static let defaultOrder: [ExpandedSection] = [.music, .agenda, .reminders, .shelf, .portal, .agents]
+    public static let defaultOrder: [ExpandedSection] = [.music, .agenda, .reminders, .shelf, .portal, .agents, .shortcuts]
 
     /// Lit l'ordre enregistré (« agenda,music,… »). Ignore les noms inconnus et les doublons,
     /// et ajoute à la fin les blocs absents (par exemple un bloc ajouté dans une version plus récente).
