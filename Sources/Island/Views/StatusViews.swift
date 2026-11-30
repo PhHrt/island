@@ -24,6 +24,9 @@ struct StatusRow: View {
             if model.isFocusActive {
                 Image(systemName: "moon.fill").foregroundStyle(.indigo).help("Mode Concentration actif")
             }
+            if Prefs.callControls {
+                CallButtons()
+            }
             OutputMenu()
             AirPlayButton().frame(width: 18, height: 18).help("AirPlay")
             if let b = model.battery {

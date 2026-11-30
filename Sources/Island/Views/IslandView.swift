@@ -108,6 +108,10 @@ struct IslandView: View {
                 ToastView(toast: toast, notchWidth: model.notch.width)
                     .frame(height: model.notch.height)
                     .transition(.opacity.combined(with: .scale(scale: 0.9)))
+            } else if Prefs.callControls, model.callDevices.showsMutedInCompact {
+                CompactMutedView(notchWidth: model.notch.width)
+                    .frame(height: model.notch.height)
+                    .transition(.opacity)
             } else if let np = model.nowPlaying {
                 VStack(spacing: 0) {
                     CompactPlayerView(nowPlaying: np, notchWidth: model.notch.width)

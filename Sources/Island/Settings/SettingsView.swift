@@ -31,6 +31,7 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.shelf) private var shelf = true
     @AppStorage(Prefs.Key.expandedOrder) private var expandedOrder = ""
     @AppStorage(Prefs.Key.portalInIsland) private var portalInIsland = true
+    @AppStorage(Prefs.Key.callControls) private var callControls = true
 
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
     @State private var loginError: String?
@@ -84,6 +85,11 @@ struct GeneralSettings: View {
                 }
                 .disabled(order == ExpandedSection.defaultOrder)
                 Text("Un bloc coché n'apparaît que lorsqu'il a quelque chose à montrer. La ligne du bas (date, météo, sortie audio, batterie) reste toujours affichée, et une demande d'autorisation de Claude Code passe toujours en premier.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Micro et caméra") {
+                Toggle("Boutons micro et caméra dans l'île ouverte", isOn: $callControls)
+                Text("Micro orange : une app l'écoute. Un clic le coupe pour tout le Mac (barré rouge, et « Muet » sous l'encoche tant qu'une app écoute) ; un autre clic le rallume. Island le rallume toujours en quittant. Caméra verte : une app l'utilise ; un clic ouvre un aperçu en miroir, qui s'éteint quand l'île se referme.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Musique") {
