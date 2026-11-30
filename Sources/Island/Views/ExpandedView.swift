@@ -10,8 +10,14 @@ struct ExpandedView: View {
     var body: some View {
         VStack(spacing: 10) {
             if let request = model.pendingPermission {
-                PermissionCard(request: request) { decision in
-                    model.respondToPermission(request, decision)
+                if request.isQuestion {
+                    QuestionCard(request: request)
+                        .id(request.id)
+                        .frame(height: model.permissionCardHeight - 8, alignment: .top)
+                } else {
+                    PermissionCard(request: request) { decision in
+                        model.respondToPermission(request, decision)
+                    }
                 }
             }
             if model.cameraPreviewOn {

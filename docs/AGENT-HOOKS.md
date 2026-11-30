@@ -2,7 +2,7 @@
 
 Island affiche ce que fait Claude Code (fichier lu ou modifié, commande lancée, décision attendue) dans la vue
 ouverte, signale par un toast et un son la fin d'une tâche ou une décision attendue, et permet d'autoriser ou de
-refuser une action (Bash, écriture, édition, web) depuis l'île.
+refuser une action (Bash, écriture, édition, web) ou répondre à ses questions à choix depuis l'île.
 Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
 
 ## Installation
@@ -17,7 +17,9 @@ Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
       { "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" } ] }
     ],
     "PreToolUse": [
-      { "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" } ] }
+      { "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" } ] },
+      { "matcher": "AskUserQuestion",
+        "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh permission", "timeout": 70 } ] }
     ],
     "PermissionRequest": [
       { "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|WebFetch",
@@ -74,6 +76,21 @@ commande attendrait alors l'île jusqu'à 20 secondes.
 - Les lectures ne passent pas par ce hook.
 - Si un outil est déjà autorisé (règle `allow`, mode automatique), Claude Code ne demande rien : l'île non plus.
 
+## Questions à choix depuis l'île
+
+Quand Claude Code pose une question à choix (outil `AskUserQuestion`), le même hook `permission`, branché sur
+`PreToolUse` avec le matcher `AskUserQuestion` (et seulement lui), montre la question et ses choix en haut de
+l'île ouverte. Un clic sur un choix répond ; plusieurs questions défilent l'une après l'autre ; un choix multiple
+se valide avec « Valider ». La réponse part dans la sortie du hook : `permissionDecision: "allow"` et
+`updatedInput` avec les questions telles quelles et `answers` (texte de la question → libellé choisi, libellés
+séparés par « , » pour un choix multiple), comme le décrit la
+[doc des hooks](https://code.claude.com/docs/en/hooks) (« Tools that require user interaction »).
+
+- « Terminal » rend la main tout de suite : Claude Code pose la question dans le terminal.
+- Sans réponse en 60 secondes (compte à rebours sur la carte), île fermée ou réglage désactivé : rien n'est
+  répondu et la question passe dans le terminal. Pendant ce délai, le terminal n'affiche pas la question.
+- `AskUserQuestion` n'existe pas dans les sous-agents de Claude Code.
+
 ## Test sans Claude Code
 
 ```bash
@@ -103,5 +120,6 @@ echo '{"session_id":"essai","hook_event_name":"PreToolUse","tool_name":"Read","t
   une permission.
 - Seul le dernier événement de chaque session est gardé : pas d'historique.
 - Codex n'est pas encore branché.
-- La carte de permission n'a pas de compte à rebours visible ; elle disparaît après 20 secondes.
+- La carte d'autorisation n'a pas de compte à rebours visible ; elle disparaît après 20 secondes.
+- La réponse libre (« Autre ») d'une question n'est pas proposée dans l'île : utiliser « Terminal ».
 - L'activité n'apparaît que dans la vue ouverte ; la vue compacte reste inchangée.

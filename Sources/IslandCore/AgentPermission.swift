@@ -6,31 +6,90 @@ public enum PermissionDecision: String, Equatable, Sendable {
     case deny
 }
 
-/// Une demande de permission envoyée par le hook PermissionRequest (scripts/agent-permission.pl).
-/// L'agent attend la réponse ; sans réponse dans `timeout`, c'est le terminal qui demande.
+/// Une question à choix posée par Claude Code (outil AskUserQuestion).
+public struct AgentQuestion: Equatable, Sendable {
+    public struct Option: Equatable, Sendable {
+        public let label: String
+        public let description: String
+
+        public init(label: String, description: String = "") {
+            self.label = label
+            self.description = description
+        }
+    }
+
+    public let question: String
+    public let header: String
+    public let options: [Option]
+    public let multiSelect: Bool
+
+    public init(question: String, header: String = "", options: [Option], multiSelect: Bool = false) {
+        self.question = question
+        self.header = header
+        self.options = options
+        self.multiSelect = multiSelect
+    }
+
+    /// Réponse attendue par Claude Code : le libellé choisi, ou les libellés séparés par « , » (dans l'ordre des options).
+    public func answer(selecting labels: Set<String>) -> String {
+        options.map(\.label).filter(labels.contains).joined(separator: ", ")
+    }
+
+    static func parse(_ any: Any) -> AgentQuestion? {
+        guard let json = any as? [String: Any],
+              let question = json["question"] as? String, !question.isEmpty,
+              let rawOptions = json["options"] as? [[String: Any]] else { return nil }
+        let options = rawOptions.compactMap { o -> Option? in
+            guard let label = o["label"] as? String, !label.isEmpty else { return nil }
+            return Option(label: label, description: o["description"] as? String ?? "")
+        }
+        guard !options.isEmpty else { return nil }
+        return AgentQuestion(question: question, header: json["header"] as? String ?? "",
+                             options: options, multiSelect: json["multiSelect"] as? Bool ?? false)
+    }
+}
+
+/// Une demande envoyée par scripts/agent-permission.pl : une autorisation (hook PermissionRequest)
+/// ou des questions à choix (hook PreToolUse sur AskUserQuestion).
+/// L'agent attend la réponse ; sans réponse dans le délai, c'est le terminal qui demande.
 public struct PermissionRequest: Equatable, Identifiable, Sendable {
     public let id: String
     public let tool: String
     public let target: String
     public let project: String?
     public let createdAt: Date
+    /// Questions à choix ; vide pour une demande d'autorisation.
+    public let questions: [AgentQuestion]
+    /// Délai pendant lequel le hook attend la réponse.
+    public let timeout: TimeInterval
 
-    /// Doit rester égal au délai d'attente de scripts/agent-permission.pl.
+    /// Doivent rester égaux aux délais de scripts/agent-permission.pl.
     public static let timeout: TimeInterval = 20
+    public static let questionTimeout: TimeInterval = 60
 
-    public init(id: String, tool: String, target: String, project: String?, createdAt: Date) {
+    public init(id: String, tool: String, target: String, project: String?, createdAt: Date,
+                questions: [AgentQuestion] = [], timeout: TimeInterval? = nil) {
         self.id = id
         self.tool = tool
         self.target = target
         self.project = project
         self.createdAt = createdAt
+        self.questions = questions
+        self.timeout = timeout ?? (questions.isEmpty ? Self.timeout : Self.questionTimeout)
     }
+
+    public var isQuestion: Bool { !questions.isEmpty }
 
     /// Phrase affichée, par exemple « Lance rm -rf build ».
     public var summary: String { AgentActivity.describe(tool: tool, target: target) }
 
     public func isPending(at now: Date) -> Bool {
-        now.timeIntervalSince(createdAt) < Self.timeout
+        now.timeIntervalSince(createdAt) < timeout
+    }
+
+    /// Secondes restantes avant que le terminal ne reprenne la main.
+    public func remaining(at now: Date) -> Int {
+        max(0, Int((timeout - now.timeIntervalSince(createdAt)).rounded(.up)))
     }
 
     /// Dossier partagé avec le hook : `requests/<id>.json` et `responses/<id>.json`.
@@ -44,12 +103,16 @@ public struct PermissionRequest: Equatable, Identifiable, Sendable {
               let id = json["id"] as? String, !id.isEmpty else { return nil }
         let cwd = json["cwd"] as? String ?? ""
         let at = (json["at"] as? Double) ?? (json["at"] as? Int).map { Double($0) } ?? Date().timeIntervalSince1970
+        let questions = (json["questions"] as? [Any] ?? []).compactMap(AgentQuestion.parse)
+        let timeout = (json["timeout"] as? Double) ?? (json["timeout"] as? Int).map { Double($0) }
         return PermissionRequest(
             id: id,
             tool: json["tool"] as? String ?? "",
             target: json["target"] as? String ?? "",
             project: cwd.isEmpty ? nil : URL(fileURLWithPath: cwd).lastPathComponent,
-            createdAt: Date(timeIntervalSince1970: at))
+            createdAt: Date(timeIntervalSince1970: at),
+            questions: questions,
+            timeout: timeout)
     }
 
     /// La plus ancienne demande encore en attente et sans réponse.
@@ -60,6 +123,20 @@ public struct PermissionRequest: Equatable, Identifiable, Sendable {
     }
 
     public static func responseData(id: String, decision: PermissionDecision) -> Data {
-        Data("{\"id\":\"\(id)\",\"decision\":\"\(decision.rawValue)\"}".utf8)
+        encode(["id": id, "decision": decision.rawValue])
+    }
+
+    /// Réponses aux questions, par texte de question.
+    public static func answersData(id: String, answers: [String: String]) -> Data {
+        encode(["id": id, "decision": "answer", "answers": answers])
+    }
+
+    /// « Répondre dans le terminal » : le hook rend la main tout de suite, Claude Code pose la question dans le terminal.
+    public static func terminalData(id: String) -> Data {
+        encode(["id": id, "decision": "terminal"])
+    }
+
+    private static func encode(_ object: [String: Any]) -> Data {
+        (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])) ?? Data()
     }
 }
