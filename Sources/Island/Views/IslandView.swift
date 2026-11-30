@@ -181,6 +181,8 @@ struct ToastView: View {
         case .lowBattery: "battery.25percent"
         case .audioDevice(_, let symbol, _): symbol
         case .portal(_, let symbol): symbol
+        case .agent(.done): "checkmark.circle.fill"
+        case .agent(.attention): "hand.raised.fill"
         }
     }
 
@@ -190,6 +192,8 @@ struct ToastView: View {
         case .lowBattery(let p): p <= 10 ? .red : .yellow
         case .audioDevice(_, _, let b): (b?.buds ?? 100) <= 20 ? .yellow : .white
         case .portal: .cyan
+        case .agent(.done): .green
+        case .agent(.attention): .orange
         }
     }
 
@@ -198,6 +202,8 @@ struct ToastView: View {
         case .power(_, let p), .lowBattery(let p): "\(p) %"
         case .audioDevice(_, _, let b): b?.buds.map { "\($0) %" } ?? "Connecté"
         case .portal: "Reçu"
+        case .agent(.done): "Terminé"
+        case .agent(.attention): "Décision"
         }
     }
 }

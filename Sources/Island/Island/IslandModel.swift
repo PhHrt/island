@@ -172,6 +172,7 @@ struct Toast: Equatable, Identifiable {
         case lowBattery(percent: Int)
         case audioDevice(name: String, symbol: String, battery: HeadphoneBattery?)
         case portal(name: String, symbol: String)
+        case agent(AgentEvent)
     }
     let id = UUID()
     let kind: Kind

@@ -36,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var eq: EQEngine?
     private var lockScreen: LockScreenController?
     private let arrival = PortalArrivalController()
+    private var agentAlerts: AgentAlertProvider?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -77,6 +78,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let bat = BatteryProvider(model: model)
         bat.start()
         battery = bat
+
+        let alerts = AgentAlertProvider()
+        alerts.start(model: model)
+        agentAlerts = alerts
 
         // Commandes de debug (`scripts/island-debug.sh …`). N'importe quel programme du Mac peut poster une
         // notification distribuée : elles ne sont donc actives que si on l'a demandé explicitement avec
@@ -133,5 +138,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         nowPlaying?.stop()
         eq?.stop()
+        agentAlerts?.stop()
     }
 }

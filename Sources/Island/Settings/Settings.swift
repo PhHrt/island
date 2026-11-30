@@ -18,6 +18,8 @@ enum Prefs {
         static let weatherLatitude = "weatherLatitude"
         static let weatherLongitude = "weatherLongitude"
         static let audioDeviceToasts = "audioDeviceToasts"
+        static let agentAlerts = "agentAlerts"
+        static let agentSounds = "agentSounds"
         static let theme = "theme"
         static let screen = "screen"
         // Phase 3
@@ -73,6 +75,8 @@ enum Prefs {
             Key.weatherLatitude: 48.8534,
             Key.weatherLongitude: 2.3488,
             Key.audioDeviceToasts: true,
+            Key.agentAlerts: true,
+            Key.agentSounds: true,
             Key.theme: Theme.dark.rawValue,
             Key.screen: ScreenChoice.notch.rawValue,
             Key.lockScreen: true,
@@ -99,6 +103,8 @@ enum Prefs {
     static var weatherPlace: String { d.string(forKey: Key.weatherPlace) ?? "" }
     static var weatherCoordinates: (Double, Double) { (d.double(forKey: Key.weatherLatitude), d.double(forKey: Key.weatherLongitude)) }
     static var audioDeviceToasts: Bool { d.bool(forKey: Key.audioDeviceToasts) }
+    static var agentAlerts: Bool { d.bool(forKey: Key.agentAlerts) }
+    static var agentSounds: Bool { d.bool(forKey: Key.agentSounds) }
     static var theme: Theme { Theme(rawValue: d.string(forKey: Key.theme) ?? "") ?? .dark }
     static var portal: Bool { d.bool(forKey: Key.portal) }
     static var notchlessPillVisible: Bool { d.bool(forKey: Key.notchlessPillVisible) }
