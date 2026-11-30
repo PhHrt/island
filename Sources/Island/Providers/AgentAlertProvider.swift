@@ -1,9 +1,10 @@
 import AppKit
 import IslandCore
 
-/// Reçoit les signaux « tâche terminée » et « décision attendue » des hooks Claude Code (scripts/agent-hook.sh).
+/// Reçoit les signaux des hooks Claude Code (scripts/agent-hook.sh) : fin de tâche et décision attendue
+/// (toast + son), mise à jour de l'activité (fichier lu par l'île, voir scripts/agent-activity.pl).
 /// Canal : notifications Darwin (`notifyutil -p`), sans charge utile. N'importe quel programme local peut les
-/// envoyer, donc le pire cas est un toast trompeur, rien de plus.
+/// envoyer : le pire cas est un toast ou une activité trompeuse, rien de plus.
 @MainActor
 final class AgentAlertProvider {
     private weak var model: IslandModel?
@@ -14,10 +15,11 @@ final class AgentAlertProvider {
         Self.current = self
         let center = CFNotificationCenterGetDarwinNotifyCenter()
         let observer = Unmanaged.passUnretained(self).toOpaque()
-        for event in AgentEvent.allCases {
+        for name in AgentSignal.allNotificationNames {
             CFNotificationCenterAddObserver(center, observer, agentAlertCallback,
-                                            event.notificationName as CFString, nil, .deliverImmediately)
+                                            name as CFString, nil, .deliverImmediately)
         }
+        refreshActivity()
     }
 
     func stop() {
@@ -27,16 +29,30 @@ final class AgentAlertProvider {
     }
 
     nonisolated fileprivate static func handle(_ rawName: String) {
-        guard let event = AgentEvent(notificationName: rawName) else { return }
-        MainActor.assumeIsolated { current?.receive(event) }
+        guard let signal = AgentSignal(notificationName: rawName) else { return }
+        MainActor.assumeIsolated { current?.receive(signal) }
     }
 
-    private func receive(_ event: AgentEvent) {
-        guard Prefs.agentAlerts, let model else { return }
-        if Prefs.agentSounds {
-            NSSound(named: event == .done ? "Glass" : "Ping")?.play()
+    private func receive(_ signal: AgentSignal) {
+        switch signal {
+        case .activity:
+            refreshActivity()
+        case .event(let event):
+            guard Prefs.agentAlerts, let model else { return }
+            if Prefs.agentSounds {
+                NSSound(named: event == .done ? "Glass" : "Ping")?.play()
+            }
+            model.post(Toast(kind: .agent(event)))
         }
-        model.post(Toast(kind: .agent(event)))
+    }
+
+    private func refreshActivity() {
+        guard let model else { return }
+        guard Prefs.agentActivity, let data = try? Data(contentsOf: AgentActivity.storeURL) else {
+            model.agentActivity = nil
+            return
+        }
+        model.agentActivity = AgentActivity.parse(data)
     }
 }
 

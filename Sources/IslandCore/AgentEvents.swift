@@ -1,7 +1,7 @@
 import Foundation
 
 /// Signaux envoyés par les hooks d'un agent IA (Claude Code, voir scripts/agent-hook.sh) à l'île.
-/// Le nom de la notification Darwin porte tout le message : aucune donnée n'est transmise.
+/// Le nom de la notification Darwin porte le type de signal. Les détails (activité) passent par un fichier.
 public enum AgentEvent: String, Equatable, Sendable, CaseIterable {
     /// L'agent a fini sa réponse (hook `Stop`).
     case done
@@ -16,4 +16,26 @@ public enum AgentEvent: String, Equatable, Sendable, CaseIterable {
     }
 
     public var notificationName: String { Self.notificationPrefix + rawValue }
+}
+
+/// Tous les signaux reçus par l'île : une fin ou une décision (toast), ou une mise à jour de l'activité.
+public enum AgentSignal: Equatable, Sendable {
+    case event(AgentEvent)
+    case activity
+
+    public static let activityNotificationName = AgentEvent.notificationPrefix + "activity"
+
+    public static var allNotificationNames: [String] {
+        AgentEvent.allCases.map(\.notificationName) + [activityNotificationName]
+    }
+
+    public init?(notificationName: String) {
+        if notificationName == Self.activityNotificationName {
+            self = .activity
+        } else if let event = AgentEvent(notificationName: notificationName) {
+            self = .event(event)
+        } else {
+            return nil
+        }
+    }
 }

@@ -27,6 +27,14 @@ final class IslandModel {
     var lockHeadphoneBattery: HeadphoneBattery?
     var audio = AudioOutputState()
 
+    // Activité de Claude Code (hooks), affichée en vue ouverte tant qu'elle est récente.
+    var agentActivity: AgentActivity?
+
+    var activityVisible: Bool {
+        guard Prefs.agentActivity, let activity = agentActivity else { return false }
+        return Date().timeIntervalSince(activity.receivedAt) < AgentActivity.staleAfter
+    }
+
     // Toast affiché en ce moment (géré par post(_:)).
     private(set) var toast: Toast?
     @ObservationIgnored private var toastQueue: [Toast] = []
@@ -109,7 +117,7 @@ final class IslandModel {
             let shelf = PortalService.shared.recent.map { Date().timeIntervalSince($0.date) < 15 * 60 } ?? false
             return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.expandedWidth),
                           height: n.height + Layout.expandedBody + (hasSyncedLyrics ? Layout.expandedLyrics : 0)
-                              + (shelf ? Layout.portalShelf : 0))
+                              + (shelf ? Layout.portalShelf : 0) + (activityVisible ? Layout.agentLine : 0))
         }
     }
 
@@ -141,6 +149,7 @@ enum Layout {
     static let lyricLine: CGFloat = 26
     static let compactLyricsWidth: CGFloat = 420
     static let portalShelf: CGFloat = 56
+    static let agentLine: CGFloat = 34
     static let topFlare: CGFloat = 10
     /// Taille fixe de la fenêtre transparente qui héberge l'île.
     static let panelSize = CGSize(width: 760, height: 380)

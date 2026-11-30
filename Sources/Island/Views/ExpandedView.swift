@@ -27,11 +27,55 @@ struct ExpandedView: View {
             if let item = PortalService.shared.recent, Date().timeIntervalSince(item.date) < 15 * 60 {
                 PortalShelf(item: item)
             }
+            if model.activityVisible, let activity = model.agentActivity {
+                AgentActivityRow(activity: activity)
+            }
             StatusRow()
         }
         .padding(.horizontal, 22)
         .padding(.bottom, 14)
         .foregroundStyle(.primary)
+    }
+}
+
+/// Ce que fait Claude Code en ce moment (fichier lu, commande lancée, décision attendue…).
+struct AgentActivityRow: View {
+    let activity: AgentActivity
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 18)
+            Text(activity.text)
+                .font(.system(size: 12.5, weight: .medium))
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer(minLength: 8)
+            if let project = activity.project {
+                Text(project)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private var symbol: String {
+        switch activity.phase {
+        case .working: "ellipsis.circle.fill"
+        case .waiting: "hand.raised.fill"
+        case .finished: "checkmark.circle.fill"
+        }
+    }
+
+    private var tint: Color {
+        switch activity.phase {
+        case .working: .cyan
+        case .waiting: .orange
+        case .finished: .green
+        }
     }
 }
 

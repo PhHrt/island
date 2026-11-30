@@ -20,4 +20,11 @@ struct AgentEventsTests {
             #expect(AgentEvent(notificationName: event.notificationName) == event)
         }
     }
+
+    @Test func signalsIncludeActivity() {
+        #expect(AgentSignal(notificationName: "dev.island.agent.activity") == .activity)
+        #expect(AgentSignal(notificationName: "dev.island.agent.done") == .event(.done))
+        #expect(AgentSignal(notificationName: "dev.island.agent.nope") == nil)
+        #expect(AgentSignal.allNotificationNames.count == AgentEvent.allCases.count + 1)
+    }
 }
