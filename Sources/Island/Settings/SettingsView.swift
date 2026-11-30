@@ -13,6 +13,7 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.shortcutsInIsland) private var shortcutsInIsland = true
     @AppStorage(Prefs.Key.claudeUsage) private var claudeUsage = true
     @AppStorage(Prefs.Key.claudeUsageAlerts) private var claudeUsageAlerts = true
+    @AppStorage(Prefs.Key.levelHUD) private var levelHUD = true
     @State private var availableShortcuts: [String]?
     @AppStorage(Prefs.Key.showMenuBarIcon) private var showMenuBarIcon = true
     @AppStorage(Prefs.Key.lyrics) private var lyrics = true
@@ -61,6 +62,7 @@ struct GeneralSettings: View {
                 }
                 Toggle("Icône dans la barre de menus", isOn: $showMenuBarIcon)
                 Toggle("Ouvrir l'île au survol", isOn: $hoverToOpen)
+                Toggle("Volume et luminosité sous l'encoche", isOn: $levelHUD)
                 Toggle("Gestes à deux doigts sur l'île", isOn: $gestures)
                 if gestures {
                     Text("Sur le trackpad, la souris sur l'île : glisser vers la gauche pour le morceau suivant, vers la droite pour le précédent, vers le bas pour ouvrir l'île, vers le haut pour la fermer.")

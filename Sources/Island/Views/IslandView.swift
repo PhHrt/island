@@ -68,6 +68,7 @@ struct IslandView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .animation(spring, value: model.mode)
         .animation(spring, value: model.toast)
+        .animation(.easeOut(duration: 0.18), value: model.levelHUD)
         .animation(spring, value: model.showsCompactLyrics)
         .animation(spring, value: model.hasSyncedLyrics)
     }
@@ -116,6 +117,9 @@ struct IslandView: View {
                 ToastView(toast: toast, notchWidth: model.notch.width)
                     .frame(height: model.notch.height)
                     .transition(.opacity.combined(with: .scale(scale: 0.9)))
+            } else if let hud = model.levelHUD {
+                CompactLevelView(hud: hud, notchWidth: model.notch.width, notchHeight: model.notch.height)
+                    .transition(.opacity)
             } else if Prefs.callControls, model.callDevices.showsMutedInCompact {
                 CompactMutedView(notchWidth: model.notch.width)
                     .frame(height: model.notch.height)
@@ -331,5 +335,43 @@ struct MusicBars: NSViewRepresentable {
                 }
             }
         }
+    }
+}
+
+/// Volume ou luminosité : icône d'un côté de l'encoche, pourcentage de l'autre, barre de niveau dessous.
+struct CompactLevelView: View {
+    let hud: LevelHUD
+    let notchWidth: CGFloat
+    let notchHeight: CGFloat
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                Image(systemName: hud.symbol)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: Layout.compactWing)
+                Spacer(minLength: notchWidth)
+                Text(hud.label)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+                    .contentTransition(.numericText())
+                    .frame(width: Layout.compactWing)
+            }
+            .frame(height: notchHeight)
+            GeometryReader { geo in
+                Capsule().fill(.white.opacity(0.18))
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(hud.muted ? Color.white.opacity(0.35) : .white)
+                            .frame(width: max(6, geo.size.width * hud.level))
+                    }
+            }
+            .frame(height: 5)
+            .padding(.horizontal, 18)
+            .padding(.top, 3)
+        }
+        .animation(.easeOut(duration: 0.12), value: hud.level)
     }
 }
