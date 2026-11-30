@@ -38,8 +38,16 @@ struct ExpandedView: View {
             if let item = PortalService.shared.recent, Date().timeIntervalSince(item.date) < 15 * 60 {
                 PortalShelf(item: item)
             }
-            if model.activityVisible, let activity = model.agentActivity {
-                AgentActivityRow(activity: activity)
+            if model.activityVisible {
+                ForEach(model.agentSessions) { session in
+                    Button { model.jumpToSession(session) } label: {
+                        AgentActivityRow(activity: session.activity)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(session.jump.placeLabel.isEmpty ? "Session Claude Code"
+                          : "Revenir à la session (\(session.jump.placeLabel))")
+                }
             }
             StatusRow()
         }
