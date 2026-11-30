@@ -216,6 +216,7 @@ struct ToastView: View {
         case .agent(.done): "checkmark.circle.fill"
         case .agent(.attention): "hand.raised.fill"
         case .meeting: "calendar"
+        case .claudeUsage: "gauge.with.dots.needle.67percent"
         }
     }
 
@@ -228,6 +229,7 @@ struct ToastView: View {
         case .agent(.done): .green
         case .agent(.attention): .orange
         case .meeting: .cyan
+        case .claudeUsage(let p): p >= 95 ? .red : .orange
         }
     }
 
@@ -239,6 +241,7 @@ struct ToastView: View {
         case .agent(.done): "Terminé"
         case .agent(.attention): "Décision"
         case .meeting(let m): "\(m) min"
+        case .claudeUsage(let p): "\(p) %"
         }
     }
 }

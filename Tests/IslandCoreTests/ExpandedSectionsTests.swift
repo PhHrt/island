@@ -9,16 +9,16 @@ struct ExpandedSectionsTests {
 
     @Test func keepsStoredOrderAndAppendsMissing() {
         #expect(ExpandedSection.order(from: "agents, agenda") ==
-                [.agents, .agenda, .music, .reminders, .shelf, .portal, .shortcuts])
+                [.agents, .agenda, .music, .reminders, .shelf, .portal, .claudeUsage, .shortcuts])
     }
 
     @Test func ignoresUnknownAndDuplicates() {
         #expect(ExpandedSection.order(from: "shelf,inconnu,shelf,music") ==
-                [.shelf, .music, .agenda, .reminders, .portal, .agents, .shortcuts])
+                [.shelf, .music, .agenda, .reminders, .portal, .agents, .claudeUsage, .shortcuts])
     }
 
     @Test func roundTrip() {
-        let order: [ExpandedSection] = [.portal, .music, .agents, .shortcuts, .agenda, .reminders, .shelf]
+        let order: [ExpandedSection] = [.portal, .music, .agents, .shortcuts, .claudeUsage, .agenda, .reminders, .shelf]
         #expect(ExpandedSection.order(from: ExpandedSection.serialize(order)) == order)
     }
 

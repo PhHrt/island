@@ -91,6 +91,25 @@ séparés par « , » pour un choix multiple), comme le décrit la
   répondu et la question passe dans le terminal. Pendant ce délai, le terminal n'affiche pas la question.
 - `AskUserQuestion` n'existe pas dans les sous-agents de Claude Code.
 
+## Quota Claude (5 heures et 7 jours)
+
+Claude Code ne transmet le quota d'abonnement (Pro, Max) qu'au script de sa ligne d'état, dans `rate_limits`
+(voir la [doc de la ligne d'état](https://code.claude.com/docs/en/statusline)). Pour l'afficher dans l'île, ajoute
+dans `~/.claude/settings.json`, au même niveau que `"hooks"` :
+
+```json
+"statusLine": { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh statusline" }
+```
+
+Le script (`scripts/agent-statusline.pl`) écrit les pourcentages et les heures de remise à zéro dans
+`~/Library/Application Support/Island/agent/usage.json`, prévient l'île, et affiche dans Claude Code une ligne
+courte : modèle, dossier, `5 h 23 % · 7 j 41 %`.
+
+- Les chiffres n'arrivent qu'après la première réponse d'une session, et seulement pour un abonnement Pro / Max.
+- L'île garde le dernier relevé ; une fenêtre dont l'heure de remise à zéro est passée disparaît.
+- Alerte sous l'encoche à 80 % et 95 % de la fenêtre de 5 heures (réglable).
+- Si tu as déjà une ligne d'état, garde-la et appelle aussi le script : seule une ligne d'état est possible.
+
 ## Test sans Claude Code
 
 ```bash

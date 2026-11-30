@@ -11,6 +11,8 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.gestures) private var gestures = true
     @AppStorage(Prefs.Key.shortcuts) private var shortcutsStored = ""
     @AppStorage(Prefs.Key.shortcutsInIsland) private var shortcutsInIsland = true
+    @AppStorage(Prefs.Key.claudeUsage) private var claudeUsage = true
+    @AppStorage(Prefs.Key.claudeUsageAlerts) private var claudeUsageAlerts = true
     @State private var availableShortcuts: [String]?
     @AppStorage(Prefs.Key.showMenuBarIcon) private var showMenuBarIcon = true
     @AppStorage(Prefs.Key.lyrics) private var lyrics = true
@@ -123,7 +125,10 @@ struct GeneralSettings: View {
                 Toggle("Afficher l'activité en cours (vue ouverte)", isOn: $agentActivity)
                 Toggle("Personnage animé à côté de l'activité", isOn: $agentCharacter)
                     .disabled(!agentActivity)
-                Toggle("Autoriser ou refuser depuis l'île (Bash, écriture, édition, web)", isOn: $agentPermissions)
+                Toggle("Autoriser, refuser et répondre aux questions depuis l'île", isOn: $agentPermissions)
+                Toggle("Quota Claude (5 heures et 7 jours) dans l'île ouverte", isOn: $claudeUsage)
+                Toggle("Prévenir à 80 % et 95 % du quota de 5 heures", isOn: $claudeUsageAlerts)
+                    .disabled(!claudeUsage)
                 Text("Reçoit les signaux des hooks Claude Code : voir docs/AGENT-HOOKS.md.")
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -227,6 +232,7 @@ struct GeneralSettings: View {
         case .portal: $portalInIsland
         case .agents: $agentActivity
         case .shortcuts: $shortcutsInIsland
+        case .claudeUsage: $claudeUsage
         }
     }
 

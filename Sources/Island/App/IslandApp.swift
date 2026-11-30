@@ -48,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var shelf: ShelfProvider?
     private var callDevices: CallDevicesProvider?
     private var shortcuts: ShortcutsProvider?
+    private var claudeUsage: ClaudeUsageProvider?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -111,6 +112,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         signals.subscribe { [weak alerts] in alerts?.handle($0) }
         signals.subscribe { [weak activity] in activity?.handle($0) }
         signals.subscribe { [weak permissions] in permissions?.handle($0) }
+        let usage = ClaudeUsageProvider(model: model)
+        signals.subscribe { [weak usage] in usage?.handle($0) }
+        usage.start()
+        claudeUsage = usage
         signals.start()
         activity.start()
         permissions.start()
