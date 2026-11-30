@@ -32,6 +32,9 @@ Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
         { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" }
       ] }
     ],
+    "SessionEnd": [
+      { "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" } ] }
+    ],
     "Notification": [
       { "hooks": [
         { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh attention" },
@@ -43,6 +46,18 @@ Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
 ```
 
 3. Lance Island (ou relance-la). Réglages → « Agents IA » : alertes, son, activité.
+
+## Plusieurs sessions
+
+L'île ouverte montre jusqu'à 4 sessions Claude Code, une ligne chacune : décisions attendues d'abord, puis
+travail en cours, puis tâches terminées. Une session disparaît 10 minutes après son dernier signal (1 heure si
+elle attend une décision), ou tout de suite à `SessionEnd`.
+
+Un clic sur une ligne ramène à la session :
+- **app Claude** (onglet Code) : ouvre la session elle-même (`claude://claude.ai/epitaxy/<session>`) ;
+- **Terminal** et **iTerm2** : sélectionne l'onglet qui porte la session (via son tty) et met sa fenêtre devant.
+  macOS demande une fois l'autorisation « Automatisation » pour Island ;
+- **autres apps** (VS Code, Ghostty, Warp…) : met l'app au premier plan.
 
 ## Autorisations depuis l'île
 
@@ -64,7 +79,7 @@ commande attendrait alors l'île jusqu'à 20 secondes.
 ```bash
 scripts/agent-hook.sh done
 scripts/agent-hook.sh attention
-echo '{"hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"/tmp/a.swift"},"cwd":"/tmp"}' \
+echo '{"session_id":"essai","hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"/tmp/a.swift"},"cwd":"/tmp"}' \
   | scripts/agent-hook.sh activity
 ```
 
@@ -74,10 +89,11 @@ echo '{"hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_pat
   par appel, supprimées dès qu'elles sont traitées ou expirées.
 
 - Signaux `done` et `attention` : seulement un nom de notification, rien d'autre.
-- Activité : `~/Library/Application Support/Island/agent/last-activity.json`, le dernier événement seulement.
-  Le script (`scripts/agent-activity.pl`) garde le chemin du fichier, la commande Bash ou le motif de recherche
-  (tronqués à 300 caractères). Il ne garde jamais le contenu écrit par Write ou Edit.
-  L'île n'affiche une activité que pendant 10 minutes.
+- Activité : `~/Library/Application Support/Island/agent/sessions/<session>.json`, le dernier événement de
+  chaque session. Le script (`scripts/agent-activity.pl`) garde le chemin du fichier, la commande Bash ou le motif
+  de recherche (tronqués à 300 caractères), et de quoi revenir à la session : identifiant de la session dans l'app
+  Claude, app hôte, terminal (tty). Il ne garde jamais le contenu écrit par Write ou Edit. Le fichier est supprimé
+  à `SessionEnd`, sinon au bout d'un jour.
 - Comme n'importe quel programme local peut envoyer ces notifications, le pire cas est un toast ou une
   activité trompeurs.
 
@@ -85,7 +101,7 @@ echo '{"hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_pat
 
 - `Notification` se déclenche aussi quand Claude Code attend depuis un moment (inactivité), pas seulement pour
   une permission.
-- Seule la dernière activité est gardée : pas d'historique.
+- Seul le dernier événement de chaque session est gardé : pas d'historique.
 - Codex n'est pas encore branché.
 - La carte de permission n'a pas de compte à rebours visible ; elle disparaît après 20 secondes.
 - L'activité n'apparaît que dans la vue ouverte ; la vue compacte reste inchangée.

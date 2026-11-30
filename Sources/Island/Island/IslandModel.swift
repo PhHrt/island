@@ -28,12 +28,11 @@ final class IslandModel {
     var audio = AudioOutputState()
 
     // Activité de Claude Code (hooks), affichée en vue ouverte tant qu'elle est récente.
-    var agentActivity: AgentActivity?
+    // Sessions Claude Code récentes (une ligne chacune), décisions attendues d'abord.
+    var agentSessions: [AgentSession] = []
+    @ObservationIgnored var jumpToSession: (AgentSession) -> Void = { _ in }
 
-    var activityVisible: Bool {
-        guard Prefs.agentActivity, let activity = agentActivity else { return false }
-        return Date().timeIntervalSince(activity.receivedAt) < AgentActivity.staleAfter
-    }
+    var activityVisible: Bool { Prefs.agentActivity && !agentSessions.isEmpty }
 
     // Agenda et Rappels (EventKit) : réunion en cours ou suivante, rappels du jour.
     var agendaEvent: AgendaEvent?
@@ -128,7 +127,7 @@ final class IslandModel {
             let shelf = PortalService.shared.recent.map { Date().timeIntervalSince($0.date) < 15 * 60 } ?? false
             return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.expandedWidth),
                           height: n.height + Layout.expandedBody + (hasSyncedLyrics ? Layout.expandedLyrics : 0)
-                              + (shelf ? Layout.portalShelf : 0) + (activityVisible ? Layout.agentLine : 0)
+                              + (shelf ? Layout.portalShelf : 0) + (activityVisible ? CGFloat(agentSessions.count) * Layout.agentLine : 0)
                               + (pendingPermission != nil ? Layout.permissionCard : 0)
                               + (agendaEvent != nil ? Layout.agendaLine : 0)
                               + CGFloat(agendaTasks.count) * Layout.taskLine)
