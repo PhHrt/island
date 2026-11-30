@@ -57,6 +57,8 @@ elle apparaît pour une activité ou au survol du haut de l'écran. Test sur un 
 - `Sources/Island/Providers` — Now Playing (helper perl + MediaRemote), paroles (LRCLib + cache), sortie audio
   (Core Audio + batterie Bluetooth), météo (Open-Meteo), Concentration (INFocusStatusCenter), batterie (IOKit)
 - `Sources/PortalKit` — protocole et transport Portal (TLS-PSK, Bonjour), partagé Mac + iPhone, testé en boucle locale
+- `Sources/Island/Providers/Agent*` — Claude Code : signaux des hooks (`AgentSignalCenter`), toasts, activité, permissions ; scripts `scripts/agent-*.sh|pl`, voir [AGENT-HOOKS](AGENT-HOOKS.md)
+- `Sources/Island/Views/Agent*`, `PlayerViews`, `StatusViews` — vues découpées de `ExpandedView`
 - `Sources/Island/Portal` — réception côté Mac (trousseau, animation d'arrivée, dernier fichier glissable)
 - `Sources/Island/Audio` — égaliseur par app (process taps Core Audio + `EQProcessor`)
 - `Sources/Island/LockScreen` — carte d'écran verrouillé (space SkyLight privé)

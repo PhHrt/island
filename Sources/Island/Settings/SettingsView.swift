@@ -15,6 +15,11 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.weatherLatitude) private var weatherLatitude = 48.8534
     @AppStorage(Prefs.Key.weatherLongitude) private var weatherLongitude = 2.3488
     @AppStorage(Prefs.Key.audioDeviceToasts) private var audioDeviceToasts = true
+    @AppStorage(Prefs.Key.agentAlerts) private var agentAlerts = true
+    @AppStorage(Prefs.Key.agentSounds) private var agentSounds = true
+    @AppStorage(Prefs.Key.agentActivity) private var agentActivity = true
+    @AppStorage(Prefs.Key.agentPermissions) private var agentPermissions = true
+    @AppStorage(Prefs.Key.agentCharacter) private var agentCharacter = true
     @AppStorage(Prefs.Key.theme) private var theme = Prefs.Theme.dark.rawValue
     @AppStorage(Prefs.Key.screen) private var screen = Prefs.ScreenChoice.notch.rawValue
     @AppStorage(Prefs.Key.notchlessPillVisible) private var notchlessPill = false
@@ -60,6 +65,17 @@ struct GeneralSettings: View {
             }
             Section("Audio") {
                 Toggle("Annoncer les écouteurs Bluetooth connectés", isOn: $audioDeviceToasts)
+            }
+            Section("Agents IA") {
+                Toggle("Signaler la fin d'une tâche et les décisions attendues", isOn: $agentAlerts)
+                Toggle("Jouer un son", isOn: $agentSounds)
+                    .disabled(!agentAlerts)
+                Toggle("Afficher l'activité en cours (vue ouverte)", isOn: $agentActivity)
+                Toggle("Personnage animé à côté de l'activité", isOn: $agentCharacter)
+                    .disabled(!agentActivity)
+                Toggle("Autoriser ou refuser depuis l'île (Bash, écriture, édition, web)", isOn: $agentPermissions)
+                Text("Reçoit les signaux des hooks Claude Code : voir docs/AGENT-HOOKS.md.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section("Météo") {
                 Toggle("Afficher la météo (Open-Meteo)", isOn: $weather)

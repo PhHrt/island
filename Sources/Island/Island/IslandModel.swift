@@ -27,6 +27,18 @@ final class IslandModel {
     var lockHeadphoneBattery: HeadphoneBattery?
     var audio = AudioOutputState()
 
+    // Activité de Claude Code (hooks), affichée en vue ouverte tant qu'elle est récente.
+    var agentActivity: AgentActivity?
+
+    var activityVisible: Bool {
+        guard Prefs.agentActivity, let activity = agentActivity else { return false }
+        return Date().timeIntervalSince(activity.receivedAt) < AgentActivity.staleAfter
+    }
+
+    // Demande d'autorisation d'un agent IA en attente de réponse (carte en haut de la vue ouverte).
+    var pendingPermission: PermissionRequest?
+    @ObservationIgnored var respondToPermission: (PermissionRequest, PermissionDecision) -> Void = { _, _ in }
+
     // Toast affiché en ce moment (géré par post(_:)).
     private(set) var toast: Toast?
     @ObservationIgnored private var toastQueue: [Toast] = []
@@ -75,7 +87,7 @@ final class IslandModel {
     }
 
     var mode: Mode {
-        if isExpanded { return .expanded }
+        if isExpanded || pendingPermission != nil { return .expanded }
         if toast != nil { return .compact }
         if Prefs.showMusic, nowPlaying?.isPlaying == true { return .compact }
         return .idle
@@ -109,7 +121,8 @@ final class IslandModel {
             let shelf = PortalService.shared.recent.map { Date().timeIntervalSince($0.date) < 15 * 60 } ?? false
             return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.expandedWidth),
                           height: n.height + Layout.expandedBody + (hasSyncedLyrics ? Layout.expandedLyrics : 0)
-                              + (shelf ? Layout.portalShelf : 0))
+                              + (shelf ? Layout.portalShelf : 0) + (activityVisible ? Layout.agentLine : 0)
+                              + (pendingPermission != nil ? Layout.permissionCard : 0))
         }
     }
 
@@ -141,6 +154,8 @@ enum Layout {
     static let lyricLine: CGFloat = 26
     static let compactLyricsWidth: CGFloat = 420
     static let portalShelf: CGFloat = 56
+    static let agentLine: CGFloat = 34
+    static let permissionCard: CGFloat = 66
     static let topFlare: CGFloat = 10
     /// Taille fixe de la fenêtre transparente qui héberge l'île.
     static let panelSize = CGSize(width: 760, height: 380)
@@ -172,6 +187,7 @@ struct Toast: Equatable, Identifiable {
         case lowBattery(percent: Int)
         case audioDevice(name: String, symbol: String, battery: HeadphoneBattery?)
         case portal(name: String, symbol: String)
+        case agent(AgentEvent)
     }
     let id = UUID()
     let kind: Kind
