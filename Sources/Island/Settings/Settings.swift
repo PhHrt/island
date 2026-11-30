@@ -53,6 +53,7 @@ enum Prefs {
         static let shortcutsInIsland = "shortcutsInIsland"
         static let claudeUsage = "claudeUsage"
         static let claudeUsageAlerts = "claudeUsageAlerts"
+        static let levelHUD = "levelHUD"
         static let prompterText = "prompterText"
         static let prompterSpeed = "prompterSpeed"
         static let prompterFontSize = "prompterFontSize"
@@ -127,6 +128,7 @@ enum Prefs {
             Key.shortcutsInIsland: true,
             Key.claudeUsage: true,
             Key.claudeUsageAlerts: true,
+            Key.levelHUD: true,
             Key.prompterText: "",
             Key.prompterSpeed: PrompterClock.defaultSpeed,
             Key.prompterFontSize: 22.0,
@@ -165,6 +167,7 @@ enum Prefs {
     static var shortcutsInIsland: Bool { d.bool(forKey: Key.shortcutsInIsland) }
     static var claudeUsage: Bool { d.bool(forKey: Key.claudeUsage) }
     static var claudeUsageAlerts: Bool { d.bool(forKey: Key.claudeUsageAlerts) }
+    static var levelHUD: Bool { d.bool(forKey: Key.levelHUD) }
     static var shortcuts: [String] { IslandShortcuts.parse(d.string(forKey: Key.shortcuts) ?? "") }
     static var prompterText: String { d.string(forKey: Key.prompterText) ?? "" }
     static var prompterSpeed: Double {

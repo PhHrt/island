@@ -50,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var callDevices: CallDevicesProvider?
     private var shortcuts: ShortcutsProvider?
     private var claudeUsage: ClaudeUsageProvider?
+    private var levels: LevelHUDProvider?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -97,6 +98,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shelf = sp
 
         shortcuts = ShortcutsProvider(model: model)
+
+        let lv = LevelHUDProvider(model: model)
+        lv.start()
+        levels = lv
 
         let calls = CallDevicesProvider(model: model)
         calls.start()

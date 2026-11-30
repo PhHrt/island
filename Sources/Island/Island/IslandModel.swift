@@ -113,6 +113,20 @@ final class IslandModel {
         return Layout.questionHeader + CGFloat(most) * Layout.questionOption + Layout.questionFooter
     }
 
+    // Volume ou luminosité qui vient de changer, affiché sous l'encoche un court instant.
+    private(set) var levelHUD: LevelHUD?
+    @ObservationIgnored private var levelTask: Task<Void, Never>?
+
+    func showLevel(_ hud: LevelHUD) {
+        levelHUD = hud
+        levelTask?.cancel()
+        levelTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(LevelHUD.duration))
+            guard !Task.isCancelled else { return }
+            self?.levelHUD = nil
+        }
+    }
+
     // Toast affiché en ce moment (géré par post(_:)).
     private(set) var toast: Toast?
     @ObservationIgnored private var toastQueue: [Toast] = []
@@ -164,7 +178,7 @@ final class IslandModel {
         if pendingPermission != nil || shelfTargeted { return .expanded }
         if prompterOn { return .prompter }
         if isExpanded { return .expanded }
-        if toast != nil { return .compact }
+        if toast != nil || levelHUD != nil { return .compact }
         if Prefs.callControls, callDevices.showsMutedInCompact { return .compact }
         if Prefs.showMusic, nowPlaying?.isPlaying == true { return .compact }
         return .idle
@@ -191,6 +205,9 @@ final class IslandModel {
         case .idle:
             return CGSize(width: n.width, height: n.height)
         case .compact:
+            if toast == nil, levelHUD != nil {
+                return CGSize(width: n.width + 2 * Layout.compactWing, height: n.height + Layout.levelBar)
+            }
             let lyricsWidth = showsCompactLyrics ? Layout.compactLyricsWidth : 0
             return CGSize(width: max(n.width + 2 * Layout.compactWing, lyricsWidth),
                           height: n.height + (showsCompactLyrics ? Layout.lyricLine : 0))
@@ -286,6 +303,8 @@ enum Layout {
     static let fileShelf: CGFloat = 80
     static let shortcutsRow: CGFloat = 42
     static let usageLine: CGFloat = 28
+    /// Barre de niveau (volume, luminosité) sous l'encoche.
+    static let levelBar: CGFloat = 16
     static let cameraPreview: CGFloat = 150
     static let prompterWidth: CGFloat = 560
     /// Texte et commandes du prompteur, sous l'encoche.
