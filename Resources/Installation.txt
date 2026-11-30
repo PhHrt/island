@@ -2,7 +2,8 @@ ISLAND — INSTALLATION
 =====================
 
 Island fait de l'encoche du Mac une zone vivante : musique en cours, paroles,
-égaliseur par app, écouteurs, batterie, météo, envoi de fichiers depuis l'iPhone.
+égaliseur par app, écouteurs, batterie, météo, prochaine réunion et rappels,
+étagère de fichiers avec AirDrop, envoi de fichiers depuis l'iPhone.
 
 Il faut macOS 26 ou plus récent (Mac Apple Silicon ou Intel).
 
@@ -23,6 +24,18 @@ Island n'est pas distribuée par l'App Store, donc macOS la bloque la première 
      puis confirme avec ton mot de passe ou Touch ID.
 
 C'est à faire une seule fois.
+
+SI MACOS DIT QUE « ISLAND EST ENDOMMAGÉ » (et ne propose pas « Ouvrir quand même ») :
+l'app n'est pas abîmée, c'est la protection des fichiers téléchargés. Ouvre l'app
+Terminal (Applications → Utilitaires), colle cette ligne puis appuie sur Entrée :
+
+    xattr -dr com.apple.quarantine /Applications/Island.app
+
+Relance ensuite Island. Cette commande retire seulement la marque « téléchargé
+d'Internet » sur Island ; elle ne touche à rien d'autre.
+
+SI RIEN NE S'AFFICHE EN HAUT DE L'ÉCRAN : vérifie la version de macOS
+(menu Pomme → À propos de ce Mac). Island demande macOS 26 ou plus récent.
 
 
 3. RÉGLAGES
@@ -46,6 +59,15 @@ macOS les demande la première fois qu'une fonction en a besoin :
   - Batterie des écouteurs : Bluetooth.
   - Indicateur Concentration : accès au statut de Concentration.
   - Portal (fichiers depuis l'iPhone) : réseau local.
+  - Prochaine réunion : Calendrier. Rappels du jour : Rappels.
+    Tout reste sur le Mac. À couper dans Réglages → Général → Agenda et Rappels.
+
+
+5. ÉTAGÈRE
+----------
+Glisse un fichier sur l'encoche : l'île s'ouvre et le garde. Reprends-le en le
+glissant ailleurs (il est copié), ou envoie toute l'étagère en AirDrop avec le
+bouton en haut à droite. Vider l'étagère ne supprime pas les fichiers.
 
 
 Rien n'est envoyé nulle part, à part le titre du morceau à LRCLib (paroles)
