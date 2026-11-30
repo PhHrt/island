@@ -49,6 +49,8 @@ enum Prefs {
         static let callControls = "callControls"
         static let prompter = "prompter"
         static let gestures = "gestures"
+        static let shortcuts = "shortcuts"
+        static let shortcutsInIsland = "shortcutsInIsland"
         static let prompterText = "prompterText"
         static let prompterSpeed = "prompterSpeed"
         static let prompterFontSize = "prompterFontSize"
@@ -119,6 +121,8 @@ enum Prefs {
             Key.callControls: true,
             Key.prompter: true,
             Key.gestures: true,
+            Key.shortcuts: "",
+            Key.shortcutsInIsland: true,
             Key.prompterText: "",
             Key.prompterSpeed: PrompterClock.defaultSpeed,
             Key.prompterFontSize: 22.0,
@@ -154,6 +158,8 @@ enum Prefs {
     static var callControls: Bool { d.bool(forKey: Key.callControls) }
     static var prompter: Bool { d.bool(forKey: Key.prompter) }
     static var gestures: Bool { d.bool(forKey: Key.gestures) }
+    static var shortcutsInIsland: Bool { d.bool(forKey: Key.shortcutsInIsland) }
+    static var shortcuts: [String] { IslandShortcuts.parse(d.string(forKey: Key.shortcuts) ?? "") }
     static var prompterText: String { d.string(forKey: Key.prompterText) ?? "" }
     static var prompterSpeed: Double {
         get { PrompterClock.clampSpeed(d.double(forKey: Key.prompterSpeed)) }

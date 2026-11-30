@@ -47,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var agenda: AgendaProvider?
     private var shelf: ShelfProvider?
     private var callDevices: CallDevicesProvider?
+    private var shortcuts: ShortcutsProvider?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -92,6 +93,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let sp = ShelfProvider(model: model)
         sp.start()
         shelf = sp
+
+        shortcuts = ShortcutsProvider(model: model)
 
         let calls = CallDevicesProvider(model: model)
         calls.start()
@@ -147,6 +150,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 switch command {
                 case "mic-toggle": self.model.toggleMicMute()
+                case _ where command.hasPrefix("shortcut:"):
+                    self.model.runShortcut(String(command.dropFirst("shortcut:".count)))
                 case "prompter": self.model.prompterOn ? self.model.stopPrompter() : self.model.startPrompter()
                 case "prompter-pause": self.model.togglePrompterPause()
                 case "toggle":

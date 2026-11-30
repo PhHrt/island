@@ -9,6 +9,9 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.haptics) private var haptics = true
     @AppStorage(Prefs.Key.hoverToOpen) private var hoverToOpen = true
     @AppStorage(Prefs.Key.gestures) private var gestures = true
+    @AppStorage(Prefs.Key.shortcuts) private var shortcutsStored = ""
+    @AppStorage(Prefs.Key.shortcutsInIsland) private var shortcutsInIsland = true
+    @State private var availableShortcuts: [String]?
     @AppStorage(Prefs.Key.showMenuBarIcon) private var showMenuBarIcon = true
     @AppStorage(Prefs.Key.lyrics) private var lyrics = true
     @AppStorage(Prefs.Key.lyricsInCompact) private var lyricsInCompact = true
@@ -38,6 +41,10 @@ struct GeneralSettings: View {
     @State private var loginError: String?
     @State private var placeQuery = ""
     @State private var placeResults: [OpenMeteoGeocoding.Place] = []
+
+    private func setShortcuts(_ names: [String]) {
+        shortcutsStored = IslandShortcuts.serialize(names)
+    }
 
     var body: some View {
         Form {
@@ -136,6 +143,36 @@ struct GeneralSettings: View {
                 Text("Lus sur le Mac avec EventKit, rien n'est envoyé. Les événements « toute la journée » et les invitations refusées sont ignorés. « Rejoindre » apparaît quand l'événement contient un lien Meet, Teams, Zoom, Webex, Whereby ou FaceTime.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            Section("Raccourcis") {
+                let chosen = IslandShortcuts.parse(shortcutsStored)
+                ForEach(Array(chosen.enumerated()), id: \.element) { index, name in
+                    HStack(spacing: 10) {
+                        Image(systemName: IslandShortcuts.symbol(for: name)).frame(width: 18).foregroundStyle(.secondary)
+                        Text(name)
+                        Spacer()
+                        Button { setShortcuts(IslandShortcuts.moving(name, by: -1, in: chosen)) } label: { Image(systemName: "chevron.up") }
+                            .disabled(index == 0).help("Monter")
+                        Button { setShortcuts(IslandShortcuts.moving(name, by: 1, in: chosen)) } label: { Image(systemName: "chevron.down") }
+                            .disabled(index == chosen.count - 1).help("Descendre")
+                        Button { setShortcuts(IslandShortcuts.toggling(name, in: chosen)) } label: { Image(systemName: "minus.circle") }
+                            .help("Retirer de l'île")
+                    }
+                }
+                if let availableShortcuts {
+                    let others = availableShortcuts.filter { !chosen.contains($0) }
+                    Menu("Ajouter un raccourci") {
+                        ForEach(others, id: \.self) { name in
+                            Button(name) { setShortcuts(IslandShortcuts.toggling(name, in: chosen)) }
+                        }
+                    }
+                    .disabled(others.isEmpty || chosen.count >= IslandShortcuts.maxCount)
+                } else {
+                    ProgressView().controlSize(.small)
+                }
+                Text("Jusqu'à \(IslandShortcuts.maxCount) raccourcis de l'app Raccourcis, en boutons dans l'île ouverte. Un clic lance le raccourci ; ✓ quand il a fini, ! en cas d'erreur (détail au survol).")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .task { availableShortcuts = await ShortcutsProvider.available() }
             Section("Étagère") {
                 Toggle("Déposer des fichiers sur l'île", isOn: $shelf)
                 Text("Glisse des fichiers sur l'encoche pour les garder à portée, puis reprends-les en les glissant ailleurs (copie) ou envoie-les en AirDrop. L'étagère garde le chemin des fichiers, pas une copie : un fichier supprimé ou déplacé en disparaît. 20 fichiers au plus.")
@@ -189,6 +226,7 @@ struct GeneralSettings: View {
         case .shelf: $shelf
         case .portal: $portalInIsland
         case .agents: $agentActivity
+        case .shortcuts: $shortcutsInIsland
         }
     }
 
