@@ -135,14 +135,42 @@ final class IslandModel {
             return CGSize(width: max(n.width + 2 * Layout.compactWing, lyricsWidth),
                           height: n.height + (showsCompactLyrics ? Layout.lyricLine : 0))
         case .expanded:
-            let shelf = PortalService.shared.recent.map { Date().timeIntervalSince($0.date) < 15 * 60 } ?? false
+            let blocks = visibleSections.reduce(CGFloat(0)) { $0 + sectionHeight($1) }
             return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.expandedWidth),
-                          height: n.height + Layout.expandedBody + (hasSyncedLyrics ? Layout.expandedLyrics : 0)
-                              + (shelf ? Layout.portalShelf : 0) + (activityVisible ? CGFloat(agentSessions.count) * Layout.agentLine : 0)
-                              + (pendingPermission != nil ? Layout.permissionCard : 0)
-                              + (agendaEvent != nil ? Layout.agendaLine : 0)
-                              + (shelfVisible ? Layout.fileShelf : 0)
-                              + CGFloat(agendaTasks.count) * Layout.taskLine)
+                          height: n.height + Layout.expandedBase + blocks
+                              + (visibleSections.isEmpty ? Layout.musicPlaceholder : 0)
+                              + (pendingPermission != nil ? Layout.permissionCard : 0))
+        }
+    }
+
+    // MARK: Blocs de l'île ouverte
+
+    /// Ordre choisi dans les réglages.
+    var sectionOrder: [ExpandedSection] { ExpandedSection.order(from: Prefs.expandedOrder) }
+
+    /// Blocs à afficher, dans l'ordre choisi. Vide : l'île montre seulement « Rien en lecture ».
+    var visibleSections: [ExpandedSection] { sectionOrder.filter(isVisible) }
+
+    func isVisible(_ section: ExpandedSection) -> Bool {
+        switch section {
+        case .music: Prefs.showMusic && nowPlaying != nil
+        case .agenda: agendaEvent != nil
+        case .reminders: !agendaTasks.isEmpty
+        case .shelf: shelfVisible
+        case .portal: Prefs.portalInIsland && PortalService.shared.recent.map { Date().timeIntervalSince($0.date) < 15 * 60 } ?? false
+        case .agents: activityVisible
+        }
+    }
+
+    /// Hauteur d'un bloc, espacement compris.
+    func sectionHeight(_ section: ExpandedSection) -> CGFloat {
+        switch section {
+        case .music: Layout.musicBlock + (hasSyncedLyrics ? Layout.expandedLyrics : 0)
+        case .agenda: Layout.agendaLine
+        case .reminders: CGFloat(agendaTasks.count) * Layout.taskLine
+        case .shelf: Layout.fileShelf
+        case .portal: Layout.portalShelf
+        case .agents: CGFloat(agentSessions.count) * Layout.agentLine
         }
     }
 
@@ -169,7 +197,12 @@ final class IslandModel {
 enum Layout {
     static let compactWing: CGFloat = 76
     static let expandedWidth: CGFloat = 520
-    static let expandedBody: CGFloat = 122
+    /// Ligne d'état et marges de la vue ouverte.
+    static let expandedBase: CGFloat = 32
+    /// Lecteur (pochette, titre, progression), espacement compris.
+    static let musicBlock: CGFloat = 90
+    /// « Rien en lecture », affiché seulement quand aucun bloc n'est visible.
+    static let musicPlaceholder: CGFloat = 62
     static let expandedLyrics: CGFloat = 50
     static let lyricLine: CGFloat = 26
     static let compactLyricsWidth: CGFloat = 420

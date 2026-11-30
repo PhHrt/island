@@ -29,6 +29,8 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.reminders) private var reminders = true
     @AppStorage(Prefs.Key.remindersCount) private var remindersCount = 3
     @AppStorage(Prefs.Key.shelf) private var shelf = true
+    @AppStorage(Prefs.Key.expandedOrder) private var expandedOrder = ""
+    @AppStorage(Prefs.Key.portalInIsland) private var portalInIsland = true
 
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
     @State private var loginError: String?
@@ -59,6 +61,29 @@ struct GeneralSettings: View {
                 }
                 Toggle("Sans encoche : garder une petite île visible au repos", isOn: $notchlessPill)
                 Text("Sur un écran externe ou MacBook fermé, l'île apparaît quand il se passe quelque chose ou quand la souris touche le haut de l'écran, au centre.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Île ouverte") {
+                let order = ExpandedSection.order(from: expandedOrder)
+                ForEach(Array(order.enumerated()), id: \.element) { index, section in
+                    HStack(spacing: 10) {
+                        Image(systemName: section.symbol).frame(width: 18).foregroundStyle(.secondary)
+                        Toggle(section.label, isOn: visibility(section))
+                        Spacer()
+                        Button { move(section, by: -1) } label: { Image(systemName: "chevron.up") }
+                            .disabled(index == 0)
+                            .help("Monter")
+                        Button { move(section, by: 1) } label: { Image(systemName: "chevron.down") }
+                            .disabled(index == order.count - 1)
+                            .help("Descendre")
+                    }
+                    .buttonStyle(.borderless)
+                }
+                Button("Ordre par défaut") {
+                    expandedOrder = ExpandedSection.serialize(ExpandedSection.defaultOrder)
+                }
+                .disabled(order == ExpandedSection.defaultOrder)
+                Text("Un bloc coché n'apparaît que lorsqu'il a quelque chose à montrer. La ligne du bas (date, météo, sortie audio, batterie) reste toujours affichée, et une demande d'autorisation de Claude Code passe toujours en premier.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Musique") {
@@ -136,6 +161,23 @@ struct GeneralSettings: View {
     private func search() {
         let q = placeQuery
         Task { placeResults = await WeatherProvider.searchPlaces(q) }
+    }
+
+    private func move(_ section: ExpandedSection, by offset: Int) {
+        let order = ExpandedSection.order(from: expandedOrder)
+        expandedOrder = ExpandedSection.serialize(ExpandedSection.moving(section, by: offset, in: order))
+    }
+
+    /// Case « afficher » d'un bloc : reprend le réglage de la fonction elle-même quand il existe.
+    private func visibility(_ section: ExpandedSection) -> Binding<Bool> {
+        switch section {
+        case .music: $showMusic
+        case .agenda: $agenda
+        case .reminders: $reminders
+        case .shelf: $shelf
+        case .portal: $portalInIsland
+        case .agents: $agentActivity
+        }
     }
 
     private func accessDenied(_ message: String, reminders: Bool) -> some View {
