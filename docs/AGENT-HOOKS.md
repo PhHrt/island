@@ -106,6 +106,8 @@ Le script (`scripts/agent-statusline.pl`) écrit les pourcentages et les heures 
 courte : modèle, dossier, `5 h 23 % · 7 j 41 %`.
 
 - Les chiffres n'arrivent qu'après la première réponse d'une session, et seulement pour un abonnement Pro / Max.
+- Seul `claude` dans un terminal lance la ligne d'état : les sessions de l'app Claude (onglet Code) ne la lancent
+  pas, elles ne mettent donc pas le quota à jour.
 - L'île garde le dernier relevé ; une fenêtre dont l'heure de remise à zéro est passée disparaît.
 - Alerte sous l'encoche à 80 % et 95 % de la fenêtre de 5 heures (réglable).
 - Si tu as déjà une ligne d'état, garde-la et appelle aussi le script : seule une ligne d'état est possible.
