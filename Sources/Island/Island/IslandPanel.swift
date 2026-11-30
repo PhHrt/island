@@ -1,3 +1,4 @@
+import IslandCore
 import AppKit
 import SwiftUI
 
@@ -36,6 +37,7 @@ final class IslandPanelController {
     private var monitors: [Any] = []
     private var hoverTask: Task<Void, Never>?
     private var collapseTask: Task<Void, Never>?
+    private var swipe = IslandSwipe()
 
     init(model: IslandModel) {
         self.model = model
@@ -84,13 +86,27 @@ final class IslandPanelController {
         }) {
             monitors.append(c)
         }
-        // Prompteur : la molette ou le trackpad avance ou recule le texte à la main.
+        // Molette et trackpad sur l'île : le prompteur avance ou recule à la main ; sinon, gestes à deux doigts
+        // (gauche / droite : morceau suivant / précédent ; bas : ouvrir ; haut : fermer).
         if let s = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel], handler: { [weak self] event in
-            let delta = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY : event.scrollingDeltaY * 12
+            let precise = event.hasPreciseScrollingDeltas
+            let delta = precise ? event.scrollingDeltaY : event.scrollingDeltaY * 12
+            let finger = IslandSwipe.fingerDelta(scrollX: event.scrollingDeltaX, scrollY: event.scrollingDeltaY,
+                                                 natural: event.isDirectionInvertedFromDevice)
+            // L'inertie après le lever des doigts n'a pas de phase : elle n'est pas un geste.
+            let phase: IslandSwipe.Phase? = event.phase.contains(.began) ? .began
+                : (event.phase.contains(.ended) || event.phase.contains(.cancelled)) ? .ended
+                : event.phase.contains(.changed) ? .changed : nil
             let consumed = MainActor.assumeIsolated { () -> Bool in
-                guard let self, self.model.mode == .prompter,
-                      self.islandRect().contains(NSEvent.mouseLocation) else { return false }
-                self.model.nudgePrompter(by: -delta)
+                guard let self, self.islandRect().contains(NSEvent.mouseLocation) else { return false }
+                if self.model.mode == .prompter {
+                    self.model.nudgePrompter(by: -delta)
+                    return true
+                }
+                guard Prefs.gestures, precise, let phase else { return false }
+                if let direction = self.swipe.feed(dx: finger.dx, dy: finger.dy, phase: phase) {
+                    self.handle(direction)
+                }
                 return true
             }
             return consumed ? nil : event
@@ -130,6 +146,24 @@ final class IslandPanelController {
         guard !model.isExpanded, !model.prompterOn else { return }
         hoverTask?.cancel()
         model.isExpanded = true
+        if Prefs.haptics { Haptics.tap() }
+    }
+
+    /// Geste à deux doigts reconnu sur l'île.
+    private func handle(_ direction: IslandSwipe.Direction) {
+        DebugLog.write("geste: \(direction)")
+        switch direction {
+        case .left, .right:
+            guard Prefs.showMusic, model.nowPlaying != nil else { return }
+            model.sendCommand(direction == .left ? .next : .prev)
+        case .down:
+            if model.isExpanded { return }
+            expand()
+            return // expand() a déjà son retour haptique
+        case .up:
+            guard model.isExpanded else { return }
+            collapse(reason: "geste")
+        }
         if Prefs.haptics { Haptics.tap() }
     }
 

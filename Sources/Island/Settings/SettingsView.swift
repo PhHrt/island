@@ -8,6 +8,7 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.lowBatteryAlerts) private var lowBatteryAlerts = true
     @AppStorage(Prefs.Key.haptics) private var haptics = true
     @AppStorage(Prefs.Key.hoverToOpen) private var hoverToOpen = true
+    @AppStorage(Prefs.Key.gestures) private var gestures = true
     @AppStorage(Prefs.Key.showMenuBarIcon) private var showMenuBarIcon = true
     @AppStorage(Prefs.Key.lyrics) private var lyrics = true
     @AppStorage(Prefs.Key.lyricsInCompact) private var lyricsInCompact = true
@@ -51,6 +52,11 @@ struct GeneralSettings: View {
                 }
                 Toggle("Icône dans la barre de menus", isOn: $showMenuBarIcon)
                 Toggle("Ouvrir l'île au survol", isOn: $hoverToOpen)
+                Toggle("Gestes à deux doigts sur l'île", isOn: $gestures)
+                if gestures {
+                    Text("Sur le trackpad, la souris sur l'île : glisser vers la gauche pour le morceau suivant, vers la droite pour le précédent, vers le bas pour ouvrir l'île, vers le haut pour la fermer.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
                 Toggle("Retour haptique", isOn: $haptics)
             }
             Section("Apparence") {
