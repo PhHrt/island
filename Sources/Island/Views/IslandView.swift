@@ -27,7 +27,13 @@ struct IslandView: View {
         .frame(width: size.width + 2 * Layout.topFlare, height: size.height)
         .contentShape(NotchShape(topRadius: Layout.topFlare, bottomRadius: 20))
         .onTapGesture {
+            // Un clic sur le bouton AirPlay remonte jusqu'ici : sans ce garde-fou, il refermait l'île.
+            if model.isExpanded, model.ignoresIslandTap {
+                DebugLog.write("tap ignoré (popup)")
+                return
+            }
             model.isExpanded.toggle()
+            DebugLog.write("tap -> \(model.isExpanded ? "ouvre" : "ferme")")
             if model.isExpanded, Prefs.haptics { Haptics.tap() }
         }
         .contextMenu {
