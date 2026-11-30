@@ -41,6 +41,17 @@ final class IslandModel {
     var remindersAccess: AgendaProvider.Access = .unknown
     @ObservationIgnored var completeTask: (AgendaTask) -> Void = { _ in }
 
+    // Étagère : fichiers déposés sur l'île (chemins, pas de copies).
+    var shelfItems: [ShelfItem] = []
+    /// Vrai pendant qu'un fichier est glissé au-dessus de l'île : elle s'ouvre et montre la zone de dépôt.
+    var shelfTargeted = false
+    @ObservationIgnored var addToShelf: ([URL]) -> Void = { _ in }
+    @ObservationIgnored var removeFromShelf: (ShelfItem) -> Void = { _ in }
+    @ObservationIgnored var clearShelf: () -> Void = {}
+    @ObservationIgnored var airDropShelf: () -> Void = {}
+
+    var shelfVisible: Bool { Prefs.shelf && (!shelfItems.isEmpty || shelfTargeted) }
+
     // Demande d'autorisation d'un agent IA en attente de réponse (carte en haut de la vue ouverte).
     var pendingPermission: PermissionRequest?
     @ObservationIgnored var respondToPermission: (PermissionRequest, PermissionDecision) -> Void = { _, _ in }
@@ -93,7 +104,7 @@ final class IslandModel {
     }
 
     var mode: Mode {
-        if isExpanded || pendingPermission != nil { return .expanded }
+        if isExpanded || pendingPermission != nil || shelfTargeted { return .expanded }
         if toast != nil { return .compact }
         if Prefs.showMusic, nowPlaying?.isPlaying == true { return .compact }
         return .idle
@@ -130,6 +141,7 @@ final class IslandModel {
                               + (shelf ? Layout.portalShelf : 0) + (activityVisible ? CGFloat(agentSessions.count) * Layout.agentLine : 0)
                               + (pendingPermission != nil ? Layout.permissionCard : 0)
                               + (agendaEvent != nil ? Layout.agendaLine : 0)
+                              + (shelfVisible ? Layout.fileShelf : 0)
                               + CGFloat(agendaTasks.count) * Layout.taskLine)
         }
     }
@@ -166,9 +178,10 @@ enum Layout {
     static let permissionCard: CGFloat = 66
     static let agendaLine: CGFloat = 32
     static let taskLine: CGFloat = 24
+    static let fileShelf: CGFloat = 80
     static let topFlare: CGFloat = 10
     /// Taille fixe de la fenêtre transparente qui héberge l'île.
-    static let panelSize = CGSize(width: 760, height: 520)
+    static let panelSize = CGSize(width: 760, height: 600)
 }
 
 struct NotchMetrics: Equatable {

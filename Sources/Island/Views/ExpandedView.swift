@@ -35,6 +35,9 @@ struct ExpandedView: View {
             ForEach(model.agendaTasks) { task in
                 AgendaTaskRow(task: task)
             }
+            if model.shelfVisible {
+                ShelfRow()
+            }
             if let item = PortalService.shared.recent, Date().timeIntervalSince(item.date) < 15 * 60 {
                 PortalShelf(item: item)
             }

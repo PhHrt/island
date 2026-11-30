@@ -28,6 +28,7 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.meetingToasts) private var meetingToasts = true
     @AppStorage(Prefs.Key.reminders) private var reminders = true
     @AppStorage(Prefs.Key.remindersCount) private var remindersCount = 3
+    @AppStorage(Prefs.Key.shelf) private var shelf = true
 
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
     @State private var loginError: String?
@@ -96,6 +97,11 @@ struct GeneralSettings: View {
                     accessDenied("Island n'a pas accès à Rappels.", reminders: true)
                 }
                 Text("Lus sur le Mac avec EventKit, rien n'est envoyé. Les événements « toute la journée » et les invitations refusées sont ignorés. « Rejoindre » apparaît quand l'événement contient un lien Meet, Teams, Zoom, Webex, Whereby ou FaceTime.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Étagère") {
+                Toggle("Déposer des fichiers sur l'île", isOn: $shelf)
+                Text("Glisse des fichiers sur l'encoche pour les garder à portée, puis reprends-les en les glissant ailleurs (copie) ou envoie-les en AirDrop. L'étagère garde le chemin des fichiers, pas une copie : un fichier supprimé ou déplacé en disparaît. 20 fichiers au plus.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Météo") {
