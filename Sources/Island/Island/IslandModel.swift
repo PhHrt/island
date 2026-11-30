@@ -52,6 +52,7 @@ final class IslandModel {
     @ObservationIgnored var removeFromShelf: (ShelfItem) -> Void = { _ in }
     @ObservationIgnored var clearShelf: () -> Void = {}
     @ObservationIgnored var airDropShelf: () -> Void = {}
+    @ObservationIgnored var sendShelfToPhone: () -> Void = {}
 
     var shelfVisible: Bool { Prefs.shelf && (!shelfItems.isEmpty || shelfTargeted) }
 
@@ -323,6 +324,10 @@ struct Toast: Equatable, Identifiable {
         case agent(AgentEvent)
         case meeting(minutes: Int)
         case claudeUsage(percent: Int)
+        /// Envoi mis en attente pour l'iPhone (nombre d'envois en attente).
+        case portalOutgoing(waiting: Int)
+        /// L'iPhone a récupéré tous les envois.
+        case portalDelivered
     }
     let id = UUID()
     let kind: Kind

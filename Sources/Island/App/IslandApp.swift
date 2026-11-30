@@ -14,6 +14,7 @@ struct IslandApp: App {
             Button(delegate.model.prompterOn ? "Fermer le prompteur" : "Prompteur") {
                 delegate.model.prompterOn ? delegate.model.stopPrompter() : delegate.model.startPrompter()
             }
+            Button("Envoyer le presse-papiers à l'iPhone") { PortalService.shared.sendClipboardToPhone() }
             Divider()
             SettingsLink { Text("Réglages…") }
                 .keyboardShortcut(",")
@@ -155,6 +156,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 switch command {
                 case "mic-toggle": self.model.toggleMicMute()
+                case _ where command.hasPrefix("phone-send:"):
+                    PortalService.shared.sendToPhone([URL(fileURLWithPath: String(command.dropFirst("phone-send:".count)))])
+                case "phone-clipboard": PortalService.shared.sendClipboardToPhone()
                 case _ where command.hasPrefix("shortcut:"):
                     self.model.runShortcut(String(command.dropFirst("shortcut:".count)))
                 case "prompter": self.model.prompterOn ? self.model.stopPrompter() : self.model.startPrompter()

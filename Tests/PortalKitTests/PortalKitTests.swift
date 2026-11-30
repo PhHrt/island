@@ -135,3 +135,67 @@ struct PortalLoopbackTests {
         #expect(inbox.all.isEmpty)
     }
 }
+
+/// Envois du Mac vers l'iPhone : boîte d'envoi, récupération, accusés de réception.
+@Suite("Portal du Mac vers l'iPhone", .serialized)
+struct PortalOutboxTests {
+    private func tempDir() -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("outbox-\(UUID().uuidString)")
+    }
+
+    @Test func outboxKeepsItemsUntilDelivered() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let outbox = PortalOutbox(directory: dir)
+        let src = dir.appendingPathExtension("src.txt")
+        try Data("contenu".utf8).write(to: src)
+        defer { try? FileManager.default.removeItem(at: src) }
+        let file = try outbox.add(file: src)
+        let text = try outbox.add(text: "Bonjour l'iPhone")
+        #expect(outbox.pending().map(\.id) == [file.id, text.id])
+        outbox.markDelivered(id: file.id)
+        #expect(outbox.pending().map(\.id) == [text.id])
+        outbox.markDelivered(id: "../../etc")
+        #expect(outbox.pending().count == 1)
+        // Au-delà d'une semaine, l'envoi est retiré.
+        #expect(outbox.pending(now: Date().addingTimeInterval(PortalOutbox.lifetime + 1)).isEmpty)
+    }
+
+    @Test func iphoneFetchesFilesAndTextThenMacForgetsThem() async throws {
+        let macDir = tempDir(), phoneDir = tempDir(), inboxDir = tempDir()
+        defer { [macDir, phoneDir, inboxDir].forEach { try? FileManager.default.removeItem(at: $0) } }
+        let key = PortalPairing.generate(macName: "test").key
+        let outbox = PortalOutbox(directory: macDir)
+        let bytes = Data((0..<(1024 * 1024 + 17)).map { _ in UInt8.random(in: 0...255) })
+        let src = FileManager.default.temporaryDirectory.appendingPathComponent("rapport-\(UUID().uuidString).pdf")
+        try bytes.write(to: src)
+        defer { try? FileManager.default.removeItem(at: src) }
+        try outbox.add(file: src)
+        try outbox.add(text: "Code wifi : 1234")
+
+        let delivered = PortalLoopbackTests.Inbox()
+        let server = PortalServer(key: key, serviceName: nil, destination: inboxDir)
+        server.outbox = outbox
+        server.onDelivered = { delivered.add(.text($0, header: PortalHeader(kind: .ack))) }
+        try await server.start()
+        defer { server.stop() }
+
+        let client = PortalClient(host: "127.0.0.1", port: try #require(server.port), key: key, senderName: "iPhone")
+        try await client.connect()
+        let received = try await client.fetch(into: phoneDir)
+        // Un second passage ne renvoie rien.
+        let again = try await client.fetch(into: phoneDir)
+        client.close()
+
+        #expect(received.count == 2)
+        guard case .file(let url, _) = received.first else { Issue.record("fichier attendu"); return }
+        #expect(url.lastPathComponent == src.lastPathComponent)
+        #expect(try Data(contentsOf: url) == bytes)
+        guard case .text(let text, _) = received.last else { Issue.record("texte attendu"); return }
+        #expect(text == "Code wifi : 1234")
+        #expect(again.isEmpty)
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(delivered.all.count == 2)
+        #expect(outbox.pending().isEmpty)
+    }
+}
