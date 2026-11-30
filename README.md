@@ -1,7 +1,8 @@
 # Island
 
 Island fait de l'encoche du MacBook une zone vivante : musique en cours, paroles synchronisées,
-égaliseur par application, écouteurs, batterie, météo, et envoi de fichiers depuis l'iPhone.
+égaliseur par application, écouteurs, batterie, météo, prochaine réunion et rappels, étagère de fichiers
+avec AirDrop, envoi de fichiers depuis l'iPhone, et suivi des sessions Claude Code.
 Sur un écran sans encoche (écran externe, MacBook fermé), l'île apparaît en haut au centre quand il se passe
 quelque chose.
 
@@ -22,9 +23,11 @@ French UI, macOS 26+. Several features rely on private macOS APIs and may break 
 | Batterie | Branchement, débranchement, alertes à 20 % et 10 % |
 | Météo et Concentration | Météo de la ville choisie ([Open-Meteo](https://open-meteo.com)), indicateur de mode Concentration |
 | Écran verrouillé | Lecteur, paroles mot par mot et widgets par-dessus l'écran verrouillé |
+| Agenda et Rappels | Réunion en cours ou suivante avec compte à rebours et bouton « Rejoindre » (Meet, Teams, Zoom…), toast 5 min avant, rappels du jour à cocher |
+| Étagère | Fichiers déposés sur l'encoche, gardés à portée, à reprendre en les glissant ailleurs ou à envoyer en AirDrop |
 | Portal | Photos, vidéos, fichiers et presse-papiers envoyés de l'iPhone au Mac, en réseau local et chiffré |
 | Apparence | Thèmes Sombre, Verre (Liquid Glass) et Clair ; choix de l'écran |
-| Agents IA | Claude Code dans l'île : activité en cours, fin de tâche, autorisations Autoriser / Refuser ([guide](docs/AGENT-HOOKS.md)) |
+| Agents IA | Claude Code dans l'île : sessions en cours, retour à la session d'un clic, fin de tâche, autorisations Autoriser / Refuser ([guide](docs/AGENT-HOOKS.md)) |
 
 ## Configuration requise
 
