@@ -47,6 +47,10 @@ enum Prefs {
         static let expandedOrder = "expandedOrder"
         static let portalInIsland = "portalInIsland"
         static let callControls = "callControls"
+        static let prompter = "prompter"
+        static let prompterText = "prompterText"
+        static let prompterSpeed = "prompterSpeed"
+        static let prompterFontSize = "prompterFontSize"
     }
 
     enum Theme: String, CaseIterable, Identifiable {
@@ -112,6 +116,10 @@ enum Prefs {
             Key.expandedOrder: ExpandedSection.serialize(ExpandedSection.defaultOrder),
             Key.portalInIsland: true,
             Key.callControls: true,
+            Key.prompter: true,
+            Key.prompterText: "",
+            Key.prompterSpeed: PrompterClock.defaultSpeed,
+            Key.prompterFontSize: 22.0,
         ])
     }
 
@@ -142,6 +150,12 @@ enum Prefs {
     static var expandedOrder: String { d.string(forKey: Key.expandedOrder) ?? "" }
     static var portalInIsland: Bool { d.bool(forKey: Key.portalInIsland) }
     static var callControls: Bool { d.bool(forKey: Key.callControls) }
+    static var prompter: Bool { d.bool(forKey: Key.prompter) }
+    static var prompterText: String { d.string(forKey: Key.prompterText) ?? "" }
+    static var prompterSpeed: Double {
+        get { PrompterClock.clampSpeed(d.double(forKey: Key.prompterSpeed)) }
+        set { d.set(newValue, forKey: Key.prompterSpeed) }
+    }
     static var remindersCount: Int { min(5, max(1, d.integer(forKey: Key.remindersCount))) }
     static var lockScreen: Bool { d.bool(forKey: Key.lockScreen) }
     static var lockScreenBottom: Bool { d.bool(forKey: Key.lockScreenBottom) }

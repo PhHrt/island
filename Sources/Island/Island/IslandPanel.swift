@@ -84,6 +84,18 @@ final class IslandPanelController {
         }) {
             monitors.append(c)
         }
+        // Prompteur : la molette ou le trackpad avance ou recule le texte à la main.
+        if let s = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel], handler: { [weak self] event in
+            MainActor.assumeIsolated {
+                guard let self, self.model.mode == .prompter,
+                      self.islandRect().contains(NSEvent.mouseLocation) else { return event }
+                let delta = event.hasPreciseScrollingDeltas ? event.scrollingDeltaY : event.scrollingDeltaY * 12
+                self.model.nudgePrompter(by: -delta)
+                return nil
+            }
+        }) {
+            monitors.append(s)
+        }
     }
 
     private var screen: NSScreen? { IslandScreens.current }
@@ -104,7 +116,7 @@ final class IslandPanelController {
         guard frame != .zero else { return .zero }
         let size = model.islandSize
         let w = size.width + 2 * Layout.topFlare
-        let margin: CGFloat = model.mode == .expanded ? 12 : 4
+        let margin: CGFloat = model.mode == .expanded || model.mode == .prompter ? 12 : 4
         return NSRect(x: frame.midX - w / 2 - margin, y: frame.maxY - size.height - margin,
                       width: w + 2 * margin, height: size.height + margin)
     }
@@ -114,7 +126,7 @@ final class IslandPanelController {
     }
 
     func expand() {
-        guard !model.isExpanded else { return }
+        guard !model.isExpanded, !model.prompterOn else { return }
         hoverTask?.cancel()
         model.isExpanded = true
         if Prefs.haptics { Haptics.tap() }

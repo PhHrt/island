@@ -202,6 +202,7 @@ struct SettingsView: View {
             Tab("Général", systemImage: "gearshape") { GeneralSettings() }
             Tab("Égaliseur", systemImage: "slider.vertical.3") { EqualizerSettings() }
             Tab("Écran verrouillé", systemImage: "lock.display") { LockScreenSettings() }
+            Tab("Prompteur", systemImage: "text.aligncenter") { PrompterSettings() }
             Tab("Portal", systemImage: "iphone.and.arrow.forward") { PortalSettings() }
             Tab("Diagnostics", systemImage: "stethoscope") { DiagnosticsView() }
         }

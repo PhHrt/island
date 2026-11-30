@@ -12,7 +12,7 @@ struct IslandView: View {
 
     var body: some View {
         let size = model.islandSize
-        let expanded = model.mode == .expanded
+        let expanded = model.mode == .expanded || model.mode == .prompter
         let shape = NotchShape(topRadius: Layout.topFlare, bottomRadius: expanded ? 30 : model.notch.height * 0.42)
 
         ZStack(alignment: .top) {
@@ -22,12 +22,17 @@ struct IslandView: View {
                 .padding(.horizontal, Layout.topFlare)
                 .frame(width: size.width + 2 * Layout.topFlare, height: size.height, alignment: .top)
                 .clipped()
-                .environment(\.colorScheme, expanded && theme == .light ? .light : .dark)
+                .environment(\.colorScheme, model.mode == .expanded && theme == .light ? .light : .dark)
         }
         .frame(width: size.width + 2 * Layout.topFlare, height: size.height)
         .contentShape(NotchShape(topRadius: Layout.topFlare, bottomRadius: 20))
         .onTapGesture {
             // Un clic sur le bouton AirPlay remonte jusqu'ici : sans ce garde-fou, il refermait l'île.
+            // Prompteur : un clic met en pause ou reprend, l'île reste ouverte.
+            if model.mode == .prompter {
+                model.togglePrompterPause()
+                return
+            }
             if model.isExpanded, model.ignoresIslandTap {
                 DebugLog.write("tap ignoré (AirPlay ou popup)")
                 return
@@ -71,6 +76,9 @@ struct IslandView: View {
     @ViewBuilder
     private func background(shape: NotchShape, expanded: Bool) -> some View {
         switch (expanded, theme) {
+        case (true, _) where model.mode == .prompter:
+            // Toujours noir : le texte blanc se lit mieux, et l'île se fond dans l'encoche au-dessus de la caméra.
+            shape.fill(.black).shadow(color: .black.opacity(0.35), radius: 16, y: 6)
         case (true, .glass):
             ZStack(alignment: .top) {
                 Color.clear.glassEffect(.regular.tint(.black.opacity(0.25)), in: shape)
@@ -125,6 +133,10 @@ struct IslandView: View {
                 }
                 .transition(.opacity)
             }
+        case .prompter:
+            PrompterView()
+                .padding(.top, model.notch.height + 2)
+                .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
         case .expanded:
             ExpandedView()
                 .padding(.top, model.notch.height + 4)

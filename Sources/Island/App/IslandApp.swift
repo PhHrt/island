@@ -11,6 +11,10 @@ struct IslandApp: App {
 
     var body: some Scene {
         MenuBarExtra("Island", systemImage: "capsule.fill", isInserted: $showMenuBarIcon) {
+            Button(delegate.model.prompterOn ? "Fermer le prompteur" : "Prompteur") {
+                delegate.model.prompterOn ? delegate.model.stopPrompter() : delegate.model.startPrompter()
+            }
+            Divider()
             SettingsLink { Text("Réglages…") }
                 .keyboardShortcut(",")
             Divider()
@@ -143,6 +147,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 switch command {
                 case "mic-toggle": self.model.toggleMicMute()
+                case "prompter": self.model.prompterOn ? self.model.stopPrompter() : self.model.startPrompter()
+                case "prompter-pause": self.model.togglePrompterPause()
                 case "toggle":
                     self.model.isExpanded.toggle()
                     DebugLog.write("debug toggle -> \(self.model.isExpanded) mode=\(self.model.mode)")
