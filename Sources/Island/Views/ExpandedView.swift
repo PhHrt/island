@@ -51,9 +51,7 @@ struct PermissionCard: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "hand.raised.fill")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.orange)
+            AgentCharacterView(mood: .curious)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Claude Code demande l'autorisation")
                     .font(.system(size: 11.5, weight: .semibold))
@@ -83,10 +81,14 @@ struct AgentActivityRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: symbol)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 18)
+            if Prefs.agentCharacter {
+                AgentCharacterView(mood: AgentMood.from(phase: activity.phase, permissionPending: false))
+            } else {
+                Image(systemName: symbol)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 18)
+            }
             Text(activity.text)
                 .font(.system(size: 12.5, weight: .medium))
                 .lineLimit(1)
