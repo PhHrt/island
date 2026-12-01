@@ -55,6 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var claudeUsage: ClaudeUsageProvider?
     private var levels: LevelHUDProvider?
     private var keepAwake: KeepAwakeProvider?
+    private var stats: SystemStatsProvider?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -102,6 +103,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shelf = sp
 
         shortcuts = ShortcutsProvider(model: model)
+
+        let st = SystemStatsProvider(model: model)
+        st.start()
+        stats = st
 
         let awake = KeepAwakeProvider(model: model)
         awake.start()

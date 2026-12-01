@@ -76,6 +76,8 @@ struct ExpandedView: View {
             ShortcutsRow()
         case .claudeUsage:
             if let usage = model.claudeUsage { ClaudeUsageRow(usage: usage) }
+        case .systemStats:
+            SystemStatsRow(stats: model.systemStats)
         }
     }
 }
