@@ -16,6 +16,7 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.levelHUD) private var levelHUD = true
     @AppStorage(Prefs.Key.keepAwakeButton) private var keepAwakeButton = true
     @AppStorage(Prefs.Key.keepAwakeForAgents) private var keepAwakeForAgents = true
+    @AppStorage(Prefs.Key.systemStats) private var systemStats = true
     @State private var availableShortcuts: [String]?
     @AppStorage(Prefs.Key.showMenuBarIcon) private var showMenuBarIcon = true
     @AppStorage(Prefs.Key.lyrics) private var lyrics = true
@@ -241,6 +242,7 @@ struct GeneralSettings: View {
         case .agents: $agentActivity
         case .shortcuts: $shortcutsInIsland
         case .claudeUsage: $claudeUsage
+        case .systemStats: $systemStats
         }
     }
 

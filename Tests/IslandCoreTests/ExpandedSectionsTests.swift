@@ -9,16 +9,16 @@ struct ExpandedSectionsTests {
 
     @Test func keepsStoredOrderAndAppendsMissing() {
         #expect(ExpandedSection.order(from: "agents, agenda") ==
-                [.agents, .agenda, .music, .reminders, .shelf, .portal, .claudeUsage, .shortcuts])
+                [.agents, .agenda, .music, .reminders, .shelf, .portal, .claudeUsage, .shortcuts, .systemStats])
     }
 
     @Test func ignoresUnknownAndDuplicates() {
         #expect(ExpandedSection.order(from: "shelf,inconnu,shelf,music") ==
-                [.shelf, .music, .agenda, .reminders, .portal, .agents, .claudeUsage, .shortcuts])
+                [.shelf, .music, .agenda, .reminders, .portal, .agents, .claudeUsage, .shortcuts, .systemStats])
     }
 
     @Test func roundTrip() {
-        let order: [ExpandedSection] = [.portal, .music, .agents, .shortcuts, .claudeUsage, .agenda, .reminders, .shelf]
+        let order: [ExpandedSection] = [.portal, .music, .agents, .shortcuts, .claudeUsage, .systemStats, .agenda, .reminders, .shelf]
         #expect(ExpandedSection.order(from: ExpandedSection.serialize(order)) == order)
     }
 
@@ -26,6 +26,6 @@ struct ExpandedSectionsTests {
         let d = ExpandedSection.defaultOrder
         #expect(ExpandedSection.moving(.agenda, by: -1, in: d).prefix(2) == [.agenda, .music])
         #expect(ExpandedSection.moving(.music, by: -1, in: d) == d)
-        #expect(ExpandedSection.moving(.shortcuts, by: 1, in: d) == d)
+        #expect(ExpandedSection.moving(.systemStats, by: 1, in: d) == d)
     }
 }

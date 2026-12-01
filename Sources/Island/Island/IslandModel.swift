@@ -113,6 +113,9 @@ final class IslandModel {
         return Layout.questionHeader + CGFloat(most) * Layout.questionOption + Layout.questionFooter
     }
 
+    // Processeur, mémoire, réseau (mesurés seulement pendant que l'île est ouverte).
+    var systemStats: SystemStats?
+
     // Mac gardé éveillé : à la main (avec ou sans fin) ou pendant qu'une session Claude Code travaille.
     var keepAwakeLevel: KeepAwake.Level = .off
     var keepAwakeManual = false
@@ -249,6 +252,7 @@ final class IslandModel {
         case .agents: activityVisible
         case .shortcuts: Prefs.shortcutsInIsland && !Prefs.shortcuts.isEmpty
         case .claudeUsage: claudeUsage != nil
+        case .systemStats: Prefs.systemStats
         }
     }
 
@@ -263,6 +267,7 @@ final class IslandModel {
         case .agents: CGFloat(agentSessions.count) * Layout.agentLine
         case .shortcuts: Layout.shortcutsRow
         case .claudeUsage: Layout.usageLine
+        case .systemStats: Layout.statsLine
         }
     }
 
@@ -310,6 +315,7 @@ enum Layout {
     static let fileShelf: CGFloat = 80
     static let shortcutsRow: CGFloat = 42
     static let usageLine: CGFloat = 28
+    static let statsLine: CGFloat = 28
     /// Barre de niveau (volume, luminosité) sous l'encoche.
     static let levelBar: CGFloat = 16
     static let cameraPreview: CGFloat = 150

@@ -56,6 +56,7 @@ enum Prefs {
         static let levelHUD = "levelHUD"
         static let keepAwakeButton = "keepAwakeButton"
         static let keepAwakeForAgents = "keepAwakeForAgents"
+        static let systemStats = "systemStats"
         static let prompterText = "prompterText"
         static let prompterSpeed = "prompterSpeed"
         static let prompterFontSize = "prompterFontSize"
@@ -133,6 +134,7 @@ enum Prefs {
             Key.levelHUD: true,
             Key.keepAwakeButton: true,
             Key.keepAwakeForAgents: true,
+            Key.systemStats: true,
             Key.prompterText: "",
             Key.prompterSpeed: PrompterClock.defaultSpeed,
             Key.prompterFontSize: 22.0,
@@ -174,6 +176,7 @@ enum Prefs {
     static var levelHUD: Bool { d.bool(forKey: Key.levelHUD) }
     static var keepAwakeButton: Bool { d.bool(forKey: Key.keepAwakeButton) }
     static var keepAwakeForAgents: Bool { d.bool(forKey: Key.keepAwakeForAgents) }
+    static var systemStats: Bool { d.bool(forKey: Key.systemStats) }
     static var shortcuts: [String] { IslandShortcuts.parse(d.string(forKey: Key.shortcuts) ?? "") }
     static var prompterText: String { d.string(forKey: Key.prompterText) ?? "" }
     static var prompterSpeed: Double {
