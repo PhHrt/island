@@ -4,6 +4,8 @@
 # Écrit la demande, attend la réponse pendant 20 s, puis répond à Claude Code sur sa sortie standard.
 # Hook PreToolUse sur AskUserQuestion : montre les questions à choix dans Island et renvoie les réponses
 # (60 s ; « Terminal » dans l'île rend la main tout de suite).
+# Hook PreToolUse sur ExitPlanMode : montre le plan dans Island ; « Accepter » le valide, « Continuer à planifier »
+# le refuse avec la remarque de l'utilisateur, que Claude reçoit (120 s).
 # Sans réponse, si Island n'est pas ouverte ou si la fonction est désactivée, rien n'est affiché :
 # Claude Code demande alors dans le terminal, comme sans Island. Ce script ne doit jamais bloquer longtemps.
 use strict;
@@ -15,6 +17,7 @@ use Time::HiRes qw(time sleep);
 
 use constant TIMEOUT          => 20;   # doit rester égal à PermissionRequest.timeout (Swift)
 use constant QUESTION_TIMEOUT => 60;   # doit rester égal à PermissionRequest.questionTimeout (Swift)
+use constant PLAN_TIMEOUT     => 120;  # doit rester égal à PermissionRequest.planTimeout (Swift)
 
 my $raw = do { local $/; <STDIN> };
 my $in  = eval { JSON::PP->new->utf8->decode(defined $raw ? $raw : '') };
@@ -26,11 +29,14 @@ my $ti = ref $in->{tool_input} eq 'HASH' ? $in->{tool_input} : {};
 my $event = defined $in->{hook_event_name} ? $in->{hook_event_name} : 'PermissionRequest';
 my $tool  = defined $in->{tool_name} ? $in->{tool_name} : '';
 my $is_question = $event eq 'PreToolUse' && $tool eq 'AskUserQuestion';
-# PreToolUse ne sert qu'aux questions : tout autre outil suit le circuit normal.
-exit 0 if $event eq 'PreToolUse' && !$is_question;
+my $is_plan     = $event eq 'PreToolUse' && $tool eq 'ExitPlanMode';
+# PreToolUse ne sert qu'aux questions et aux plans : tout autre outil suit le circuit normal.
+exit 0 if $event eq 'PreToolUse' && !$is_question && !$is_plan;
+my $plan = $is_plan && defined $ti->{plan} && !ref $ti->{plan} ? $ti->{plan} : undef;
+exit 0 if $is_plan && !(defined $plan && length $plan);
 my $questions = $is_question && ref $ti->{questions} eq 'ARRAY' ? $ti->{questions} : undef;
 exit 0 if $is_question && !($questions && @$questions);
-my $timeout = $is_question ? QUESTION_TIMEOUT : TIMEOUT;
+my $timeout = $is_plan ? PLAN_TIMEOUT : $is_question ? QUESTION_TIMEOUT : TIMEOUT;
 my $target = '';
 for my $key (qw(file_path command pattern url description)) {
     if (defined $ti->{$key} && !ref $ti->{$key} && length $ti->{$key}) { $target = $ti->{$key}; last }
@@ -54,6 +60,7 @@ my %request = (
     timeout => $timeout,
 );
 $request{questions} = $questions if $questions;
+$request{plan} = substr($plan, 0, 60_000) if defined $plan;
 write_json($req_file, \%request);
 system('/usr/bin/notifyutil', '-p', 'dev.island.agent.permission');
 
@@ -80,7 +87,30 @@ while (time < $deadline) {
                     },
                 });
             }
-        } elsif (!$is_question && ($decision eq 'allow' || $decision eq 'deny')) {
+        } elsif ($is_plan && $decision eq 'approve') {
+            # Plan accepté : on renvoie l'entrée telle quelle (plan et chemin du fichier), comme le demande la doc.
+            print JSON::PP->new->utf8->canonical->encode({
+                hookSpecificOutput => {
+                    hookEventName      => 'PreToolUse',
+                    permissionDecision => 'allow',
+                    updatedInput       => $ti,
+                },
+            });
+        } elsif ($is_plan && $decision eq 'revise') {
+            # Continuer à planifier : refus, avec la remarque transmise à Claude.
+            my $feedback = defined $res->{feedback} && !ref $res->{feedback} ? $res->{feedback} : '';
+            $feedback =~ s/^\s+|\s+$//g;
+            my $reason = length $feedback
+                ? "L'utilisateur n'accepte pas encore ce plan (réponse donnée dans Island). Reste en mode plan et révise-le : $feedback"
+                : "L'utilisateur n'accepte pas encore ce plan (réponse donnée dans Island). Reste en mode plan et demande-lui ce qu'il faut changer.";
+            print JSON::PP->new->utf8->canonical->encode({
+                hookSpecificOutput => {
+                    hookEventName            => 'PreToolUse',
+                    permissionDecision       => 'deny',
+                    permissionDecisionReason => $reason,
+                },
+            });
+        } elsif (!$is_question && !$is_plan && ($decision eq 'allow' || $decision eq 'deny')) {
             my %d = (behavior => $decision);
             $d{message} = 'Refusé dans Island' if $decision eq 'deny';
             print JSON::PP->new->utf8->canonical->encode({

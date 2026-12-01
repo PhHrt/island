@@ -18,8 +18,8 @@ Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
     ],
     "PreToolUse": [
       { "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh activity" } ] },
-      { "matcher": "AskUserQuestion",
-        "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh permission", "timeout": 70 } ] }
+      { "matcher": "AskUserQuestion|ExitPlanMode",
+        "hooks": [ { "type": "command", "command": "/Users/toi/island/scripts/agent-hook.sh permission", "timeout": 130 } ] }
     ],
     "PermissionRequest": [
       { "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|WebFetch",
@@ -111,6 +111,18 @@ courte : modèle, dossier, `5 h 23 % · 7 j 41 %`.
 - L'île garde le dernier relevé ; une fenêtre dont l'heure de remise à zéro est passée disparaît.
 - Alerte sous l'encoche à 80 % et 95 % de la fenêtre de 5 heures (réglable).
 - Si tu as déjà une ligne d'état, garde-la et appelle aussi le script : seule une ligne d'état est possible.
+
+## Relire le plan avant de l'accepter
+
+En mode plan, quand Claude Code propose son plan (outil `ExitPlanMode`), le même hook `permission`, sur `PreToolUse`
+avec le matcher `ExitPlanMode`, montre le plan dans l'île : titres, listes, code, à faire défiler.
+
+- « Accepter » renvoie `permissionDecision: "allow"` avec l'entrée de l'outil telle quelle (`plan`, `planFilePath`),
+  comme le demande la [doc des hooks](https://code.claude.com/docs/en/hooks) (« Tools that require user interaction »).
+- « Continuer à planifier » ouvre un champ pour une remarque (facultative) ; le hook répond
+  `permissionDecision: "deny"` et la remarque part dans `permissionDecisionReason`, que Claude reçoit.
+- « Terminal », ou 120 secondes sans réponse : Claude Code demande lui-même, comme avant.
+- La doc ne dit pas dans quel mode d'autorisation la session continue après une acceptation par un hook.
 
 ## Test sans Claude Code
 

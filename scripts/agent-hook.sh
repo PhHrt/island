@@ -3,7 +3,7 @@
 #   scripts/agent-hook.sh done        # tâche terminée (hook Stop) : toast et son
 #   scripts/agent-hook.sh attention   # décision attendue (hook Notification) : toast et son
 #   scripts/agent-hook.sh activity    # activité en cours (PreToolUse, PostToolUse, UserPromptSubmit, Stop, Notification)
-#   scripts/agent-hook.sh permission  # autorisation (PermissionRequest, 20 s max) ou question à choix (PreToolUse sur AskUserQuestion, 60 s max)
+#   scripts/agent-hook.sh permission  # autorisation (PermissionRequest, 20 s max) question à choix (PreToolUse sur AskUserQuestion, 60 s) ou plan (PreToolUse sur ExitPlanMode, 120 s)
 #   scripts/agent-hook.sh statusline  # ligne d'état (réglage statusLine) : relaie le quota 5 h / 7 jours à l'île
 # Pour `activity`, `permission` et `statusline`, le JSON du hook arrive sur l'entrée standard et est traité par scripts/*.pl.
 # Voir docs/AGENT-HOOKS.md.

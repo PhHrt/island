@@ -59,6 +59,20 @@ struct AgentPermissionTests {
         #expect(r.remaining(at: Date(timeIntervalSince1970: 1_049.5)) == 11)
     }
 
+    @Test func parsesAPlanWithItsLongTimeout() throws {
+        let data = Data(##"{"id":"p1","tool":"ExitPlanMode","at":1000,"timeout":120,"plan":"# Plan\n1. Faire"}"##.utf8)
+        let r = try #require(PermissionRequest.parse(data))
+        #expect(r.isPlan)
+        #expect(!r.isQuestion)
+        #expect(r.plan == "# Plan\n1. Faire")
+        #expect(r.timeout == PermissionRequest.planTimeout)
+        let approve = try #require(try JSONSerialization.jsonObject(with: PermissionRequest.planApprovalData(id: "p1")) as? [String: String])
+        #expect(approve == ["id": "p1", "decision": "approve"])
+        let revise = try #require(try JSONSerialization.jsonObject(with: PermissionRequest.planRevisionData(id: "p1", feedback: "Ajoute des tests")) as? [String: String])
+        #expect(revise["decision"] == "revise")
+        #expect(revise["feedback"] == "Ajoute des tests")
+    }
+
     @Test func permissionKeepsShortTimeout() throws {
         let r = try #require(PermissionRequest.parse(Data(#"{"id":"p","tool":"Bash","at":1000}"#.utf8)))
         #expect(!r.isQuestion)

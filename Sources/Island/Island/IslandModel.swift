@@ -109,10 +109,14 @@ final class IslandModel {
     /// Réponses aux questions à choix (par texte de question), ou « répondre dans le terminal ».
     @ObservationIgnored var answerQuestions: (PermissionRequest, [String: String]) -> Void = { _, _ in }
     @ObservationIgnored var answerInTerminal: (PermissionRequest) -> Void = { _ in }
+    /// Plan de Claude Code : accepté, ou à revoir avec une remarque.
+    @ObservationIgnored var approvePlan: (PermissionRequest) -> Void = { _ in }
+    @ObservationIgnored var revisePlan: (PermissionRequest, String) -> Void = { _, _ in }
 
     /// Hauteur de la carte en haut de l'île ouverte : autorisation, ou question et ses choix.
     var permissionCardHeight: CGFloat {
         guard let request = pendingPermission else { return 0 }
+        if request.isPlan { return Layout.planCard + (textEntry == .planFeedback ? Layout.planFeedback : 0) }
         guard let question = request.questions.first else { return Layout.permissionCard }
         let most = request.questions.map(\.options.count).max() ?? question.options.count
         return Layout.questionHeader + CGFloat(most) * Layout.questionOption + Layout.questionFooter
@@ -122,7 +126,7 @@ final class IslandModel {
     var systemStats: SystemStats?
 
     // Saisie au clavier dans l'île (l'île accepte le clavier seulement pendant ce temps).
-    enum TextEntry: Equatable { case inbox, clipboard }
+    enum TextEntry: Equatable { case inbox, clipboard, planFeedback }
     var textEntry: TextEntry?
     @ObservationIgnored var addInboxTask: (QuickTask) -> Bool = { _ in false }
     @ObservationIgnored var reminderListNames: () -> [String] = { [] }
@@ -339,6 +343,9 @@ enum Layout {
     static let portalShelf: CGFloat = 56
     static let agentLine: CGFloat = 34
     static let permissionCard: CGFloat = 66
+    /// Plan de Claude Code : en-tête, texte à faire défiler, boutons.
+    static let planCard: CGFloat = 330
+    static let planFeedback: CGFloat = 38
     /// Carte de question : en-tête (agent, question), une ligne par choix, puis les boutons.
     static let questionHeader: CGFloat = 58
     static let questionOption: CGFloat = 34

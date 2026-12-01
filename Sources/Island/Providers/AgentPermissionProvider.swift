@@ -18,6 +18,12 @@ final class AgentPermissionProvider {
         model.answerInTerminal = { [weak self] request in
             self?.send(PermissionRequest.terminalData(id: request.id), for: request)
         }
+        model.approvePlan = { [weak self] request in
+            self?.send(PermissionRequest.planApprovalData(id: request.id), for: request)
+        }
+        model.revisePlan = { [weak self] request, feedback in
+            self?.send(PermissionRequest.planRevisionData(id: request.id, feedback: feedback), for: request)
+        }
     }
 
     func start() {
@@ -59,8 +65,9 @@ final class AgentPermissionProvider {
 
     private func send(_ data: Data, for request: PermissionRequest) {
         answered.insert(request.id)
+        if model?.textEntry == .planFeedback { model?.endTextEntry() }
         Self.writeResponse(data, for: request)
-        DebugLog.write("agent: réponse \(request.isQuestion ? "question" : "autorisation") \(request.id)")
+        DebugLog.write("agent: réponse \(request.isPlan ? "plan" : request.isQuestion ? "question" : "autorisation") \(request.id)")
         refresh()
     }
 

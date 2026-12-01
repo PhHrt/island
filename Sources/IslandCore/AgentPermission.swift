@@ -60,25 +60,30 @@ public struct PermissionRequest: Equatable, Identifiable, Sendable {
     public let createdAt: Date
     /// Questions à choix ; vide pour une demande d'autorisation.
     public let questions: [AgentQuestion]
+    /// Plan proposé par Claude Code (outil ExitPlanMode), en Markdown.
+    public let plan: String?
     /// Délai pendant lequel le hook attend la réponse.
     public let timeout: TimeInterval
 
     /// Doivent rester égaux aux délais de scripts/agent-permission.pl.
     public static let timeout: TimeInterval = 20
     public static let questionTimeout: TimeInterval = 60
+    public static let planTimeout: TimeInterval = 120
 
     public init(id: String, tool: String, target: String, project: String?, createdAt: Date,
-                questions: [AgentQuestion] = [], timeout: TimeInterval? = nil) {
+                questions: [AgentQuestion] = [], plan: String? = nil, timeout: TimeInterval? = nil) {
         self.id = id
         self.tool = tool
         self.target = target
         self.project = project
         self.createdAt = createdAt
         self.questions = questions
-        self.timeout = timeout ?? (questions.isEmpty ? Self.timeout : Self.questionTimeout)
+        self.plan = plan
+        self.timeout = timeout ?? (plan != nil ? Self.planTimeout : questions.isEmpty ? Self.timeout : Self.questionTimeout)
     }
 
     public var isQuestion: Bool { !questions.isEmpty }
+    public var isPlan: Bool { plan != nil }
 
     /// Phrase affichée, par exemple « Lance rm -rf build ».
     public var summary: String { AgentActivity.describe(tool: tool, target: target) }
@@ -112,6 +117,7 @@ public struct PermissionRequest: Equatable, Identifiable, Sendable {
             project: cwd.isEmpty ? nil : URL(fileURLWithPath: cwd).lastPathComponent,
             createdAt: Date(timeIntervalSince1970: at),
             questions: questions,
+            plan: (json["plan"] as? String).flatMap { $0.isEmpty ? nil : $0 },
             timeout: timeout)
     }
 
@@ -129,6 +135,16 @@ public struct PermissionRequest: Equatable, Identifiable, Sendable {
     /// Réponses aux questions, par texte de question.
     public static func answersData(id: String, answers: [String: String]) -> Data {
         encode(["id": id, "decision": "answer", "answers": answers])
+    }
+
+    /// Plan accepté tel quel.
+    public static func planApprovalData(id: String) -> Data {
+        encode(["id": id, "decision": "approve"])
+    }
+
+    /// Continuer à planifier, avec une remarque éventuelle transmise à Claude.
+    public static func planRevisionData(id: String, feedback: String) -> Data {
+        encode(["id": id, "decision": "revise", "feedback": feedback])
     }
 
     /// « Répondre dans le terminal » : le hook rend la main tout de suite, Claude Code pose la question dans le terminal.
