@@ -33,6 +33,9 @@ struct StatusRow: View {
             if Prefs.quickAdd {
                 QuickAddButton()
             }
+            if Prefs.clipboardHistory {
+                ClipboardButton()
+            }
             if Prefs.keepAwakeButton {
                 KeepAwakeButton()
             }
