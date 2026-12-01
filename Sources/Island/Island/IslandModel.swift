@@ -113,6 +113,13 @@ final class IslandModel {
         return Layout.questionHeader + CGFloat(most) * Layout.questionOption + Layout.questionFooter
     }
 
+    // Mac gardé éveillé : à la main (avec ou sans fin) ou pendant qu'une session Claude Code travaille.
+    var keepAwakeLevel: KeepAwake.Level = .off
+    var keepAwakeManual = false
+    var keepAwakeUntil: Date?
+    @ObservationIgnored var setKeepAwake: (TimeInterval?) -> Void = { _ in }
+    @ObservationIgnored var stopKeepAwake: () -> Void = {}
+
     // Volume ou luminosité qui vient de changer, affiché sous l'encoche un court instant.
     private(set) var levelHUD: LevelHUD?
     @ObservationIgnored private var levelTask: Task<Void, Never>?

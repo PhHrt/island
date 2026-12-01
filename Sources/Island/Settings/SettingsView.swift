@@ -14,6 +14,8 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.claudeUsage) private var claudeUsage = true
     @AppStorage(Prefs.Key.claudeUsageAlerts) private var claudeUsageAlerts = true
     @AppStorage(Prefs.Key.levelHUD) private var levelHUD = true
+    @AppStorage(Prefs.Key.keepAwakeButton) private var keepAwakeButton = true
+    @AppStorage(Prefs.Key.keepAwakeForAgents) private var keepAwakeForAgents = true
     @State private var availableShortcuts: [String]?
     @AppStorage(Prefs.Key.showMenuBarIcon) private var showMenuBarIcon = true
     @AppStorage(Prefs.Key.lyrics) private var lyrics = true
@@ -63,6 +65,10 @@ struct GeneralSettings: View {
                 Toggle("Icône dans la barre de menus", isOn: $showMenuBarIcon)
                 Toggle("Ouvrir l'île au survol", isOn: $hoverToOpen)
                 Toggle("Volume et luminosité sous l'encoche", isOn: $levelHUD)
+                Toggle("Bouton « Mac éveillé » dans l'île ouverte", isOn: $keepAwakeButton)
+                Toggle("Garder le Mac éveillé pendant qu'une session Claude Code travaille", isOn: $keepAwakeForAgents)
+                Text("Tasse orange : Mac et écran gardés éveillés à la main (clic droit pour une durée). Tasse bleue : une session Claude Code travaille, le Mac ne se met pas en veille mais l'écran peut s'éteindre ; 15 minutes après son dernier signal, la veille reprend.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Toggle("Gestes à deux doigts sur l'île", isOn: $gestures)
                 if gestures {
                     Text("Sur le trackpad, la souris sur l'île : glisser vers la gauche pour le morceau suivant, vers la droite pour le précédent, vers le bas pour ouvrir l'île, vers le haut pour la fermer.")
