@@ -10,7 +10,11 @@ struct ExpandedView: View {
     var body: some View {
         VStack(spacing: 10) {
             if let request = model.pendingPermission {
-                if request.isQuestion {
+                if request.isPlan {
+                    PlanCard(request: request)
+                        .id(request.id)
+                        .frame(height: model.permissionCardHeight - 8, alignment: .top)
+                } else if request.isQuestion {
                     QuestionCard(request: request)
                         .id(request.id)
                         .frame(height: model.permissionCardHeight - 8, alignment: .top)

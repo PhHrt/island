@@ -182,3 +182,124 @@ struct QuestionCard: View {
         }
     }
 }
+
+/// Plan proposé par Claude Code (ExitPlanMode) : à lire dans l'île, puis « Accepter » ou « Continuer à planifier »
+/// avec une remarque pour Claude. « Terminal » laisse Claude Code le demander là-bas.
+struct PlanCard: View {
+    @Environment(IslandModel.self) private var model
+    let request: PermissionRequest
+    @State private var revising = false
+    @State private var feedback = ""
+    @FocusState private var feedbackFocused: Bool
+
+    private var plan: String { request.plan ?? "" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 10) {
+                AgentCharacterView(mood: .curious)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(["Claude Code propose un plan", request.project].compactMap { $0 }.joined(separator: " · "))
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    Text(PlanMarkdown.title(plan))
+                        .font(.system(size: 13.5, weight: .semibold))
+                        .lineLimit(1)
+                }
+            }
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(Array(PlanMarkdown.blocks(plan).enumerated()), id: \.offset) { _, block in
+                        PlanBlockView(block: block)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(10)
+            }
+            .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            if revising {
+                HStack(spacing: 8) {
+                    TextField("Que faut-il changer ? (facultatif)", text: $feedback)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 12.5))
+                        .focused($feedbackFocused)
+                        .onSubmit(sendRevision)
+                        .onExitCommand { revising = false; model.endTextEntry() }
+                    Button("Envoyer", action: sendRevision).buttonStyle(.borderedProminent).tint(.orange)
+                }
+                .padding(.horizontal, 10)
+                .frame(height: 30)
+                .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            }
+            HStack(spacing: 10) {
+                Button("Terminal") { model.answerInTerminal(request) }
+                    .buttonStyle(.bordered)
+                    .help("Répondre dans Claude Code")
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    Text("\(request.remaining(at: ctx.date)) s")
+                        .font(.system(size: 11, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(.tertiary)
+                        .help("Ensuite, Claude Code demande lui-même")
+                }
+                Spacer()
+                if !revising {
+                    Button("Continuer à planifier") {
+                        revising = true
+                        model.beginTextEntry(.planFeedback)
+                        DispatchQueue.main.async { feedbackFocused = true }
+                    }
+                    .buttonStyle(.bordered)
+                }
+                Button("Accepter") { model.approvePlan(request) }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.green)
+            }
+        }
+        .controlSize(.small)
+    }
+
+    private func sendRevision() {
+        model.revisePlan(request, feedback.trimmingCharacters(in: .whitespacesAndNewlines))
+        model.endTextEntry()
+    }
+}
+
+/// Un bloc du plan : titre, élément de liste, code ou paragraphe ; gras, `code` et liens dans la ligne.
+struct PlanBlockView: View {
+    let block: PlanMarkdown.Block
+
+    var body: some View {
+        switch block {
+        case .heading(let level, let text):
+            inline(text)
+                .font(.system(size: level <= 1 ? 14 : 12.5, weight: .semibold))
+                .padding(.top, 3)
+        case .item(let marker, let indent, let text):
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(marker).foregroundStyle(.secondary).frame(minWidth: 14, alignment: .trailing)
+                inline(text)
+            }
+            .font(.system(size: 12))
+            .padding(.leading, CGFloat(indent) * 14)
+        case .code(let code):
+            Text(code)
+                .font(.system(size: 11, design: .monospaced))
+                .foregroundStyle(.secondary)
+                .padding(6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        case .paragraph(let text):
+            inline(text).font(.system(size: 12)).foregroundStyle(.primary.opacity(0.9))
+        case .rule:
+            Divider()
+        }
+    }
+
+    private func inline(_ text: String) -> Text {
+        if let attributed = try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) {
+            return Text(attributed)
+        }
+        return Text(text)
+    }
+}
