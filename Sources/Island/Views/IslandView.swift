@@ -256,6 +256,7 @@ struct ToastView: View {
         case .portalDelivered: "iphone"
         case .taskAdded: "checklist"
         case .taskFailed: "exclamationmark.triangle.fill"
+        case .copied: "doc.on.clipboard.fill"
         }
     }
 
@@ -273,6 +274,7 @@ struct ToastView: View {
         case .portalDelivered: .green
         case .taskAdded: .orange
         case .taskFailed: .red
+        case .copied: .cyan
         }
     }
 
@@ -289,6 +291,7 @@ struct ToastView: View {
         case .portalDelivered: "Reçu"
         case .taskAdded: "Ajoutée"
         case .taskFailed: "Échec"
+        case .copied: "Copié"
         }
     }
 }

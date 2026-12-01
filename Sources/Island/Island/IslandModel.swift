@@ -122,10 +122,18 @@ final class IslandModel {
     var systemStats: SystemStats?
 
     // Saisie au clavier dans l'île (l'île accepte le clavier seulement pendant ce temps).
-    enum TextEntry: Equatable { case inbox }
+    enum TextEntry: Equatable { case inbox, clipboard }
     var textEntry: TextEntry?
     @ObservationIgnored var addInboxTask: (QuickTask) -> Bool = { _ in false }
     @ObservationIgnored var reminderListNames: () -> [String] = { [] }
+
+    // Historique du presse-papiers (en mémoire seulement).
+    var clipboardItems: [ClipboardHistory.Item] = []
+    @ObservationIgnored var clipboardThumbnails: [UUID: NSImage] = [:]
+    @ObservationIgnored var copyClipboardItem: (ClipboardHistory.Item) -> Void = { _ in }
+    @ObservationIgnored var removeClipboardItem: (ClipboardHistory.Item) -> Void = { _ in }
+    @ObservationIgnored var clearClipboardHistory: () -> Void = {}
+    @ObservationIgnored var sendClipboardItemToPhone: (ClipboardHistory.Item) -> Void = { _ in }
 
     func beginTextEntry(_ entry: TextEntry) {
         isExpanded = true
@@ -241,6 +249,10 @@ final class IslandModel {
             let lyricsWidth = showsCompactLyrics ? Layout.compactLyricsWidth : 0
             return CGSize(width: max(n.width + 2 * Layout.compactWing, lyricsWidth),
                           height: n.height + (showsCompactLyrics ? Layout.lyricLine : 0))
+        case .expanded where textEntry == .clipboard:
+            // L'historique remplace les blocs le temps de la recherche.
+            return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.expandedWidth),
+                          height: n.height + Layout.expandedBase + Layout.clipboardPanel + permissionCardHeight)
         case .expanded:
             let blocks = visibleSections.reduce(CGFloat(0)) { $0 + sectionHeight($1) }
             return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.expandedWidth),
@@ -338,6 +350,9 @@ enum Layout {
     static let usageLine: CGFloat = 28
     static let statsLine: CGFloat = 28
     static let quickAddRow: CGFloat = 52
+    static let clipboardRow: CGFloat = 36
+    /// Recherche et sept lignes d'historique.
+    static let clipboardPanel: CGFloat = 300
     /// Barre de niveau (volume, luminosité) sous l'encoche.
     static let levelBar: CGFloat = 16
     static let cameraPreview: CGFloat = 150
@@ -385,6 +400,8 @@ struct Toast: Equatable, Identifiable {
         /// Tâche ajoutée dans l'Inbox, ou échec.
         case taskAdded
         case taskFailed
+        /// Élément de l'historique recopié.
+        case copied
     }
     let id = UUID()
     let kind: Kind

@@ -17,6 +17,8 @@ struct IslandApp: App {
             }
             Button("Ajouter une tâche dans l'Inbox") { delegate.model.beginTextEntry(.inbox) }
                 .keyboardShortcut("i", modifiers: [.command, .option])
+            Button("Historique du presse-papiers") { delegate.model.beginTextEntry(.clipboard) }
+                .keyboardShortcut("v", modifiers: [.command, .option])
             Button("Envoyer le presse-papiers à l'iPhone") { PortalService.shared.sendClipboardToPhone() }
             Button(delegate.model.keepAwakeManual ? "Laisser le Mac se mettre en veille" : "Garder le Mac éveillé") {
                 delegate.model.keepAwakeManual ? delegate.model.stopKeepAwake() : delegate.model.setKeepAwake(nil)
@@ -60,6 +62,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var keepAwake: KeepAwakeProvider?
     private var stats: SystemStatsProvider?
     private var quickAddHotKey: GlobalHotKey?
+    private var clipboardHotKey: GlobalHotKey?
+    private var clipboard: ClipboardProvider?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -112,6 +116,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if Prefs.quickAdd {
             quickAddHotKey = GlobalHotKey(id: 1, keyCode: kVK_ANSI_I, modifiers: cmdKey | optionKey) { [weak self] in
                 self?.model.beginTextEntry(.inbox)
+            }
+        }
+
+        let cb = ClipboardProvider(model: model)
+        cb.start()
+        clipboard = cb
+        // ⌥⌘V, de n'importe où : ouvre l'historique du presse-papiers.
+        if Prefs.clipboardHistory {
+            clipboardHotKey = GlobalHotKey(id: 2, keyCode: kVK_ANSI_V, modifiers: cmdKey | optionKey) { [weak self] in
+                self?.model.beginTextEntry(.clipboard)
             }
         }
 
@@ -186,6 +200,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 switch command {
                 case "mic-toggle": self.model.toggleMicMute()
                 case "inbox": self.model.beginTextEntry(.inbox)
+                case "clipboard": self.model.beginTextEntry(.clipboard)
                 case _ where command.hasPrefix("inbox-add:"):
                     if let task = QuickTask.parse(String(command.dropFirst("inbox-add:".count))) {
                         DebugLog.write("inbox-add -> \(self.model.addInboxTask(task))")

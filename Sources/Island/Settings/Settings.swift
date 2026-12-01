@@ -59,6 +59,7 @@ enum Prefs {
         static let systemStats = "systemStats"
         static let quickAdd = "quickAdd"
         static let inboxList = "inboxList"
+        static let clipboardHistory = "clipboardHistory"
         static let prompterText = "prompterText"
         static let prompterSpeed = "prompterSpeed"
         static let prompterFontSize = "prompterFontSize"
@@ -139,6 +140,7 @@ enum Prefs {
             Key.systemStats: true,
             Key.quickAdd: true,
             Key.inboxList: "",
+            Key.clipboardHistory: true,
             Key.prompterText: "",
             Key.prompterSpeed: PrompterClock.defaultSpeed,
             Key.prompterFontSize: 22.0,
@@ -183,6 +185,7 @@ enum Prefs {
     static var systemStats: Bool { d.bool(forKey: Key.systemStats) }
     static var quickAdd: Bool { d.bool(forKey: Key.quickAdd) }
     static var inboxList: String { d.string(forKey: Key.inboxList) ?? "" }
+    static var clipboardHistory: Bool { d.bool(forKey: Key.clipboardHistory) }
     static var shortcuts: [String] { IslandShortcuts.parse(d.string(forKey: Key.shortcuts) ?? "") }
     static var prompterText: String { d.string(forKey: Key.prompterText) ?? "" }
     static var prompterSpeed: Double {

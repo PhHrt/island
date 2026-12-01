@@ -19,6 +19,7 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.systemStats) private var systemStats = true
     @AppStorage(Prefs.Key.quickAdd) private var quickAdd = true
     @AppStorage(Prefs.Key.inboxList) private var inboxList = ""
+    @AppStorage(Prefs.Key.clipboardHistory) private var clipboardHistory = true
     @Environment(IslandModel.self) private var islandModel
     @State private var availableShortcuts: [String]?
     @AppStorage(Prefs.Key.showMenuBarIcon) private var showMenuBarIcon = true
@@ -198,6 +199,11 @@ struct GeneralSettings: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             .task { availableShortcuts = await ShortcutsProvider.available() }
+            Section("Presse-papiers") {
+                Toggle("Historique du presse-papiers (bouton et ⌥⌘V)", isOn: $clipboardHistory)
+                Text("Les 20 derniers éléments copiés (texte, images, fichiers), en mémoire seulement : rien n'est écrit sur le disque, tout disparaît en quittant Island. Les mots de passe ne sont jamais gardés (copies marquées confidentielles, gestionnaires de mots de passe). Recherche, ↑ ↓ et Entrée pour recopier.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section("Étagère") {
                 Toggle("Déposer des fichiers sur l'île", isOn: $shelf)
                 Text("Glisse des fichiers sur l'encoche pour les garder à portée, puis reprends-les en les glissant ailleurs (copie) ou envoie-les en AirDrop. L'étagère garde le chemin des fichiers, pas une copie : un fichier supprimé ou déplacé en disparaît. 20 fichiers au plus.")

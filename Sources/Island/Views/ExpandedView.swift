@@ -26,10 +26,14 @@ struct ExpandedView: View {
             if model.cameraPreviewOn {
                 CameraPreviewBlock()
             }
-            ForEach(model.visibleSections) { section in
-                sectionView(section)
+            if model.textEntry == .clipboard {
+                ClipboardPanel()
+            } else {
+                ForEach(model.visibleSections) { section in
+                    sectionView(section)
+                }
             }
-            if model.visibleSections.isEmpty {
+            if model.textEntry != .clipboard, model.visibleSections.isEmpty {
                 HStack(spacing: 10) {
                     ArtworkView(image: nil, size: 52, corner: 12)
                     VStack(alignment: .leading, spacing: 2) {
