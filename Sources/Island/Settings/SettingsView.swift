@@ -17,6 +17,7 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.keepAwakeButton) private var keepAwakeButton = true
     @AppStorage(Prefs.Key.keepAwakeForAgents) private var keepAwakeForAgents = true
     @AppStorage(Prefs.Key.systemStats) private var systemStats = true
+    @AppStorage(Prefs.Key.flightWeather) private var flightWeather = true
     @AppStorage(Prefs.Key.quickAdd) private var quickAdd = true
     @AppStorage(Prefs.Key.inboxList) private var inboxList = ""
     @AppStorage(Prefs.Key.clipboardHistory) private var clipboardHistory = true
@@ -170,6 +171,13 @@ struct GeneralSettings: View {
                 Text("Lus sur le Mac avec EventKit, rien n'est envoyé. Les événements « toute la journée » et les invitations refusées sont ignorés. « Rejoindre » apparaît quand l'événement contient un lien Meet, Teams, Zoom, Webex, Whereby ou FaceTime.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            Section("Météo de vol") {
+                Toggle("Avis météo pour le prochain vol de l'agenda", isOn: $flightWeather)
+                Text(FlightWeatherProvider.configSummary)
+                    .font(.caption).foregroundStyle(.secondary)
+                Text("METAR et TAF d'aviationweather.gov (seuls les codes des terrains partent sur le réseau), comparés aux minima élève (ni orage, cumulonimbus, brouillard, neige, grêle ni givre), relus toutes les 30 minutes quand un vol est prévu dans les 48 heures. Avis indicatif : la décision revient à l'instructeur.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section("Raccourcis") {
                 let chosen = IslandShortcuts.parse(shortcutsStored)
                 ForEach(Array(chosen.enumerated()), id: \.element) { index, name in
@@ -259,6 +267,7 @@ struct GeneralSettings: View {
         switch section {
         case .music: $showMusic
         case .agenda: $agenda
+        case .flight: $flightWeather
         case .reminders: $reminders
         case .shelf: $shelf
         case .portal: $portalInIsland

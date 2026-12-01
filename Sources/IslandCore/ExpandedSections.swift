@@ -3,7 +3,7 @@ import Foundation
 /// Blocs de l'île ouverte, que l'on peut réordonner et masquer dans les réglages.
 /// La carte d'autorisation reste toujours en haut, la ligne d'état (date, météo, batterie) toujours en bas.
 public enum ExpandedSection: String, CaseIterable, Sendable, Identifiable {
-    case music, agenda, reminders, shelf, portal, agents, shortcuts, claudeUsage, systemStats
+    case music, agenda, flight, reminders, shelf, portal, agents, shortcuts, claudeUsage, systemStats
 
     public var id: String { rawValue }
 
@@ -11,6 +11,7 @@ public enum ExpandedSection: String, CaseIterable, Sendable, Identifiable {
         switch self {
         case .music: "Musique et paroles"
         case .agenda: "Prochaine réunion"
+        case .flight: "Météo de vol"
         case .reminders: "Rappels du jour"
         case .shelf: "Étagère"
         case .portal: "Dernier envoi Portal"
@@ -25,6 +26,7 @@ public enum ExpandedSection: String, CaseIterable, Sendable, Identifiable {
         switch self {
         case .music: "music.note"
         case .agenda: "calendar"
+        case .flight: "airplane"
         case .reminders: "checklist"
         case .shelf: "tray.full"
         case .portal: "iphone.and.arrow.forward"
@@ -36,7 +38,7 @@ public enum ExpandedSection: String, CaseIterable, Sendable, Identifiable {
     }
 
     /// Ordre par défaut, celui d'avant le réglage.
-    public static let defaultOrder: [ExpandedSection] = [.music, .agenda, .reminders, .shelf, .portal, .agents, .claudeUsage, .shortcuts, .systemStats]
+    public static let defaultOrder: [ExpandedSection] = [.music, .agenda, .flight, .reminders, .shelf, .portal, .agents, .claudeUsage, .shortcuts, .systemStats]
 
     /// Lit l'ordre enregistré (« agenda,music,… »). Ignore les noms inconnus et les doublons,
     /// et ajoute à la fin les blocs absents (par exemple un bloc ajouté dans une version plus récente).
