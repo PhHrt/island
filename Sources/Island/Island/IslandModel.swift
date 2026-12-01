@@ -409,6 +409,10 @@ struct Toast: Equatable, Identifiable {
         case taskFailed
         /// Élément de l'historique recopié.
         case copied
+        /// Roue de conversion : en cours, terminée (nombre de fichiers créés), échec.
+        case converting
+        case converted(count: Int)
+        case convertFailed
     }
     let id = UUID()
     let kind: Kind

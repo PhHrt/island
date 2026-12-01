@@ -257,6 +257,9 @@ struct ToastView: View {
         case .taskAdded: "checklist"
         case .taskFailed: "exclamationmark.triangle.fill"
         case .copied: "doc.on.clipboard.fill"
+        case .converting: "arrow.triangle.2.circlepath"
+        case .converted: "checkmark.circle.fill"
+        case .convertFailed: "exclamationmark.triangle.fill"
         }
     }
 
@@ -275,6 +278,9 @@ struct ToastView: View {
         case .taskAdded: .orange
         case .taskFailed: .red
         case .copied: .cyan
+        case .converting: .white
+        case .converted: .green
+        case .convertFailed: .red
         }
     }
 
@@ -292,6 +298,9 @@ struct ToastView: View {
         case .taskAdded: "Ajoutée"
         case .taskFailed: "Échec"
         case .copied: "Copié"
+        case .converting: "…"
+        case .converted(let n): n > 1 ? "\(n) faits" : "Converti"
+        case .convertFailed: "Échec"
         }
     }
 }

@@ -20,6 +20,7 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.quickAdd) private var quickAdd = true
     @AppStorage(Prefs.Key.inboxList) private var inboxList = ""
     @AppStorage(Prefs.Key.clipboardHistory) private var clipboardHistory = true
+    @AppStorage(Prefs.Key.convertWheel) private var convertWheel = true
     @Environment(IslandModel.self) private var islandModel
     @State private var availableShortcuts: [String]?
     @AppStorage(Prefs.Key.showMenuBarIcon) private var showMenuBarIcon = true
@@ -202,6 +203,11 @@ struct GeneralSettings: View {
             Section("Presse-papiers") {
                 Toggle("Historique du presse-papiers (bouton et ⌥⌘V)", isOn: $clipboardHistory)
                 Text("Les 20 derniers éléments copiés (texte, images, fichiers), en mémoire seulement : rien n'est écrit sur le disque, tout disparaît en quittant Island. Les mots de passe ne sont jamais gardés (copies marquées confidentielles, gestionnaires de mots de passe). Recherche, ↑ ↓ et Entrée pour recopier.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Roue de conversion") {
+                Toggle("Convertir en faisant glisser un fichier puis ⇧", isOn: $convertWheel)
+                Text("Commence à faire glisser un ou plusieurs fichiers (Finder, bureau), appuie sur ⇧ : une roue de formats s'ouvre sous le pointeur. Lâche sur un format pour convertir, au centre pour annuler. Le résultat est enregistré à côté de l'original, qui n'est jamais modifié, et rejoint l'étagère. Images (JPEG, PNG, HEIC, TIFF, PDF), PDF (images, texte), documents (Word, RTF, texte, HTML, PDF), vidéos (MP4, MOV, son). Tout se fait sur ce Mac.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Étagère") {
