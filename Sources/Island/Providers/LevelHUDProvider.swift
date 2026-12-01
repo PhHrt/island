@@ -41,6 +41,7 @@ final class LevelHUDProvider {
         brightnessTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.checkBrightness() }
         }
+        brightnessTimer?.tolerance = 0.08
     }
 
     // MARK: Volume

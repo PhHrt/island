@@ -16,6 +16,10 @@ final class AgendaProvider {
     private var tick: Timer?
     private var reload: Timer?
     private var lastPrefs = ""
+    /// Lecture de Calendrier hors du fil principal (une requête peut prendre près d'une seconde).
+    private let queue = DispatchQueue(label: "dev.island.agenda", qos: .utility)
+    private var fetchScheduled = false
+    private var fetchGeneration = 0
 
     init(model: IslandModel) {
         self.model = model
@@ -23,8 +27,9 @@ final class AgendaProvider {
     }
 
     func start() {
+        // Calendrier envoie souvent plusieurs changements d'affilée (synchronisation) : on les regroupe.
         NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: store, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.fetch() }
+            MainActor.assumeIsolated { self?.scheduleFetch() }
         }
         NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.fetch() }
@@ -39,9 +44,11 @@ final class AgendaProvider {
         tick = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.update() }
         }
+        tick?.tolerance = 2
         reload = Timer.scheduledTimer(withTimeInterval: 5 * 60, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.fetch() }
         }
+        reload?.tolerance = 30
         requestAccessAndFetch()
     }
 
@@ -64,6 +71,16 @@ final class AgendaProvider {
         }
     }
 
+    private func scheduleFetch() {
+        guard !fetchScheduled else { return }
+        fetchScheduled = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+            guard let self else { return }
+            self.fetchScheduled = false
+            self.fetch()
+        }
+    }
+
     private func fetch() {
         fetchEvents()
         fetchReminders()
@@ -75,22 +92,31 @@ final class AgendaProvider {
             update()
             return
         }
-        let now = Date()
-        let predicate = store.predicateForEvents(withStart: now.addingTimeInterval(-12 * 3600),
-                                                 end: now.addingTimeInterval(Agenda.horizon + 3600), calendars: nil)
-        events = store.events(matching: predicate)
-            .filter { $0.status != .canceled && !Self.declined($0) }
-            .map { e in
-                AgendaEvent(id: e.calendarItemIdentifier, title: e.title ?? "Sans titre",
-                            start: e.startDate, end: e.endDate, isAllDay: e.isAllDay,
-                            calendar: e.calendar?.title ?? "",
-                            meetingURL: MeetingLink.find(in: [e.url?.absoluteString, e.location, e.notes]))
+        fetchGeneration += 1
+        let generation = fetchGeneration
+        let store = self.store
+        queue.async { [weak self] in
+            let now = Date()
+            let predicate = store.predicateForEvents(withStart: now.addingTimeInterval(-12 * 3600),
+                                                     end: now.addingTimeInterval(Agenda.horizon + 3600), calendars: nil)
+            let events = store.events(matching: predicate)
+                .filter { $0.status != .canceled && !Self.declined($0) }
+                .map { e in
+                    AgendaEvent(id: e.calendarItemIdentifier, title: e.title ?? "Sans titre",
+                                start: e.startDate, end: e.endDate, isAllDay: e.isAllDay,
+                                calendar: e.calendar?.title ?? "",
+                                meetingURL: MeetingLink.find(in: [e.url?.absoluteString, e.location, e.notes]))
+                }
+            DispatchQueue.main.async {
+                guard let self, generation == self.fetchGeneration else { return }
+                self.events = events
+                self.update()
             }
-        update()
+        }
     }
 
     /// Invitation refusée : on ne l'annonce pas.
-    private static func declined(_ event: EKEvent) -> Bool {
+    nonisolated private static func declined(_ event: EKEvent) -> Bool {
         event.attendees?.contains { $0.isCurrentUser && $0.participantStatus == .declined } ?? false
     }
 

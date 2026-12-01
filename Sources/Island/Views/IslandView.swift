@@ -7,24 +7,41 @@ struct IslandView: View {
     @Environment(\.openSettings) private var openSettings
     @AppStorage(Prefs.Key.theme) private var themeRaw = Prefs.Theme.dark.rawValue
 
-    private var spring: Animation { .spring(response: 0.42, dampingFraction: 0.78) }
+    /// Ouverture : ressort souple, à peine élastique. Fermeture : plus courte et sans rebond, l'île rentre dans l'encoche.
+    private static let openSpring = Animation.spring(response: 0.4, dampingFraction: 0.8)
+    private static let closeSpring = Animation.spring(response: 0.3, dampingFraction: 0.95)
+    /// Changement de taille sans changer de mode (un bloc apparaît, une ligne de paroles) : doux et sans rebond.
+    private static let resizeSpring = Animation.spring(response: 0.35, dampingFraction: 0.9)
+    /// Apparition du contenu, une fois la forme lancée.
+    private static let contentFade = Animation.easeOut(duration: 0.2)
+
     private var theme: Prefs.Theme { Prefs.Theme(rawValue: themeRaw) ?? .dark }
+    private var modeSpring: Animation {
+        switch model.mode {
+        case .expanded, .prompter: Self.openSpring
+        case .compact, .idle: Self.closeSpring
+        }
+    }
 
     var body: some View {
         let size = model.islandSize
         let expanded = model.mode == .expanded || model.mode == .prompter
         let shape = NotchShape(topRadius: Layout.topFlare, bottomRadius: expanded ? 30 : model.notch.height * 0.42)
 
-        ZStack(alignment: .top) {
-            background(shape: shape, expanded: expanded)
-
-            content
-                .padding(.horizontal, Layout.topFlare)
-                .frame(width: size.width + 2 * Layout.topFlare, height: size.height, alignment: .top)
-                .clipped()
-                .environment(\.colorScheme, model.mode == .expanded && theme == .light ? .light : .dark)
-        }
-        .frame(width: size.width + 2 * Layout.topFlare, height: size.height)
+        // Seule la forme change de taille image par image (peu coûteux) ; le contenu est mis en page une fois,
+        // à sa taille finale, et apparaît en fondu. Le recalculer à chaque image faisait saccader l'animation.
+        Color.clear
+            .frame(width: size.width + 2 * Layout.topFlare, height: size.height)
+            .background(alignment: .top) { background(shape: shape, expanded: expanded) }
+            .overlay(alignment: .top) {
+                content
+                    .animation(Self.contentFade, value: model.mode)
+                    .padding(.horizontal, Layout.topFlare)
+                    .frame(width: size.width + 2 * Layout.topFlare, height: size.height, alignment: .top)
+                    .animation(nil, value: size)
+                    .environment(\.colorScheme, model.mode == .expanded && theme == .light ? .light : .dark)
+            }
+            .clipped()
         .contentShape(NotchShape(topRadius: Layout.topFlare, bottomRadius: 20))
         .onTapGesture {
             // Un clic sur le bouton AirPlay remonte jusqu'ici : sans ce garde-fou, il refermait l'île.
@@ -66,21 +83,35 @@ struct IslandView: View {
             Button("Quitter Island") { NSApp.terminate(nil) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .animation(spring, value: model.mode)
-        .animation(spring, value: model.toast)
+        // Le modificateur le plus proche de la vue l'emporte : un changement de mode garde son propre ressort,
+        // même si la taille change en même temps.
         .animation(.easeOut(duration: 0.18), value: model.levelHUD)
-        .animation(spring, value: model.showsCompactLyrics)
-        .animation(spring, value: model.hasSyncedLyrics)
+        .animation(Self.openSpring, value: model.toast)
+        .animation(modeSpring, value: model.mode)
+        .animation(Self.resizeSpring, value: size)
     }
 
     /// Au repos et en compact l'île reste noire pour se fondre dans l'encoche ; le thème s'applique à la vue ouverte.
-    @ViewBuilder
+    /// Le fond noir est une seule et même forme dans tous les états : elle suit l'animation de taille sans fondu
+    /// enchaîné. Le verre et le thème clair se posent par-dessus quand l'île est ouverte.
     private func background(shape: NotchShape, expanded: Bool) -> some View {
-        switch (expanded, theme) {
-        case (true, _) where model.mode == .prompter:
-            // Toujours noir : le texte blanc se lit mieux, et l'île se fond dans l'encoche au-dessus de la caméra.
-            shape.fill(.black).shadow(color: .black.opacity(0.35), radius: 16, y: 6)
-        case (true, .glass):
+        let themed = expanded && model.mode != .prompter && theme != .dark
+        // Sans encoche, au repos : invisible, sauf au survol (on montre où cliquer). L'effacement attend que la
+        // forme soit rentrée, sinon le contenu flotterait un instant sans fond pendant la fermeture.
+        let hidden = model.mode == .idle && model.hidesWhenIdle && !model.isHovering
+        return ZStack(alignment: .top) {
+            shape.fill(.black)
+                .shadow(color: .black.opacity(expanded ? 0.35 : 0), radius: 14, y: 6)
+            if themed { themedBackground(shape: shape).transition(.opacity) }
+        }
+        .opacity(hidden ? 0 : 1)
+        .animation(hidden ? .easeOut(duration: 0.2).delay(0.28) : .easeOut(duration: 0.08), value: hidden)
+    }
+
+    @ViewBuilder
+    private func themedBackground(shape: NotchShape) -> some View {
+        switch theme {
+        case .glass:
             ZStack(alignment: .top) {
                 Color.clear.glassEffect(.regular.tint(.black.opacity(0.25)), in: shape)
                 // Le haut reste noir pour rejoindre l'encoche physique sans couture.
@@ -88,24 +119,24 @@ struct IslandView: View {
                                endPoint: UnitPoint(x: 0.5, y: min(1, model.notch.height * 1.9 / max(model.islandSize.height, 1))))
                     .clipShape(shape)
             }
-            .shadow(color: .black.opacity(0.3), radius: 16, y: 6)
-        case (true, .light):
+        case .light:
             ZStack(alignment: .top) {
                 shape.fill(Color(white: 0.97))
                 LinearGradient(colors: [.black, .black, Color(white: 0.97).opacity(0)], startPoint: .top,
                                endPoint: UnitPoint(x: 0.5, y: min(1, model.notch.height * 1.6 / max(model.islandSize.height, 1))))
                     .clipShape(shape)
             }
-            .shadow(color: .black.opacity(0.25), radius: 16, y: 6)
-        case (true, .dark):
-            shape.fill(.black).shadow(color: .black.opacity(0.35), radius: 16, y: 6)
-        case (false, _):
-            // Au repos sans encoche : invisible, sauf au survol (on montre où cliquer).
-            shape.fill(.black)
-                .opacity(model.mode == .idle && model.hidesWhenIdle && !model.isHovering ? 0 : 1)
-                .animation(.easeOut(duration: 0.2), value: model.isHovering)
+        case .dark:
+            EmptyView()
         }
     }
+
+    /// Le contenu de l'île ouverte arrive un peu après la forme, en fondu avec un léger zoom (transformation
+    /// sur la carte graphique, sans nouvelle mise en page), et repart vite pour ne pas déborder pendant la fermeture.
+    private static let openTransition = AnyTransition.asymmetric(
+        insertion: .opacity.combined(with: .scale(scale: 0.97, anchor: .top))
+            .animation(.easeOut(duration: 0.24).delay(0.05)),
+        removal: .opacity.animation(.easeIn(duration: 0.1)))
 
     @ViewBuilder
     private var content: some View {
@@ -140,11 +171,11 @@ struct IslandView: View {
         case .prompter:
             PrompterView()
                 .padding(.top, model.notch.height + 2)
-                .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+                .transition(Self.openTransition)
         case .expanded:
             ExpandedView()
                 .padding(.top, model.notch.height + 4)
-                .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+                .transition(Self.openTransition)
         }
     }
 }

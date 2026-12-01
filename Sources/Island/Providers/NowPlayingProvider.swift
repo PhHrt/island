@@ -119,7 +119,7 @@ final class NowPlayingProvider {
         // La pochette n'est pas dans tous les messages : on garde la dernière tant que le titre ne change pas.
         let sameTrack = model.nowPlaying?.title == title && model.nowPlaying?.artist == (msg.artist ?? "")
         if let path = msg.artwork, path != lastArtworkPath || !sameTrack {
-            if let img = NSImage(contentsOfFile: path) {
+            if let img = Artwork.thumbnail(contentsOfFile: path) {
                 lastArtwork = img
                 lastAccent = Artwork.accent(of: img)
                 lastArtworkPath = path

@@ -19,6 +19,7 @@ final class AgentActivityProvider {
         timer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh() }
         }
+        timer?.tolerance = 5
     }
 
     func handle(_ signal: AgentSignal) {

@@ -19,6 +19,7 @@ final class ClaudeUsageProvider {
         timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh(alert: false) }
         }
+        timer?.tolerance = 10
     }
 
     func handle(_ signal: AgentSignal) {

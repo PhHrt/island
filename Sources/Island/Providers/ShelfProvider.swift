@@ -39,6 +39,7 @@ final class ShelfProvider: NSObject, NSSharingServiceDelegate {
                 self.publish()
             }
         }
+        timer?.tolerance = 5
     }
 
     private func add(_ urls: [URL]) {

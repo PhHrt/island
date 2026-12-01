@@ -26,6 +26,15 @@ final class IslandPanel: NSPanel {
 
 /// Le premier clic agit directement (pas de clic « pour activer la fenêtre »).
 final class FirstMouseHostingView<Content: View>: NSHostingView<Content> {
+    required init(rootView: Content) {
+        super.init(rootView: rootView)
+        // La fenêtre a une taille fixe : sans cela, SwiftUI recalcule les contraintes de taille de la fenêtre
+        // à chaque image d'animation, pour rien.
+        sizingOptions = []
+    }
+
+    @MainActor required dynamic init?(coder: NSCoder) { fatalError() }
+
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
