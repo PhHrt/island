@@ -61,6 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var levels: LevelHUDProvider?
     private var keepAwake: KeepAwakeProvider?
     private var stats: SystemStatsProvider?
+    private var flightWeather: FlightWeatherProvider?
     private var quickAddHotKey: GlobalHotKey?
     private var clipboardHotKey: GlobalHotKey?
     private var clipboard: ClipboardProvider?
@@ -138,6 +139,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         st.start()
         stats = st
 
+        let fw = FlightWeatherProvider(model: model)
+        fw.start()
+        flightWeather = fw
+
         let awake = KeepAwakeProvider(model: model)
         awake.start()
         keepAwake = awake
@@ -205,6 +210,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 switch command {
                 case "mic-toggle": self.model.toggleMicMute()
                 case "inbox": self.model.beginTextEntry(.inbox)
+                case _ where command.hasPrefix("flight-demo:"):
+                    // `flight-demo:<heures>` : vol fictif d'une heure dans N heures, avec la vraie météo.
+                    self.flightWeather?.demo(inHours: Double(command.dropFirst("flight-demo:".count)) ?? 12)
+                case "flight-refresh":
+                    self.flightWeather?.refresh(force: true)
                 case _ where command.hasPrefix("wheel-demo:"):
                     self.convertWheel?.demo(URL(fileURLWithPath: String(command.dropFirst("wheel-demo:".count))), hovered: 1)
                 case _ where command.hasPrefix("convert:"):

@@ -67,6 +67,8 @@ struct ExpandedView: View {
             }
         case .agenda:
             if let event = model.agendaEvent { AgendaEventRow(event: event) }
+        case .flight:
+            if let flight = model.flight { FlightWeatherRow(flight: flight) }
         case .reminders:
             ForEach(model.agendaTasks) { AgendaTaskRow(task: $0) }
         case .shelf:

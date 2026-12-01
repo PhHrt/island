@@ -57,6 +57,7 @@ enum Prefs {
         static let keepAwakeButton = "keepAwakeButton"
         static let keepAwakeForAgents = "keepAwakeForAgents"
         static let systemStats = "systemStats"
+        static let flightWeather = "flightWeather"
         static let quickAdd = "quickAdd"
         static let inboxList = "inboxList"
         static let clipboardHistory = "clipboardHistory"
@@ -139,6 +140,7 @@ enum Prefs {
             Key.keepAwakeButton: true,
             Key.keepAwakeForAgents: true,
             Key.systemStats: true,
+            Key.flightWeather: true,
             Key.quickAdd: true,
             Key.inboxList: "",
             Key.clipboardHistory: true,
@@ -185,6 +187,7 @@ enum Prefs {
     static var keepAwakeButton: Bool { d.bool(forKey: Key.keepAwakeButton) }
     static var keepAwakeForAgents: Bool { d.bool(forKey: Key.keepAwakeForAgents) }
     static var systemStats: Bool { d.bool(forKey: Key.systemStats) }
+    static var flightWeather: Bool { d.bool(forKey: Key.flightWeather) }
     static var quickAdd: Bool { d.bool(forKey: Key.quickAdd) }
     static var inboxList: String { d.string(forKey: Key.inboxList) ?? "" }
     static var clipboardHistory: Bool { d.bool(forKey: Key.clipboardHistory) }

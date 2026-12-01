@@ -125,6 +125,9 @@ final class IslandModel {
     // Processeur, mémoire, réseau (mesurés seulement pendant que l'île est ouverte).
     var systemStats: SystemStats?
 
+    // Prochain vol de l'agenda et son avis météo (METAR/TAF contre les minima élève).
+    var flight: FlightBriefing?
+
     // Saisie au clavier dans l'île (l'île accepte le clavier seulement pendant ce temps).
     enum TextEntry: Equatable { case inbox, clipboard, planFeedback }
     var textEntry: TextEntry?
@@ -283,6 +286,7 @@ final class IslandModel {
         switch section {
         case .music: Prefs.showMusic && nowPlaying != nil
         case .agenda: agendaEvent != nil
+        case .flight: Prefs.flightWeather && flight != nil
         case .reminders: !agendaTasks.isEmpty
         case .shelf: shelfVisible
         case .portal: Prefs.portalInIsland && PortalService.shared.recent.map { Date().timeIntervalSince($0.date) < 15 * 60 } ?? false
@@ -298,6 +302,7 @@ final class IslandModel {
         switch section {
         case .music: Layout.musicBlock + (hasSyncedLyrics ? Layout.expandedLyrics : 0)
         case .agenda: Layout.agendaLine
+        case .flight: Layout.flightBlock
         case .reminders: CGFloat(agendaTasks.count) * Layout.taskLine
         case .shelf: Layout.fileShelf
         case .portal: Layout.portalShelf
@@ -351,6 +356,7 @@ enum Layout {
     static let questionOption: CGFloat = 34
     static let questionFooter: CGFloat = 30
     static let agendaLine: CGFloat = 32
+    static let flightBlock: CGFloat = 44
     static let taskLine: CGFloat = 24
     static let fileShelf: CGFloat = 80
     static let shortcutsRow: CGFloat = 42
