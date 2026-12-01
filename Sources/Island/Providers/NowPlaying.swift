@@ -54,6 +54,20 @@ struct NowPlayingMessage: Decodable {
 }
 
 enum Artwork {
+    /// Charge la pochette réduite à `maxPixels` (décodée une fois) : une image pleine résolution serait
+    /// redimensionnée à chaque image d'animation et garderait plusieurs Mo en mémoire.
+    static func thumbnail(contentsOfFile path: String, maxPixels: Int = 256) -> NSImage? {
+        guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixels,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+        ]
+        guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+    }
+
     /// Couleur moyenne de la pochette, éclaircie si elle est trop sombre pour ressortir sur le noir.
     static func accent(of image: NSImage) -> Color {
         guard let tiff = image.tiffRepresentation, let ci = CIImage(data: tiff) else { return .white }

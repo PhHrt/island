@@ -33,6 +33,7 @@ final class CallDevicesProvider {
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.poll() }
         }
+        timer?.tolerance = 0.5
     }
 
     /// À l'arrêt d'Island : le micro ne doit jamais rester coupé.

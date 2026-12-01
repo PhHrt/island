@@ -15,6 +15,11 @@ final class EQEngine {
     private var rebuildScheduled = false
     /// Sans autorisation, un tap coupe le son de l'app sans rien renvoyer : après un échec on attend 30 s.
     private var failedAt: [String: Date] = [:]
+    /// Échecs d'affilée par app : l'attente double à chaque fois (30 s, 1 min, 2 min… jusqu'à 15 min).
+    private var failures: [String: Int] = [:]
+    private var lastScan = Date.distantPast
+    /// Lecture de la liste des processus audio hors du fil principal (plusieurs dizaines de ms).
+    private let scanQueue = DispatchQueue(label: "dev.island.eq.scan", qos: .utility)
     private var building: Set<String> = []
     private let buildQueue = DispatchQueue(label: "dev.island.eq.build", qos: .userInitiated)
 
@@ -30,10 +35,16 @@ final class EQEngine {
                 MainActor.assumeIsolated { self?.scheduleRebuild() }
             }
         }
-        // La liste des apps qui jouent change sans notification fiable : on la relit toutes les 3 s.
-        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.scheduleRebuild() }
+        // La liste des apps qui jouent change sans notification fiable : on la relit toutes les 3 s quand un EQ est
+        // actif, toutes les 30 s sinon (elle ne sert alors qu'aux réglages).
+        let timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let active = self.store.profiles.values.contains(where: \.enabled)
+                if active || Date().timeIntervalSince(self.lastScan) >= 30 { self.scheduleRebuild() }
+            }
         }
+        timer.tolerance = 1
         rebuild()
     }
 
@@ -45,6 +56,7 @@ final class EQEngine {
     private func profileChanged(_ app: String) {
         let p = store.profile(for: app)
         failedAt[app] = nil
+        failures[app] = nil
         if let chain = chains[app], p.enabled {
             chain.processor.update(gains: p.gains) // changement de gains : pas de reconstruction
         } else {
@@ -52,19 +64,28 @@ final class EQEngine {
         }
     }
 
+    /// Attente avant de réessayer après `failures` échecs d'affilée : chaque essai coupe un instant le son de l'app.
+    static func retryDelay(failures: Int) -> TimeInterval {
+        min(30 * pow(2, Double(max(failures, 1) - 1)), 15 * 60)
+    }
+
     private func scheduleRebuild() {
         guard !rebuildScheduled else { return }
         rebuildScheduled = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-            guard let self else { return }
-            self.rebuildScheduled = false
-            self.rebuild()
+        scanQueue.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            let processes = AudioProcesses.list()
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.rebuildScheduled = false
+                self.rebuild(processes: processes)
+            }
         }
     }
 
     /// Recalcule les taps nécessaires à partir des processus audio, des profils et de la sortie courante.
-    private func rebuild() {
-        let processes = AudioProcesses.list()
+    private func rebuild(processes: [AudioProcessEntry]? = nil) {
+        lastScan = Date()
+        let processes = processes ?? AudioProcesses.list()
         var apps: [String: String] = [:]
         for p in processes where p.isRunningOutput { apps[p.app] = p.displayName }
         if apps != store.audioApps { store.audioApps = apps }
@@ -92,7 +113,7 @@ final class EQEngine {
                 continue
             }
             guard !objects.isEmpty else { status[app] = .waitingForAudio; continue }
-            if let failed = failedAt[app], Date().timeIntervalSince(failed) < 30 {
+            if let failed = failedAt[app], Date().timeIntervalSince(failed) < Self.retryDelay(failures: failures[app] ?? 1) {
                 status[app] = store.engineStatus[app] ?? .permissionNeeded
                 continue
             }
@@ -124,17 +145,20 @@ final class EQEngine {
             chain.processor.update(gains: store.profile(for: app).gains)
             store.engineStatus[app] = chain.status
             chain.verifyRunning { [weak self] ok in
-                guard let self, !ok, self.chains[app] === chain else { return }
+                guard let self, self.chains[app] === chain else { return }
+                guard !ok else { self.failures[app] = nil; return }
                 // On rend le son à l'app tout de suite plutôt que de la laisser muette.
                 chain.teardown()
                 self.chains[app] = nil
                 self.failedAt[app] = Date()
+                self.failures[app, default: 0] += 1
                 self.store.engineStatus[app] = .permissionNeeded
                 DebugLog.write("eq \(app): agrégat arrêté (autorisation ?)")
             }
         case .failure(let error):
             store.engineStatus[app] = error.status
             failedAt[app] = Date()
+            failures[app, default: 0] += 1
             DebugLog.write("eq \(app): \(error)")
         }
     }
@@ -144,7 +168,7 @@ final class EQEngine {
 
 // MARK: - Processus audio
 
-struct AudioProcessEntry {
+struct AudioProcessEntry: Sendable {
     let object: AudioObjectID
     let pid: pid_t
     let bundleID: String
@@ -167,14 +191,14 @@ struct AudioProcessEntry {
 }
 
 enum AudioProcesses {
-    static func normalize(_ bundleID: String) -> String {
+    nonisolated static func normalize(_ bundleID: String) -> String {
         if bundleID.hasPrefix("com.apple.WebKit") { return "com.apple.Safari" }
         let lower = bundleID.lowercased()
         if let r = lower.range(of: ".helper") { return String(bundleID[..<r.lowerBound]) }
         return bundleID
     }
 
-    static func list() -> [AudioProcessEntry] {
+    nonisolated static func list() -> [AudioProcessEntry] {
         let system = AudioObjectID(kAudioObjectSystemObject)
         var addr = AudioOutputProvider.address(kAudioHardwarePropertyProcessObjectList)
         var size: UInt32 = 0
