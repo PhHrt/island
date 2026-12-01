@@ -17,6 +17,9 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.keepAwakeButton) private var keepAwakeButton = true
     @AppStorage(Prefs.Key.keepAwakeForAgents) private var keepAwakeForAgents = true
     @AppStorage(Prefs.Key.systemStats) private var systemStats = true
+    @AppStorage(Prefs.Key.quickAdd) private var quickAdd = true
+    @AppStorage(Prefs.Key.inboxList) private var inboxList = ""
+    @Environment(IslandModel.self) private var islandModel
     @State private var availableShortcuts: [String]?
     @AppStorage(Prefs.Key.showMenuBarIcon) private var showMenuBarIcon = true
     @AppStorage(Prefs.Key.lyrics) private var lyrics = true
@@ -154,6 +157,14 @@ struct GeneralSettings: View {
                 if reminders, EKEventStore.authorizationStatus(for: .reminder) == .denied {
                     accessDenied("Island n'a pas accès à Rappels.", reminders: true)
                 }
+                Toggle("Ajout rapide dans l'Inbox (bouton + et ⌥⌘I)", isOn: $quickAdd)
+                Picker("Liste de l'ajout rapide", selection: $inboxList) {
+                    Text("Automatique (liste « Inbox », sinon celle par défaut)").tag("")
+                    ForEach(islandModel.reminderListNames(), id: \.self) { Text($0).tag($0) }
+                }
+                .disabled(!quickAdd)
+                Text("Tape une tâche ; une date en français (« demain à 14h », « vendredi ») devient son échéance, avec une alerte si l'heure est donnée. Le raccourci ⌥⌘I s'applique au prochain lancement d'Island.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Text("Lus sur le Mac avec EventKit, rien n'est envoyé. Les événements « toute la journée » et les invitations refusées sont ignorés. « Rejoindre » apparaît quand l'événement contient un lien Meet, Teams, Zoom, Webex, Whereby ou FaceTime.")
                     .font(.caption).foregroundStyle(.secondary)
             }

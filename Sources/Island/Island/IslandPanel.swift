@@ -1,5 +1,6 @@
 import IslandCore
 import AppKit
+import Observation
 import SwiftUI
 
 /// Fenêtre transparente, sans bordure et non activante, posée sur l'encoche.
@@ -20,7 +21,10 @@ final class IslandPanel: NSPanel {
         ignoresMouseEvents = true
     }
 
-    override var canBecomeKey: Bool { false }
+    /// Vrai seulement pendant une saisie dans l'île (ajout rapide) : le reste du temps, l'île ne prend jamais
+    /// le clavier. Fenêtre non activante : l'app au premier plan le reste, comme avec Spotlight.
+    var acceptsKeyboard = false
+    override var canBecomeKey: Bool { acceptsKeyboard }
     override var canBecomeMain: Bool { false }
 }
 
@@ -47,6 +51,8 @@ final class IslandPanelController {
     private var hoverTask: Task<Void, Never>?
     private var collapseTask: Task<Void, Never>?
     private var swipe = IslandSwipe()
+    /// App au premier plan avant une saisie dans l'île, à qui on rend le clavier ensuite.
+    private var previousApp: NSRunningApplication?
 
     init(model: IslandModel) {
         self.model = model
@@ -79,6 +85,7 @@ final class IslandPanelController {
         }) {
             monitors.append(l)
         }
+        followTextEntry()
         // Menus de l'app (menu de sortie audio = SwiftUI Menu, donc NSMenu) : l'île reste ouverte pendant qu'ils sont ouverts.
         NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.model.beginPopup() }
@@ -151,6 +158,34 @@ final class IslandPanelController {
         model.isExpanded ? collapse(reason: "toggle") : expand()
     }
 
+    /// Suit `model.textEntry` : la fenêtre prend le clavier pendant une saisie, le rend ensuite.
+    private func followTextEntry() {
+        let entry = withObservationTracking { model.textEntry } onChange: { [weak self] in
+            DispatchQueue.main.async { self?.followTextEntry() }
+        }
+        if entry != nil {
+            guard !panel.acceptsKeyboard else { return }
+            // Le clavier va à l'app active : Island passe au premier plan le temps de la saisie (comme Spotlight),
+            // puis rend la main à l'app d'avant.
+            let front = NSWorkspace.shared.frontmostApplication
+            previousApp = front?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? nil : front
+            panel.acceptsKeyboard = true
+            panel.ignoresMouseEvents = false
+            NSApp.activate()
+            panel.makeKeyAndOrderFront(nil)
+        } else if panel.acceptsKeyboard {
+            panel.acceptsKeyboard = false
+            panel.resignKey()
+            panel.orderFrontRegardless()
+            if let previousApp, !previousApp.isTerminated {
+                previousApp.activate()
+            } else {
+                NSApp.deactivate()
+            }
+            previousApp = nil
+        }
+    }
+
     func expand() {
         guard !model.isExpanded, !model.prompterOn else { return }
         hoverTask?.cancel()
@@ -190,6 +225,7 @@ final class IslandPanelController {
         panel.ignoresMouseEvents = !inside
         guard inside != model.isHovering else { return }
         if !inside, model.isPopupOpen { return } // on reste ouvert tant que la popup est là
+        if !inside, model.textEntry != nil { return } // pas de fermeture en pleine saisie
         model.isHovering = inside
 
         if inside {

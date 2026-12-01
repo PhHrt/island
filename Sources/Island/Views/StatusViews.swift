@@ -30,6 +30,9 @@ struct StatusRow: View {
             if Prefs.prompter {
                 PrompterButton()
             }
+            if Prefs.quickAdd {
+                QuickAddButton()
+            }
             if Prefs.keepAwakeButton {
                 KeepAwakeButton()
             }

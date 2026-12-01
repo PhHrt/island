@@ -16,7 +16,12 @@ final class IslandModel {
     // Interaction
     var isExpanded = false {
         // L'aperçu caméra ne survit jamais à la fermeture de l'île.
-        didSet { if !isExpanded { cameraPreviewOn = false } }
+        didSet {
+            if !isExpanded {
+                cameraPreviewOn = false
+                textEntry = nil
+            }
+        }
     }
     var isHovering = false
 
@@ -115,6 +120,21 @@ final class IslandModel {
 
     // Processeur, mémoire, réseau (mesurés seulement pendant que l'île est ouverte).
     var systemStats: SystemStats?
+
+    // Saisie au clavier dans l'île (l'île accepte le clavier seulement pendant ce temps).
+    enum TextEntry: Equatable { case inbox }
+    var textEntry: TextEntry?
+    @ObservationIgnored var addInboxTask: (QuickTask) -> Bool = { _ in false }
+    @ObservationIgnored var reminderListNames: () -> [String] = { [] }
+
+    func beginTextEntry(_ entry: TextEntry) {
+        isExpanded = true
+        textEntry = entry
+    }
+
+    func endTextEntry() {
+        textEntry = nil
+    }
 
     // Mac gardé éveillé : à la main (avec ou sans fin) ou pendant qu'une session Claude Code travaille.
     var keepAwakeLevel: KeepAwake.Level = .off
@@ -227,6 +247,7 @@ final class IslandModel {
                           height: n.height + Layout.expandedBase + blocks
                               + (visibleSections.isEmpty ? Layout.musicPlaceholder : 0)
                               + permissionCardHeight
+                              + (textEntry == .inbox ? Layout.quickAddRow : 0)
                               + (cameraPreviewOn ? Layout.cameraPreview : 0))
         case .prompter:
             return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.prompterWidth),
@@ -316,6 +337,7 @@ enum Layout {
     static let shortcutsRow: CGFloat = 42
     static let usageLine: CGFloat = 28
     static let statsLine: CGFloat = 28
+    static let quickAddRow: CGFloat = 52
     /// Barre de niveau (volume, luminosité) sous l'encoche.
     static let levelBar: CGFloat = 16
     static let cameraPreview: CGFloat = 150
@@ -360,6 +382,9 @@ struct Toast: Equatable, Identifiable {
         case portalOutgoing(waiting: Int)
         /// L'iPhone a récupéré tous les envois.
         case portalDelivered
+        /// Tâche ajoutée dans l'Inbox, ou échec.
+        case taskAdded
+        case taskFailed
     }
     let id = UUID()
     let kind: Kind
