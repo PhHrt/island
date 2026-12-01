@@ -15,6 +15,9 @@ struct IslandApp: App {
                 delegate.model.prompterOn ? delegate.model.stopPrompter() : delegate.model.startPrompter()
             }
             Button("Envoyer le presse-papiers à l'iPhone") { PortalService.shared.sendClipboardToPhone() }
+            Button(delegate.model.keepAwakeManual ? "Laisser le Mac se mettre en veille" : "Garder le Mac éveillé") {
+                delegate.model.keepAwakeManual ? delegate.model.stopKeepAwake() : delegate.model.setKeepAwake(nil)
+            }
             Divider()
             SettingsLink { Text("Réglages…") }
                 .keyboardShortcut(",")
@@ -51,6 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var shortcuts: ShortcutsProvider?
     private var claudeUsage: ClaudeUsageProvider?
     private var levels: LevelHUDProvider?
+    private var keepAwake: KeepAwakeProvider?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -98,6 +102,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shelf = sp
 
         shortcuts = ShortcutsProvider(model: model)
+
+        let awake = KeepAwakeProvider(model: model)
+        awake.start()
+        keepAwake = awake
 
         let lv = LevelHUDProvider(model: model)
         lv.start()
@@ -161,6 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 switch command {
                 case "mic-toggle": self.model.toggleMicMute()
+                case "awake": self.model.keepAwakeManual ? self.model.stopKeepAwake() : self.model.setKeepAwake(nil)
                 case _ where command.hasPrefix("phone-send:"):
                     PortalService.shared.sendToPhone([URL(fileURLWithPath: String(command.dropFirst("phone-send:".count)))])
                 case "phone-clipboard": PortalService.shared.sendClipboardToPhone()
@@ -198,6 +207,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         nowPlaying?.stop()
         callDevices?.stop()
+        keepAwake?.stop()
         eq?.stop()
         agentPermissions?.stop()
         agentSignals?.stop()

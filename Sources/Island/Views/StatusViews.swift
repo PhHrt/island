@@ -30,6 +30,9 @@ struct StatusRow: View {
             if Prefs.prompter {
                 PrompterButton()
             }
+            if Prefs.keepAwakeButton {
+                KeepAwakeButton()
+            }
             OutputMenu()
             AirPlayButton().frame(width: 18, height: 18).help("AirPlay")
             if let b = model.battery {
