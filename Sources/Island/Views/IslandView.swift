@@ -6,6 +6,7 @@ struct IslandView: View {
     @Environment(IslandModel.self) private var model
     @Environment(\.openSettings) private var openSettings
     @AppStorage(Prefs.Key.theme) private var themeRaw = Prefs.Theme.dark.rawValue
+    @AppStorage(Prefs.Key.wideLayout) private var wideLayout = true
 
     /// Ouverture : ressort souple, à peine élastique. Fermeture : plus courte et sans rebond, l'île rentre dans l'encoche.
     private static let openSpring = Animation.spring(response: 0.4, dampingFraction: 0.8)
@@ -173,9 +174,14 @@ struct IslandView: View {
                 .padding(.top, model.notch.height + 2)
                 .transition(Self.openTransition)
         case .expanded:
-            ExpandedView()
-                .padding(.top, model.notch.height + 4)
-                .transition(Self.openTransition)
+            if wideLayout {
+                WideExpandedView()
+                    .transition(Self.openTransition)
+            } else {
+                ExpandedView()
+                    .padding(.top, model.notch.height + 4)
+                    .transition(Self.openTransition)
+            }
         }
     }
 }

@@ -18,6 +18,7 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.keepAwakeForAgents) private var keepAwakeForAgents = true
     @AppStorage(Prefs.Key.systemStats) private var systemStats = true
     @AppStorage(Prefs.Key.flightWeather) private var flightWeather = true
+    @AppStorage(Prefs.Key.wideLayout) private var wideLayout = true
     @AppStorage(Prefs.Key.quickAdd) private var quickAdd = true
     @AppStorage(Prefs.Key.inboxList) private var inboxList = ""
     @AppStorage(Prefs.Key.clipboardHistory) private var clipboardHistory = true
@@ -84,7 +85,10 @@ struct GeneralSettings: View {
                 Toggle("Retour haptique", isOn: $haptics)
             }
             Section("Apparence") {
-                Picker("Thème de l'île ouverte", selection: $theme) {
+                Toggle("Île large en pages (prototype)", isOn: $wideLayout)
+                Text("L'île s'ouvre en largeur : une page Général en colonnes (l'ordre des blocs ci-dessous), et une page qui apparaît quand Claude attend une réponse, quand l'étagère a des fichiers ou quand des sessions tournent. Points ou deux doigts pour changer de page.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Picker("Matière de l'île ouverte", selection: $theme) {
                     ForEach(Prefs.Theme.allCases) { Text($0.label).tag($0.rawValue) }
                 }
                 Picker("Écran", selection: $screen) {

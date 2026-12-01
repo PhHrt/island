@@ -20,10 +20,13 @@ final class IslandModel {
             if !isExpanded {
                 cameraPreviewOn = false
                 textEntry = nil
+                page = .general(0)
             }
         }
     }
     var isHovering = false
+    /// Commande de debug `hold` : l'île reste ouverte même si la souris s'en va (captures d'écran).
+    @ObservationIgnored var debugHold = false
 
     // Données des providers
     var nowPlaying: NowPlaying?
@@ -52,7 +55,9 @@ final class IslandModel {
     // Étagère : fichiers déposés sur l'île (chemins, pas de copies).
     var shelfItems: [ShelfItem] = []
     /// Vrai pendant qu'un fichier est glissé au-dessus de l'île : elle s'ouvre et montre la zone de dépôt.
-    var shelfTargeted = false
+    var shelfTargeted = false {
+        didSet { if shelfTargeted, !oldValue, Prefs.wideLayout { page = .files } }
+    }
     @ObservationIgnored var addToShelf: ([URL]) -> Void = { _ in }
     @ObservationIgnored var removeFromShelf: (ShelfItem) -> Void = { _ in }
     @ObservationIgnored var clearShelf: () -> Void = {}
@@ -104,7 +109,10 @@ final class IslandModel {
     func nudgePrompter(by delta: Double) { prompter.nudge(by: delta, at: Date(), maxOffset: prompterMaxOffset) }
 
     // Demande d'autorisation d'un agent IA en attente de réponse (carte en haut de la vue ouverte).
-    var pendingPermission: PermissionRequest?
+    var pendingPermission: PermissionRequest? {
+        // Claude attend une réponse : l'île s'ouvre sur sa page.
+        didSet { if pendingPermission != nil, oldValue == nil, Prefs.wideLayout { page = .claude } }
+    }
     @ObservationIgnored var respondToPermission: (PermissionRequest, PermissionDecision) -> Void = { _, _ in }
     /// Réponses aux questions à choix (par texte de question), ou « répondre dans le terminal ».
     @ObservationIgnored var answerQuestions: (PermissionRequest, [String: String]) -> Void = { _, _ in }
@@ -256,6 +264,10 @@ final class IslandModel {
             let lyricsWidth = showsCompactLyrics ? Layout.compactLyricsWidth : 0
             return CGSize(width: max(n.width + 2 * Layout.compactWing, lyricsWidth),
                           height: n.height + (showsCompactLyrics ? Layout.lyricLine : 0))
+        case .expanded where Prefs.wideLayout:
+            let dots: CGFloat = pages.count > 1 && textEntry != .clipboard ? Layout.pageDots : 0
+            return CGSize(width: max(n.width + 2 * Layout.compactWing, wideWidth),
+                          height: n.height + Layout.wideTop + widePageHeight + dots + Layout.wideBottom)
         case .expanded where textEntry == .clipboard:
             // L'historique remplace les blocs le temps de la recherche.
             return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.expandedWidth),
@@ -271,6 +283,83 @@ final class IslandModel {
         case .prompter:
             return CGSize(width: max(n.width + 2 * Layout.compactWing, Layout.prompterWidth),
                           height: n.height + Layout.prompterHeight)
+        }
+    }
+
+    // MARK: Île large en pages
+
+    /// Largeur de l'écran de l'île (pour la largeur de la vue ouverte).
+    var screenWidth: CGFloat = 1512
+    /// Page choisie ; `pageStep` donne le sens de l'animation (+1 : la nouvelle page arrive de la droite).
+    var page: IslandPage = .general(0)
+    var pageStep = 1
+
+    var wideWidth: CGFloat { CGFloat(IslandPages.width(forScreenWidth: Double(screenWidth))) }
+
+    /// Colonnes de la page Général, réparties sur une ou plusieurs pages selon la largeur.
+    var generalColumnPages: [[GeneralColumn]] {
+        let columns = IslandPages.columns(order: sectionOrder, isVisible: isVisible)
+        return IslandPages.chunk(columns, available: Double(wideWidth - 2 * Layout.wideInset))
+    }
+
+    var portalRecent: Bool {
+        Prefs.portalInIsland && PortalService.shared.recent.map { Date().timeIntervalSince($0.date) < 15 * 60 } ?? false
+    }
+
+    var pages: [IslandPage] {
+        IslandPages.pages(generalCount: generalColumnPages.count, claudeWaiting: pendingPermission != nil,
+                          hasFiles: shelfVisible || portalRecent, hasAgents: activityVisible)
+    }
+
+    var currentPage: IslandPage { IslandPages.resolve(page, in: pages) }
+
+    func showPage(_ target: IslandPage) {
+        guard target != currentPage else { return }
+        let all = pages
+        pageStep = (all.firstIndex(of: target) ?? 0) >= (all.firstIndex(of: currentPage) ?? 0) ? 1 : -1
+        page = target
+    }
+
+    func showPage(step: Int) {
+        showPage(IslandPages.neighbor(of: currentPage, step: step, in: pages))
+    }
+
+    /// Hauteur d'une page Général : celle de sa colonne la plus haute (titre compris).
+    func generalHeight(_ columns: [GeneralColumn]) -> CGFloat {
+        let title: CGFloat = 21
+        let heights = columns.map { column -> CGFloat in
+            switch column {
+            case .music:
+                return 100
+            case .today:
+                let event: CGFloat = agendaEvent != nil ? 34 : 0
+                let flight: CGFloat = Prefs.flightWeather && flight != nil ? 48 : 0
+                return title + event + flight + (event > 0 && flight > 0 ? 8 : 0)
+            case .reminders:
+                return title + CGFloat(min(agendaTasks.count, 3)) * 24 + (agendaTasks.count > 3 ? 16 : 0)
+            case .shortcuts:
+                return title + CGFloat(min(Prefs.shortcuts.count, 3)) * 29
+            case .mac:
+                return title + (Prefs.systemStats ? 3 * 20 : 0) + (claudeUsage?.fiveHour != nil ? 20 : 0)
+            }
+        }
+        return max(heights.max() ?? 0, 44) + 4
+    }
+
+    /// Hauteur du contenu de la page courante (sans l'encoche ni les points).
+    var widePageHeight: CGFloat {
+        if textEntry == .clipboard { return Layout.clipboardPanel }
+        let extra = (textEntry == .inbox ? Layout.quickAddRow : 0) + (cameraPreviewOn ? Layout.cameraPreview : 0)
+        switch currentPage {
+        case .general(let i):
+            let columns = generalColumnPages
+            return extra + (columns.indices.contains(i) ? generalHeight(columns[i]) : Layout.musicPlaceholder)
+        case .claude:
+            return extra + max(permissionCardHeight - 8, Layout.permissionCard)
+        case .files:
+            return extra + (shelfVisible ? Layout.fileShelf : 0) + (portalRecent ? Layout.portalShelf : 0)
+        case .agents:
+            return extra + CGFloat(agentSessions.count) * Layout.agentLine
         }
     }
 
@@ -373,8 +462,13 @@ enum Layout {
     /// Texte et commandes du prompteur, sous l'encoche.
     static let prompterHeight: CGFloat = 156
     static let topFlare: CGFloat = 10
+    /// Île large : marges intérieures, hauteur de la page Général, rangée des points.
+    static let wideInset: CGFloat = 26
+    static let wideTop: CGFloat = 10
+    static let wideBottom: CGFloat = 12
+    static let pageDots: CGFloat = 20
     /// Taille fixe de la fenêtre transparente qui héberge l'île.
-    static let panelSize = CGSize(width: 760, height: 720)
+    static let panelSize = CGSize(width: 1100, height: 720)
 }
 
 struct NotchMetrics: Equatable {

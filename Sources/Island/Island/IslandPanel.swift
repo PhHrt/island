@@ -138,7 +138,8 @@ final class IslandPanelController {
         guard let screen else { return }
         currentScreenFrame = screen.frame
         model.notch = NotchMetrics.of(screen)
-        let size = Layout.panelSize
+        model.screenWidth = screen.frame.width
+        let size = CGSize(width: min(Layout.panelSize.width, screen.frame.width), height: Layout.panelSize.height)
         let origin = NSPoint(x: screen.frame.midX - size.width / 2, y: screen.frame.maxY - size.height)
         panel.setFrame(NSRect(origin: origin, size: size), display: true)
     }
@@ -198,6 +199,14 @@ final class IslandPanelController {
         DebugLog.write("geste: \(direction)")
         switch direction {
         case .left, .right:
+            // Île large ouverte : le glisser change de page (les doigts vers la gauche amènent la suivante).
+            if model.isExpanded, Prefs.wideLayout {
+                let before = model.currentPage
+                model.showPage(step: direction == .left ? 1 : -1)
+                guard model.currentPage != before else { return }
+                if Prefs.haptics { Haptics.tap() }
+                return
+            }
             guard Prefs.showMusic, model.nowPlaying != nil else { return }
             model.sendCommand(direction == .left ? .next : .prev)
         case .down:
@@ -211,8 +220,10 @@ final class IslandPanelController {
         if Prefs.haptics { Haptics.tap() }
     }
 
+    var windowNumber: Int { panel.windowNumber }
+
     func collapse(reason: String) {
-        guard model.isExpanded else { return }
+        guard model.isExpanded, !model.debugHold else { return }
         DebugLog.write("collapse: \(reason)")
         model.isExpanded = false
     }
