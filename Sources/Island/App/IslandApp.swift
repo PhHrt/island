@@ -64,6 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var quickAddHotKey: GlobalHotKey?
     private var clipboardHotKey: GlobalHotKey?
     private var clipboard: ClipboardProvider?
+    private var convertWheel: ConvertWheelController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -118,6 +119,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.model.beginTextEntry(.inbox)
             }
         }
+
+        let wheel = ConvertWheelController(model: model)
+        wheel.start()
+        convertWheel = wheel
 
         let cb = ClipboardProvider(model: model)
         cb.start()
@@ -200,6 +205,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 switch command {
                 case "mic-toggle": self.model.toggleMicMute()
                 case "inbox": self.model.beginTextEntry(.inbox)
+                case _ where command.hasPrefix("wheel-demo:"):
+                    self.convertWheel?.demo(URL(fileURLWithPath: String(command.dropFirst("wheel-demo:".count))), hovered: 1)
+                case _ where command.hasPrefix("convert:"):
+                    // `convert:<format>:<chemin>` : conversion directe, pour tester le moteur sans la roue.
+                    let parts = command.split(separator: ":", maxSplits: 2).map(String.init)
+                    guard parts.count == 3, let target = Conversion.Target(rawValue: parts[1]) else { return }
+                    Task {
+                        do {
+                            let made = try await Converter.convert(URL(fileURLWithPath: parts[2]), to: target)
+                            DebugLog.write("convert -> \(made.map(\.lastPathComponent))")
+                        } catch {
+                            DebugLog.write("convert échec : \(error.localizedDescription)")
+                        }
+                    }
                 case "clipboard": self.model.beginTextEntry(.clipboard)
                 case _ where command.hasPrefix("inbox-add:"):
                     if let task = QuickTask.parse(String(command.dropFirst("inbox-add:".count))) {
