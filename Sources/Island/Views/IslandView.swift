@@ -254,6 +254,8 @@ struct ToastView: View {
         case .claudeUsage: "gauge.with.dots.needle.67percent"
         case .portalOutgoing: "iphone.and.arrow.forward"
         case .portalDelivered: "iphone"
+        case .taskAdded: "checklist"
+        case .taskFailed: "exclamationmark.triangle.fill"
         }
     }
 
@@ -269,6 +271,8 @@ struct ToastView: View {
         case .claudeUsage(let p): p >= 95 ? .red : .orange
         case .portalOutgoing: .cyan
         case .portalDelivered: .green
+        case .taskAdded: .orange
+        case .taskFailed: .red
         }
     }
 
@@ -283,6 +287,8 @@ struct ToastView: View {
         case .claudeUsage(let p): "\(p) %"
         case .portalOutgoing(let n): n > 1 ? "\(n) en att." : "En attente"
         case .portalDelivered: "Reçu"
+        case .taskAdded: "Ajoutée"
+        case .taskFailed: "Échec"
         }
     }
 }

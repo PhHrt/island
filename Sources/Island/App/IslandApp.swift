@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import IslandCore
 import SwiftUI
 
@@ -14,6 +15,8 @@ struct IslandApp: App {
             Button(delegate.model.prompterOn ? "Fermer le prompteur" : "Prompteur") {
                 delegate.model.prompterOn ? delegate.model.stopPrompter() : delegate.model.startPrompter()
             }
+            Button("Ajouter une tâche dans l'Inbox") { delegate.model.beginTextEntry(.inbox) }
+                .keyboardShortcut("i", modifiers: [.command, .option])
             Button("Envoyer le presse-papiers à l'iPhone") { PortalService.shared.sendClipboardToPhone() }
             Button(delegate.model.keepAwakeManual ? "Laisser le Mac se mettre en veille" : "Garder le Mac éveillé") {
                 delegate.model.keepAwakeManual ? delegate.model.stopKeepAwake() : delegate.model.setKeepAwake(nil)
@@ -56,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var levels: LevelHUDProvider?
     private var keepAwake: KeepAwakeProvider?
     private var stats: SystemStatsProvider?
+    private var quickAddHotKey: GlobalHotKey?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -103,6 +107,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shelf = sp
 
         shortcuts = ShortcutsProvider(model: model)
+
+        // ⌥⌘I, de n'importe où : ouvre l'île sur l'ajout rapide.
+        if Prefs.quickAdd {
+            quickAddHotKey = GlobalHotKey(id: 1, keyCode: kVK_ANSI_I, modifiers: cmdKey | optionKey) { [weak self] in
+                self?.model.beginTextEntry(.inbox)
+            }
+        }
 
         let st = SystemStatsProvider(model: model)
         st.start()
@@ -174,6 +185,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 switch command {
                 case "mic-toggle": self.model.toggleMicMute()
+                case "inbox": self.model.beginTextEntry(.inbox)
+                case _ where command.hasPrefix("inbox-add:"):
+                    if let task = QuickTask.parse(String(command.dropFirst("inbox-add:".count))) {
+                        DebugLog.write("inbox-add -> \(self.model.addInboxTask(task))")
+                    }
                 case "awake": self.model.keepAwakeManual ? self.model.stopKeepAwake() : self.model.setKeepAwake(nil)
                 case _ where command.hasPrefix("phone-send:"):
                     PortalService.shared.sendToPhone([URL(fileURLWithPath: String(command.dropFirst("phone-send:".count)))])

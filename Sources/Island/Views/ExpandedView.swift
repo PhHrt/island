@@ -20,6 +20,9 @@ struct ExpandedView: View {
                     }
                 }
             }
+            if model.textEntry == .inbox {
+                QuickAddRow()
+            }
             if model.cameraPreviewOn {
                 CameraPreviewBlock()
             }

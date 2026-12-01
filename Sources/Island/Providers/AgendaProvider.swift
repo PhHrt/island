@@ -24,6 +24,8 @@ final class AgendaProvider {
     init(model: IslandModel) {
         self.model = model
         model.completeTask = { [weak self] task in self?.complete(task) }
+        model.addInboxTask = { [weak self] task in self?.addToInbox(task) ?? false }
+        model.reminderListNames = { [weak self] in self?.reminderListNames() ?? [] }
     }
 
     func start() {
@@ -166,6 +168,44 @@ final class AgendaProvider {
             DebugLog.write("agenda: échec en cochant un rappel : \(error.localizedDescription)")
         }
         fetchReminders()
+    }
+
+    /// Liste qui reçoit l'ajout rapide : celle choisie dans les réglages, sinon une liste dont le nom contient
+    /// « Inbox », sinon la liste par défaut de Rappels.
+    private func inboxList() -> EKCalendar? {
+        let lists = store.calendars(for: .reminder)
+        if !Prefs.inboxList.isEmpty, let chosen = lists.first(where: { $0.title == Prefs.inboxList }) { return chosen }
+        return lists.first { $0.title.localizedCaseInsensitiveContains("inbox") } ?? store.defaultCalendarForNewReminders()
+    }
+
+    /// Crée la tâche tapée dans l'île. Une heure précise ajoute une alerte, comme dans Rappels.
+    private func addToInbox(_ task: QuickTask) -> Bool {
+        guard EKEventStore.authorizationStatus(for: .reminder) == .fullAccess, let list = inboxList() else {
+            DebugLog.write("agenda: ajout rapide impossible (accès Rappels ou liste)")
+            return false
+        }
+        let reminder = EKReminder(eventStore: store)
+        reminder.title = task.title
+        reminder.calendar = list
+        if let due = task.due {
+            let units: Set<Calendar.Component> = task.hasTime ? [.year, .month, .day, .hour, .minute] : [.year, .month, .day]
+            reminder.dueDateComponents = Calendar.current.dateComponents(units, from: due)
+            if task.hasTime { reminder.addAlarm(EKAlarm(absoluteDate: due)) }
+        }
+        do {
+            try store.save(reminder, commit: true)
+            DebugLog.write("agenda: tâche ajoutée dans « \(list.title) »\(task.due == nil ? "" : " avec échéance")")
+            fetchReminders()
+            return true
+        } catch {
+            DebugLog.write("agenda: échec de l'ajout rapide : \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    /// Noms des listes de Rappels, pour les réglages.
+    func reminderListNames() -> [String] {
+        store.calendars(for: .reminder).map(\.title).sorted()
     }
 
     /// Ouvre la page de confidentialité correspondante dans Réglages Système.
