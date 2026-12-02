@@ -8,6 +8,10 @@ let package = Package(
         .library(name: "IslandCore", targets: ["IslandCore"]),
         .library(name: "PortalKit", targets: ["PortalKit"]),
     ],
+    dependencies: [
+        // Mises à jour automatiques (DMG publiés sur GitHub), version épinglée.
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1"),
+    ],
     targets: [
         // Logique pure, sans UI ni API système : testée par `swift test`.
         .target(
@@ -23,9 +27,12 @@ let package = Package(
         ),
         .executableTarget(
             name: "Island",
-            dependencies: ["IslandCore", "PortalKit"],
+            dependencies: ["IslandCore", "PortalKit",
+                           .product(name: "Sparkle", package: "Sparkle", condition: .when(platforms: [.macOS]))],
             path: "Sources/Island",
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            swiftSettings: [.swiftLanguageMode(.v5)],
+            // Sparkle.framework est rangé dans Phare.app/Contents/Frameworks.
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
         ),
         // Outil de test : envoie un fichier ou du texte à Island depuis le Mac, comme le ferait l'iPhone.
         .executableTarget(

@@ -81,6 +81,9 @@ struct IslandView: View {
                 NSApp.activate()
                 openSettings()
             }
+            if AppUpdater.shared.isAvailable {
+                Button("Rechercher les mises à jour…") { AppUpdater.shared.checkForUpdates() }
+            }
             Divider()
             Button("Quitter Phare") { NSApp.terminate(nil) }
         }
@@ -279,6 +282,7 @@ struct ToastView: View {
         case .converting: "arrow.triangle.2.circlepath"
         case .converted: "checkmark.circle.fill"
         case .convertFailed: "exclamationmark.triangle.fill"
+        case .updateAvailable: "arrow.down.circle.fill"
         }
     }
 
@@ -300,6 +304,7 @@ struct ToastView: View {
         case .converting: .white
         case .converted: .green
         case .convertFailed: .red
+        case .updateAvailable: .blue
         }
     }
 
@@ -320,6 +325,7 @@ struct ToastView: View {
         case .converting: "…"
         case .converted(let n): n > 1 ? String(localized: "\(n) faits") : String(localized: "Converti")
         case .convertFailed: String(localized: "Échec")
+        case .updateAvailable(let v): String(localized: "Phare \(v)")
         }
     }
 }

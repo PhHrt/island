@@ -2437,6 +2437,7 @@
       }
     },
     "Phare": {},
+    "Phare %@": {},
     "Phare a besoin de l'autorisation Accessibilité pour intercepter ces touches.": {
       "localizations": {
         "en": {
@@ -2874,12 +2875,42 @@
         }
       }
     },
+    "Rechercher automatiquement les mises à jour": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatically check for updates"
+          }
+        }
+      }
+    },
     "Rechercher dans le presse-papiers": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Search the clipboard"
+          }
+        }
+      }
+    },
+    "Rechercher les mises à jour…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for Updates…"
+          }
+        }
+      }
+    },
+    "Rechercher maintenant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check now"
           }
         }
       }

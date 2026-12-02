@@ -104,6 +104,11 @@ struct GeneralSettings: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Toggle("Retour haptique", isOn: $haptics)
+                if AppUpdater.shared.isAvailable {
+                    Toggle("Rechercher automatiquement les mises à jour", isOn: Binding(
+                        get: { AppUpdater.shared.automaticallyChecks }, set: { AppUpdater.shared.automaticallyChecks = $0 }))
+                    Button("Rechercher maintenant") { AppUpdater.shared.checkForUpdates() }
+                }
             }
             Section("Apparence") {
                 Toggle("Île large en pages (prototype)", isOn: $wideLayout)
