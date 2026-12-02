@@ -26,6 +26,9 @@ struct IslandApp: App {
             Button(delegate.model.keepAwakeManual ? "Laisser le Mac se mettre en veille" : "Garder le Mac éveillé") {
                 delegate.model.keepAwakeManual ? delegate.model.stopKeepAwake() : delegate.model.setKeepAwake(nil)
             }
+            if AppUpdater.shared.isAvailable {
+                Button("Rechercher les mises à jour…") { AppUpdater.shared.checkForUpdates() }
+            }
             Divider()
             SettingsLink { Text("Réglages…") }
                 .keyboardShortcut(",")
@@ -187,6 +190,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         agentPermissions = permissions
 
         ClaudeConnector.refreshIfConnected()
+        AppUpdater.shared.start(model: model)
 
         // Premier lancement : l'accueil sort de l'encoche, après un court instant.
         if !Prefs.onboardingDone {
@@ -265,6 +269,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 case "shelf-clear": self.model.clearShelf()
                 case "onboarding": self.model.startOnboarding()
                 case "edit-general": self.model.editingGeneral.toggle()
+                case "check-updates": AppUpdater.shared.checkInBackground()
                 // `settings` / `settings-close` : ouvre ou ferme la fenêtre des réglages (captures).
                 case "settings":
                     self.model.openSettingsWindow()

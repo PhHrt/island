@@ -597,6 +597,7 @@ struct Toast: Equatable, Identifiable {
         case converting
         case converted(count: Int)
         case convertFailed
+        case updateAvailable(version: String)
     }
     let id = UUID()
     let kind: Kind
