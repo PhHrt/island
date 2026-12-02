@@ -81,11 +81,11 @@ struct GeneralLayoutTests {
         #expect(pages[1].map { $0.columns.map(\.kind) } == [[.shortcuts]])
     }
 
-    @Test func roomyPageStaysSideBySide() {
+    @Test func lightColumnsStackEvenWithRoom() {
+        // Île la plus petite possible : même avec de la place, Aujourd'hui et Agents s'empilent ;
+        // Raccourcis (108) est trop haut pour s'empiler et remonte à côté (670 + 185 ≤ 1060).
         let pages = paulLayout.slots(available: 1060, height: paulHeight)
-        #expect(pages[0].allSatisfy { !$0.isStacked })
-        // Assez de place : Raccourcis remonte à côté (855 + 185 ≤ 1060).
-        #expect(pages[0].map { $0.columns.first!.kind } == [.music, .today, .sessions, .mac, .shortcuts])
+        #expect(pages[0].map { $0.columns.map(\.kind) } == [[.music], [.today, .sessions], [.mac], [.shortcuts]])
         #expect(pages.count == 1)
     }
 

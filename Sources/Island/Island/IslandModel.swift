@@ -286,7 +286,7 @@ final class IslandModel {
                           height: n.height + Layout.wideTop + onboardingHeight + Layout.pageDots + Layout.wideBottom)
         case .expanded where Prefs.wideLayout:
             let dots: CGFloat = pages.count > 1 && textEntry != .clipboard ? Layout.pageDots : 0
-            return CGSize(width: max(n.width + 2 * Layout.compactWing, wideWidth),
+            return CGSize(width: max(n.width + 2 * Layout.compactWing, expandedWidth),
                           height: n.height + Layout.wideTop + widePageHeight + dots + Layout.wideBottom)
         case .expanded where textEntry == .clipboard:
             // L'historique remplace les blocs le temps de la recherche.
@@ -334,7 +334,31 @@ final class IslandModel {
         return (r.isQuestion ? Layout.inlineQuestion : Layout.inlinePermission) + 10
     }
 
+    /// Largeur maximale de l'île ouverte (selon l'écran).
     var wideWidth: CGFloat { CGFloat(IslandPages.width(forScreenWidth: Double(screenWidth))) }
+
+    /// Largeurs naturelles des deux côtés de la barre du haut (date et météo ; boutons et batterie), mesurées.
+    var statusLeftWidth: CGFloat = 0
+    var statusRightWidth: CGFloat = 0
+
+    /// Largeur minimale : la barre du haut doit tenir (les deux côtés de l'encoche ont la même largeur, celle du
+    /// plus rempli), et jamais moins de 500 points pour garder une silhouette stable (choix de Paul).
+    var minimumWideWidth: CGFloat {
+        let wing = max(statusLeftWidth + 30, statusRightWidth)   // 30 : le crayon à côté de la date
+        return max(500, 2 * wing + notch.width + 16 + 2 * Layout.wingInset)
+    }
+
+    /// Largeur de l'île ouverte : celle de la page Général affichée (ses colonnes, sans les étirer), entre le
+    /// minimum et le maximum. Les autres pages, la saisie et les cartes gardent la largeur maximale.
+    var expandedWidth: CGFloat {
+        guard case .general(let i) = currentPage, textEntry == nil, !cameraPreviewOn,
+              !(i == 0 && claudeInline && pendingPermission != nil) else { return wideWidth }
+        let slots = generalColumnPages
+        guard slots.indices.contains(i) else { return max(minimumWideWidth, min(wideWidth, minimumWideWidth)) }
+        let content = slots[i].reduce(0) { $0 + CGFloat($1.points) }
+            + CGFloat(max(slots[i].count - 1, 0)) * CGFloat(IslandPages.columnSpacing + 0.5)
+        return min(wideWidth, max(minimumWideWidth, content + 2 * Layout.wideInset))
+    }
 
     /// Disposition du Général choisie par l'utilisateur (colonnes, contenu, largeur, page).
     var generalLayout: GeneralLayout = Prefs.generalLayout {
@@ -412,8 +436,8 @@ final class IslandModel {
         case .shortcuts:
             return title + CGFloat(min(Prefs.shortcuts.count, 3)) * 29
         case .mac:
-            // Une seule rangée de jauges rondes (32 points et leur légende).
-            return title + 50
+            // Une seule rangée de petites jauges rondes (24 points et leur légende).
+            return title + 40
         case .sessions:
             return title + CGFloat(min(agentSessions.count, IslandPages.sessionsInColumn)) * 26
         }

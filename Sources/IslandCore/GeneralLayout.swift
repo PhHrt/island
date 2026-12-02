@@ -50,10 +50,10 @@ public struct GeneralLayout: Codable, Equatable, Sendable {
         /// Largeur en points.
         public var points: Double {
             switch width {
-            // Mac n'a plus qu'une rangée de jauges rondes : il lui faut moins de place.
-            case .narrow: kind == .music ? 210 : kind == .mac ? 110 : 130
-            case .normal: kind == .music ? 250 : kind == .mac ? 140 : 165
-            case .wide: kind == .music ? 300 : kind == .mac ? 190 : 230
+            // Mac n'a plus qu'une rangée de petites jauges rondes : il lui faut moins de place.
+            case .narrow: kind == .music ? 210 : kind == .mac ? 96 : 130
+            case .normal: kind == .music ? 250 : kind == .mac ? 120 : 165
+            case .wide: kind == .music ? 300 : kind == .mac ? 160 : 230
             }
         }
 
@@ -147,11 +147,12 @@ public struct GeneralLayout: Codable, Equatable, Sendable {
     /// Une pile peut dépasser un peu la colonne la plus haute de la page, jamais plus que ceci.
     public static let stackMinLimit: Double = 120
 
-    /// Pages en places, avec empilement automatique (choix de Paul, 3 décembre 2026) :
-    /// 1. si la page ne tient pas à sa largeur normale, les deux colonnes les plus légères (jamais la musique)
-    ///    s'empilent, tant que la page déborde et que la pile reste assez basse ;
-    /// 2. la largeur gagnée élargit d'abord les colonnes ; une colonne de la page 2 ne remonte que si elle tient
-    ///    à sa largeur normale, à côté ou empilée sur une colonne légère.
+    /// Pages en places, avec empilement automatique (choix de Paul, 3 décembre 2026) : le but est une île
+    /// aussi petite que possible.
+    /// 1. Les deux colonnes les plus légères (jamais la musique) s'empilent dès que la pile reste assez basse
+    ///    (la colonne la plus haute de la page, ou 120 points), et ainsi de suite.
+    /// 2. Une colonne de la page 2 remonte si elle tient dans la largeur maximale, à côté ou empilée sur une
+    ///    colonne légère.
     /// - Parameters:
     ///   - height: hauteur de chaque colonne (titre compris), en points.
     public func slots(where include: (Column) -> Bool = { _ in true }, available: Double,
@@ -188,27 +189,31 @@ public struct GeneralLayout: Codable, Equatable, Sendable {
         }
 
         var result: [[Slot]] = pages.map { $0.map { Slot([$0]) } }
-        for p in result.indices {
-            while used(result[p]) > available, stackLightestPair(&result[p]) {}
-        }
-        // Remonter des colonnes de la page 2, dans l'ordre, tant qu'elles tiennent.
+        while stackLightestPair(&result[0]) {}
+        // Remonter des colonnes de la page 2, dans l'ordre, tant qu'elles tiennent : d'abord empilées sur une
+        // colonne légère (sans élargir l'île), sinon à côté si la largeur maximale le permet.
         if result.count >= 2 {
             var rest: [Slot] = []
             for slot in result[1] {
-                guard rest.isEmpty, let column = slot.columns.first, !slot.isStacked else { rest.append(slot); continue }
-                if used(result[0]) + spacing + column.points <= available {
+                guard rest.isEmpty, let column = slot.columns.first else { rest.append(slot); continue }
+                let cap = limit(result[0])
+                let onto = result[0].indices
+                    .filter { stackable(result[0][$0]) && column.kind != .music
+                        && slotHeight(result[0][$0]) + Self.stackGap + height(column) <= cap }
+                    .min { slotHeight(result[0][$0]) < slotHeight(result[0][$1]) }
+                if let onto {
+                    result[0][onto].columns.append(column)
+                } else if used(result[0]) + spacing + column.points <= available {
                     result[0].append(slot)
-                } else if column.kind != .music,
-                          let k = result[0].indices
-                            .filter({ stackable(result[0][$0]) && result[0][$0].points >= column.points
-                                && slotHeight(result[0][$0]) + Self.stackGap + height(column) <= limit(result[0]) })
-                            .min(by: { slotHeight(result[0][$0]) < slotHeight(result[0][$1]) }) {
-                    result[0][k].columns.append(column)
+                    while stackLightestPair(&result[0]) {}
                 } else {
                     rest.append(slot)
                 }
             }
             result[1] = rest
+        }
+        for p in result.indices.dropFirst() {
+            while stackLightestPair(&result[p]) {}
         }
         return result.filter { !$0.isEmpty }
     }

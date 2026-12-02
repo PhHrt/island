@@ -18,6 +18,8 @@ struct WideExpandedView: View {
             HStack(spacing: 0) {
                 HStack(spacing: 10) {
                     StatusDateWeather()
+                        .fixedSize()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { model.statusLeftWidth = $0 }
                     // Crayon : modifier la page Général directement dans l'île.
                     if case .general = page, !model.editingGeneral, model.onboarding == nil {
                         Button { model.editingGeneral = true } label: {
@@ -31,7 +33,10 @@ struct WideExpandedView: View {
                 }
                 .frame(width: wing, alignment: .leading)
                 Spacer(minLength: 0)
-                StatusControls().frame(width: wing, alignment: .trailing)
+                StatusControls()
+                    .fixedSize()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { model.statusRightWidth = $0 }
+                    .frame(width: wing, alignment: .trailing)
             }
             .padding(.horizontal, Layout.wingInset - Layout.wideInset)
             .frame(width: width - 2 * Layout.wideInset, height: model.notch.height)
@@ -186,14 +191,14 @@ struct GeneralPageView: View {
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
-    /// Largeurs calculées ici plutôt que laissées à SwiftUI, qui laissait déborder la dernière colonne :
-    /// les colonnes s'élargissent jusqu'à 25 % pour remplir la page, et se resserrent toutes ensemble autant
-    /// qu'il le faut pour tenir dans l'île (une page réglée trop pleine reste entière).
+    /// Largeurs calculées ici plutôt que laissées à SwiftUI, qui laissait déborder la dernière colonne.
+    /// L'île prend la largeur de ses colonnes : elles ne s'étirent pas, et ne se resserrent ensemble que si
+    /// la page dépasse la largeur maximale de l'île.
     static func scale(for slots: [GeneralLayout.Slot], available: CGFloat) -> CGFloat {
         let total = slots.reduce(0) { $0 + $1.points }
         guard total > 0 else { return 1 }
         let gaps = CGFloat(max(0, slots.count - 1)) * (IslandPages.columnSpacing + 0.5)
-        return min(1.25, max(0, available - gaps) / total)
+        return min(1, max(0, available - gaps) / total)
     }
 }
 
@@ -331,8 +336,8 @@ struct MacColumn: View {
     let column: GeneralLayout.Column
 
     var body: some View {
-        // Une rangée de jauges rondes, plus étroite que les anciennes lignes ; le réseau dit sa qualité en un mot.
-        HStack(alignment: .top, spacing: 8) {
+        // Une rangée de petites jauges rondes ; le réseau est une icône seule (sa qualité en infobulle).
+        HStack(alignment: .top, spacing: 6) {
             if Prefs.systemStats {
                 let s = model.systemStats
                 if column.shows(.cpu) {
@@ -353,27 +358,26 @@ struct MacColumn: View {
     }
 
     private func item<Top: View>(_ caption: String, @ViewBuilder top: () -> Top) -> some View {
-        VStack(spacing: 4) {
-            top().frame(width: 32, height: 32)
+        VStack(spacing: 3) {
+            top().frame(width: 24, height: 24)
             Text(caption)
-                .font(.system(size: 9.5, weight: .medium))
+                .font(.system(size: 8.5, weight: .medium))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
         }
-        .frame(minWidth: 32)
+        .frame(width: 26)
     }
 
     private func ring(_ caption: String, _ help: String, _ value: Double?, _ tint: Color) -> some View {
         item(caption) {
             ZStack {
-                Circle().stroke(.primary.opacity(0.12), lineWidth: 3.5)
+                Circle().stroke(.primary.opacity(0.12), lineWidth: 2.5)
                 Circle()
                     .trim(from: 0, to: min(1, max(0, value ?? 0)))
-                    .stroke(tint, style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+                    .stroke(tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                 Text(value.map { "\(Int(($0 * 100).rounded()))" } ?? "–")
-                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .font(.system(size: 8.5, weight: .semibold, design: .rounded))
             }
             .animation(.easeOut(duration: 0.4), value: value)
         }
@@ -382,15 +386,15 @@ struct MacColumn: View {
 
     private func network(_ quality: NetworkQuality?) -> some View {
         let q = quality ?? .good
-        return item(q.label) {
+        return item(" ") {
             ZStack {
                 Circle().fill(.primary.opacity(0.08))
                 switch q {
-                case .wired: Image(systemName: "cable.connector").font(.system(size: 13, weight: .semibold))
-                case .offline: Image(systemName: "wifi.slash").font(.system(size: 13, weight: .semibold)).foregroundStyle(.red)
+                case .wired: Image(systemName: "cable.connector").font(.system(size: 10, weight: .semibold))
+                case .offline: Image(systemName: "wifi.slash").font(.system(size: 10, weight: .semibold)).foregroundStyle(.red)
                 default:
                     Image(systemName: "wifi", variableValue: Double(q.bars) / 3)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(q == .poor ? AnyShapeStyle(.orange) : AnyShapeStyle(.primary))
                 }
             }
