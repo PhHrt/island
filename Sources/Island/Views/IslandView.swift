@@ -305,20 +305,20 @@ struct ToastView: View {
     private var label: String {
         switch toast.kind {
         case .power(_, let p), .lowBattery(let p): "\(p) %"
-        case .audioDevice(_, _, let b): b?.buds.map { "\($0) %" } ?? "Connecté"
-        case .portal: "Reçu"
-        case .agent(.done): "Terminé"
-        case .agent(.attention): "Décision"
-        case .meeting(let m): "\(m) min"
+        case .audioDevice(_, _, let b): b?.buds.map { "\($0) %" } ?? String(localized: "Connecté")
+        case .portal: String(localized: "Reçu")
+        case .agent(.done): String(localized: "Terminé")
+        case .agent(.attention): String(localized: "Décision")
+        case .meeting(let m): String(localized: "\(m) min")
         case .claudeUsage(let p): "\(p) %"
-        case .portalOutgoing(let n): n > 1 ? "\(n) en att." : "En attente"
-        case .portalDelivered: "Reçu"
-        case .taskAdded: "Ajoutée"
-        case .taskFailed: "Échec"
+        case .portalOutgoing(let n): n > 1 ? String(localized: "\(n) en att.") : String(localized: "En attente")
+        case .portalDelivered: String(localized: "Reçu")
+        case .taskAdded: String(localized: "Ajoutée")
+        case .taskFailed: String(localized: "Échec")
         case .copied: "Copié"
         case .converting: "…"
-        case .converted(let n): n > 1 ? "\(n) faits" : "Converti"
-        case .convertFailed: "Échec"
+        case .converted(let n): n > 1 ? String(localized: "\(n) faits") : String(localized: "Converti")
+        case .convertFailed: String(localized: "Échec")
         }
     }
 }

@@ -95,7 +95,7 @@ struct ShelfTile: View {
             Divider()
             Button("Retirer de l'étagère") { model.removeFromShelf(item) }
         }
-        .help("\(item.name) · clic pour ouvrir, glisser pour copier")
+        .help(String(localized: "\(item.name) · clic pour ouvrir, glisser pour copier"))
         .task(id: item.path) { thumbnail = await Self.thumbnail(for: item.url) }
     }
 

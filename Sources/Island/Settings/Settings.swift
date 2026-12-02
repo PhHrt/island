@@ -74,9 +74,9 @@ enum Prefs {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .glass: "Verre (Liquid Glass)"
-            case .dark: "Sombre"
-            case .light: "Clair"
+            case .glass: String(localized: "Verre (Liquid Glass)")
+            case .dark: String(localized: "Sombre")
+            case .light: String(localized: "Clair")
             }
         }
     }
@@ -86,9 +86,9 @@ enum Prefs {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .notch: "Écran avec encoche (sinon principal)"
-            case .main: "Écran principal"
-            case .mouse: "Écran sous la souris"
+            case .notch: String(localized: "Écran avec encoche (sinon principal)")
+            case .main: String(localized: "Écran principal")
+            case .mouse: String(localized: "Écran sous la souris")
             }
         }
     }

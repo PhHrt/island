@@ -9,16 +9,16 @@ public enum ExpandedSection: String, CaseIterable, Sendable, Identifiable {
 
     public var label: String {
         switch self {
-        case .music: "Musique et paroles"
-        case .agenda: "Prochaine réunion"
-        case .flight: "Météo de vol"
-        case .reminders: "Rappels du jour"
-        case .shelf: "Étagère"
-        case .portal: "Dernier envoi Portal"
-        case .agents: "Sessions Claude Code"
-        case .shortcuts: "Raccourcis"
-        case .claudeUsage: "Quota Claude"
-        case .systemStats: "Processeur, mémoire, réseau"
+        case .music: String(localized: "Musique et paroles")
+        case .agenda: String(localized: "Prochaine réunion")
+        case .flight: String(localized: "Météo de vol")
+        case .reminders: String(localized: "Rappels du jour")
+        case .shelf: String(localized: "Étagère")
+        case .portal: String(localized: "Dernier envoi Portal")
+        case .agents: String(localized: "Sessions Claude Code")
+        case .shortcuts: String(localized: "Raccourcis")
+        case .claudeUsage: String(localized: "Quota Claude")
+        case .systemStats: String(localized: "Processeur, mémoire, réseau")
         }
     }
 

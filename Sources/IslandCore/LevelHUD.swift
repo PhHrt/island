@@ -34,7 +34,7 @@ public struct LevelHUD: Equatable, Sendable {
         }
     }
 
-    public var label: String { kind == .volume && muted ? "Muet" : "\(percent) %" }
+    public var label: String { kind == .volume && muted ? String(localized: "Muet") : "\(percent) %" }
 }
 
 /// Décide quand montrer l'affichage : seulement sur un vrai changement, jamais à la première lecture

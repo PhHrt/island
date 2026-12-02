@@ -226,7 +226,7 @@ struct WheelView: View {
                     Image(systemName: "xmark").font(.system(size: 13, weight: .bold))
                     Text("Annuler").font(.system(size: 10, weight: .medium))
                 } else {
-                    Text(state.files.count > 1 ? "\(state.files.count) fichiers" : state.files.first?.lastPathComponent ?? "")
+                    Text(state.files.count > 1 ? String(localized: "\(state.files.count) fichiers") : state.files.first?.lastPathComponent ?? "")
                         .font(.system(size: 10, weight: .medium)).lineLimit(2).multilineTextAlignment(.center)
                 }
             }

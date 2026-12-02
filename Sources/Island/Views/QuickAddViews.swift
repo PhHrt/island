@@ -41,11 +41,11 @@ struct QuickAddRow: View {
     }
 
     private var hint: String {
-        guard let task = parsed, let due = task.due else { return "Sans date : rangée dans l'Inbox · Échap pour annuler" }
+        guard let task = parsed, let due = task.due else { return String(localized: "Sans date : rangée dans l'Inbox · Échap pour annuler") }
         let style: Date.FormatStyle = task.hasTime
             ? .dateTime.weekday(.wide).day().month(.wide).hour().minute()
             : .dateTime.weekday(.wide).day().month(.wide)
-        return "« \(task.title) » · échéance \(due.formatted(style.locale(Locale(identifier: "fr_FR"))))"
+        return String(localized: "« \(task.title) » · échéance \(due.formatted(style))")
     }
 
     private func add() {

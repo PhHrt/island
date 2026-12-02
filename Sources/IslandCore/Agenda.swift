@@ -79,13 +79,13 @@ public enum Agenda {
     /// « dans 8 min », « dans 1 h 05 », « à 16:30 », « en cours, fin 15:30 ».
     public static func countdown(to event: AgendaEvent, now: Date, calendar: Calendar = .current) -> String {
         if event.start <= now {
-            return "en cours, fin \(clock(event.end, calendar: calendar))"
+            return String(localized: "en cours, fin \(clock(event.end, calendar: calendar))")
         }
         let minutes = Int((event.start.timeIntervalSince(now) / 60).rounded(.up))
-        if minutes <= 1 { return "dans 1 min" }
-        if minutes < 60 { return "dans \(minutes) min" }
-        if minutes < 180 { return "dans \(minutes / 60) h \(String(format: "%02d", minutes % 60))" }
-        return "à \(clock(event.start, calendar: calendar))"
+        if minutes <= 1 { return String(localized: "dans 1 min") }
+        if minutes < 60 { return String(localized: "dans \(minutes) min") }
+        if minutes < 180 { return String(localized: "dans \(minutes / 60) h \(String(format: "%02d", minutes % 60))") }
+        return String(localized: "à \(clock(event.start, calendar: calendar))")
     }
 
     /// Minutes restantes avant le début (au moins 1), pour le toast.

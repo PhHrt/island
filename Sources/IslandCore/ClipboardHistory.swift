@@ -28,7 +28,7 @@ public struct ClipboardHistory: Equatable, Sendable {
         public var searchText: String {
             switch content {
             case .text(let s): s
-            case .image(_, let w, let h): "Image \(w) × \(h)"
+            case .image(_, let w, let h): String(localized: "Image \(w) × \(h)")
             case .files(let paths): paths.map { ($0 as NSString).lastPathComponent }.joined(separator: ", ")
             }
         }
@@ -119,9 +119,9 @@ public struct ClipboardHistory: Equatable, Sendable {
     /// « à l'instant », « il y a 3 min », « il y a 2 h », « hier ».
     public static func ageLabel(_ date: Date, now: Date) -> String {
         let s = now.timeIntervalSince(date)
-        if s < 60 { return "à l'instant" }
-        if s < 3600 { return "il y a \(Int(s / 60)) min" }
-        if s < 24 * 3600 { return "il y a \(Int(s / 3600)) h" }
-        return s < 48 * 3600 ? "hier" : "il y a \(Int(s / (24 * 3600))) j"
+        if s < 60 { return String(localized: "à l'instant") }
+        if s < 3600 { return String(localized: "il y a \(Int(s / 60)) min") }
+        if s < 24 * 3600 { return String(localized: "il y a \(Int(s / 3600)) h") }
+        return s < 48 * 3600 ? String(localized: "hier") : String(localized: "il y a \(Int(s / (24 * 3600))) j")
     }
 }

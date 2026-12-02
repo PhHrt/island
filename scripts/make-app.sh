@@ -22,6 +22,10 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/nowplaying"
 cp "$BIN" "$APP/Contents/MacOS/Phare"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+# Traductions : le catalogue (français source, anglais) compilé en .lproj, et les textes des autorisations.
+xcrun xcstringstool compile Resources/Localizable.xcstrings --output-directory "$APP/Contents/Resources" >/dev/null
+mkdir -p "$APP/Contents/Resources/fr.lproj"
+cp Resources/en.lproj/InfoPlist.strings "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
 
 clang -dynamiclib -fblocks -O2 "${CLANG_ARCH[@]}" -framework CoreFoundation \
   Helpers/nowplaying/mr_helper.c -o "$APP/Contents/Resources/nowplaying/mr_helper.dylib"

@@ -45,9 +45,11 @@ struct SystemStatsTests {
     }
 
     @Test func rateLabels() {
-        #expect(SystemStats.rateLabel(0) == "0 o/s")
-        #expect(SystemStats.rateLabel(840_000) == "840 Ko/s")
-        #expect(SystemStats.rateLabel(1_240_000) == "1,2 Mo/s")
-        #expect(SystemStats.rateLabel(12_400_000) == "12 Mo/s")
+        let fr = Locale(identifier: "fr_FR")
+        #expect(SystemStats.rateLabel(1_240_000, locale: Locale(identifier: "en_US")) == "1.2 MB/s")
+        #expect(SystemStats.rateLabel(0, locale: fr) == "0 o/s")
+        #expect(SystemStats.rateLabel(840_000, locale: fr) == "840 Ko/s")
+        #expect(SystemStats.rateLabel(1_240_000, locale: fr) == "1,2 Mo/s")
+        #expect(SystemStats.rateLabel(12_400_000, locale: fr) == "12 Mo/s")
     }
 }

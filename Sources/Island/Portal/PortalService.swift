@@ -121,7 +121,7 @@ final class PortalService {
             }
         }
         guard added > 0 else { return }
-        queued(added == 1 ? urls[0].lastPathComponent : "\(added) fichiers")
+        queued(added == 1 ? urls[0].lastPathComponent : String(localized: "\(added) fichiers"))
     }
 
     /// Met le texte du presse-papiers en attente pour l'iPhone.

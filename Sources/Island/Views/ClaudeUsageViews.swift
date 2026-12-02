@@ -17,7 +17,7 @@ struct ClaudeUsageRow: View {
                 Spacer(minLength: 0)
             }
         }
-        .help("Quota de ton abonnement Claude, relevé par Claude Code \(usage.updatedAt.formatted(.relative(presentation: .named)))")
+        .help(String(localized: "Quota de ton abonnement Claude, relevé par Claude Code \(usage.updatedAt.formatted(.relative(presentation: .named)))"))
     }
 
     private func gauge(_ label: String, _ window: ClaudeUsage.Window, now: Date) -> some View {
@@ -28,7 +28,7 @@ struct ClaudeUsageRow: View {
                 .overlay(alignment: .leading) {
                     Capsule().fill(Self.tint(window.percent)).frame(width: 54 * window.percent / 100, height: 5)
                 }
-            Text("\(Int(window.percent.rounded())) %")
+            Text(String(localized: "\(Int(window.percent.rounded())) %"))
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(Self.tint(window.percent))

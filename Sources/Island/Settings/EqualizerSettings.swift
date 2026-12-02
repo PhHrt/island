@@ -27,7 +27,7 @@ struct EqualizerSettings: View {
             .frame(minWidth: 170, maxWidth: 200)
             .overlay {
                 if apps.isEmpty {
-                    Text("Lance un son dans une app\npour la voir ici.")
+                    Text(String(localized: "Lance un son dans une app\npour la voir ici."))
                         .multilineTextAlignment(.center).font(.callout).foregroundStyle(.secondary)
                 }
             }
@@ -90,7 +90,8 @@ struct EqualizerEditor: View {
                     store.update(app) { $0.gains = p.gains; $0.preset = p.name }
                 }
             )) {
-                ForEach(Equalizer.presets, id: \.name) { Text($0.name).tag($0.name) }
+                // Le nom enregistré reste en français ; seul l'affichage est traduit.
+                ForEach(Equalizer.presets, id: \.name) { Text(LocalizedStringKey($0.name)).tag($0.name) }
                 if profile.preset == nil { Text("Personnalisé").tag("Personnalisé") }
             }
             .frame(maxWidth: 260)

@@ -19,7 +19,7 @@ final class ShortcutsProvider {
         Task {
             let result = await Self.execute(["run", name])
             let state: ShortcutRunState = result.status == 0 ? .succeeded
-                : .failed(result.error.isEmpty ? "Le raccourci s'est arrêté avec une erreur." : result.error)
+                : .failed(result.error.isEmpty ? String(localized: "Le raccourci s'est arrêté avec une erreur.") : result.error)
             DebugLog.write("raccourci: « \(name) » \(state == .succeeded ? "terminé" : "en erreur (\(result.error))")")
             self.model?.shortcutStates[name] = state
             // Le ✓ ou le ! reste affiché un moment, puis le bouton revient à son icône.

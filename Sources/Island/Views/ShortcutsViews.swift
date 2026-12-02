@@ -53,10 +53,10 @@ struct ShortcutButton: View {
 
     private var help: String {
         switch state {
-        case .running: "« \(name) » en cours…"
-        case .succeeded: "« \(name) » terminé"
+        case .running: String(localized: "« \(name) » en cours…")
+        case .succeeded: String(localized: "« \(name) » terminé")
         case .failed(let message): "« \(name) » : \(message)"
-        case nil: "Lancer « \(name) »"
+        case nil: String(localized: "Lancer « \(name) »")
         }
     }
 }

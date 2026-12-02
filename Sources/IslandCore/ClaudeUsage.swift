@@ -65,16 +65,16 @@ public struct ClaudeUsage: Equatable, Sendable {
     }
 
     /// « dans 2 h 10 », « dans 25 min », ou « jeu. 09:00 » au-delà de 24 heures.
-    public static func resetLabel(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
+    public static func resetLabel(_ date: Date, now: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
         let seconds = max(0, date.timeIntervalSince(now))
-        if seconds < 3600 { return "dans \(max(1, Int((seconds / 60).rounded(.up)))) min" }
+        if seconds < 3600 { return String(localized: "dans \(max(1, Int((seconds / 60).rounded(.up)))) min") }
         if seconds < 24 * 3600 {
             let minutes = Int((seconds / 60).rounded(.up))
             let m = minutes % 60
-            return m == 0 ? "dans \(minutes / 60) h" : "dans \(minutes / 60) h \(String(format: "%02d", m))"
+            return m == 0 ? String(localized: "dans \(minutes / 60) h") : String(localized: "dans \(minutes / 60) h \(String(format: "%02d", m))")
         }
         let f = DateFormatter()
-        f.locale = Locale(identifier: "fr_FR")
+        f.locale = locale
         f.calendar = calendar
         f.timeZone = calendar.timeZone
         f.dateFormat = "EEE HH:mm"

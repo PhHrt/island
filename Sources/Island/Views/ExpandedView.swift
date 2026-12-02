@@ -83,7 +83,7 @@ struct ExpandedView: View {
                 }
                 .buttonStyle(.plain)
                 .help(session.jump.placeLabel.isEmpty ? "Session Claude Code"
-                      : "Revenir à la session (\(session.jump.placeLabel))")
+                      : String(localized: "Revenir à la session (\(session.jump.placeLabel))"))
             }
         case .shortcuts:
             ShortcutsRow()

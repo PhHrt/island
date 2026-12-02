@@ -39,13 +39,13 @@ public struct AgentActivity: Equatable, Sendable {
             text = describe(tool: tool, target: target)
         case "UserPromptSubmit":
             phase = .working
-            text = "Nouvelle demande"
+            text = String(localized: "Nouvelle demande")
         case "Stop":
             phase = .finished
-            text = "Tâche terminée"
+            text = String(localized: "Tâche terminée")
         case "Notification":
             phase = .waiting
-            text = message.isEmpty ? "Décision attendue" : oneLine(message, limit: 60)
+            text = message.isEmpty ? String(localized: "Décision attendue") : oneLine(message, limit: 60)
         default:
             return nil
         }
@@ -56,15 +56,15 @@ public struct AgentActivity: Equatable, Sendable {
     /// Phrase française pour un outil de Claude Code.
     public static func describe(tool: String, target: String) -> String {
         switch tool {
-        case "Read": return labeled("Lit", fileName(target))
-        case "Edit", "MultiEdit", "NotebookEdit": return labeled("Modifie", fileName(target))
-        case "Write": return labeled("Écrit", fileName(target))
-        case "Bash": return labeled("Lance", oneLine(target, limit: 60))
-        case "Grep", "Glob": return labeled("Cherche", oneLine(target, limit: 60))
-        case "WebFetch", "WebSearch": return labeled("Consulte", oneLine(target, limit: 60))
-        case "Task": return "Sous-agent"
-        case "": return "Outil"
-        default: return labeled("Utilise \(tool)", "")
+        case "Read": return labeled(String(localized: "Lit"), fileName(target))
+        case "Edit", "MultiEdit", "NotebookEdit": return labeled(String(localized: "Modifie"), fileName(target))
+        case "Write": return labeled(String(localized: "Écrit"), fileName(target))
+        case "Bash": return labeled(String(localized: "Lance"), oneLine(target, limit: 60))
+        case "Grep", "Glob": return labeled(String(localized: "Cherche"), oneLine(target, limit: 60))
+        case "WebFetch", "WebSearch": return labeled(String(localized: "Consulte"), oneLine(target, limit: 60))
+        case "Task": return String(localized: "Sous-agent")
+        case "": return String(localized: "Outil")
+        default: return labeled(String(localized: "Utilise \(tool)"), "")
         }
     }
 

@@ -48,6 +48,6 @@ struct ClaudeUsageTests {
         #expect(ClaudeUsage.resetLabel(now.addingTimeInterval(25 * 60), now: now, calendar: cal) == "dans 25 min")
         #expect(ClaudeUsage.resetLabel(now.addingTimeInterval(2 * 3600 + 10 * 60), now: now, calendar: cal) == "dans 2 h 10")
         #expect(ClaudeUsage.resetLabel(now.addingTimeInterval(3 * 3600), now: now, calendar: cal) == "dans 3 h")
-        #expect(ClaudeUsage.resetLabel(now.addingTimeInterval(2 * 24 * 3600), now: now, calendar: cal) == "jeu. 23:13")
+        #expect(ClaudeUsage.resetLabel(now.addingTimeInterval(2 * 24 * 3600), now: now, calendar: cal, locale: Locale(identifier: "fr_FR")) == "jeu. 23:13")
     }
 }
