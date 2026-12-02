@@ -149,13 +149,14 @@ final class IslandPanelController {
 
     /// Rectangle (coordonnées écran) occupé par l'île dans son état courant, avec une petite marge.
     private func islandRect() -> NSRect {
-        let frame = currentScreenFrame
-        guard frame != .zero else { return .zero }
         let size = model.islandSize
-        let w = size.width + 2 * Layout.topFlare
-        let margin: CGFloat = model.mode == .expanded || model.mode == .prompter ? 12 : 4
-        return NSRect(x: frame.midX - w / 2 - margin, y: frame.maxY - size.height - margin,
-                      width: w + 2 * margin, height: size.height + margin)
+        let state: IslandHitArea.State = switch model.mode {
+        case .expanded, .prompter: .expanded
+        case .compact: .compact
+        case .idle: .idle
+        }
+        return IslandHitArea.rect(screen: currentScreenFrame, width: size.width + 2 * Layout.topFlare,
+                                  height: size.height, state: state)
     }
 
     func toggle() {
