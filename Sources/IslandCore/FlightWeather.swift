@@ -240,14 +240,14 @@ public enum FlightWeather {
         let m = config.minima
         var out: [String] = []
         let wspd = c.wspd ?? 0, wgst = c.wgst ?? 0
-        if wspd > m.maxWind { out.append("vent \(Int(wspd)) kt > \(Int(m.maxWind))") }
-        if wgst > m.maxGust { out.append("rafales \(Int(wgst)) kt > \(Int(m.maxGust))") }
+        if wspd > m.maxWind { out.append(String(localized: "vent \(Int(wspd)) kt > \(Int(m.maxWind))")) }
+        if wgst > m.maxGust { out.append(String(localized: "rafales \(Int(wgst)) kt > \(Int(m.maxGust))")) }
         let cross = crosswind(direction: c.wdir, speed: max(wspd, wgst), runways: config.runways)
-        if cross > m.maxCrosswind { out.append("travers \(Int(cross)) kt > \(Int(m.maxCrosswind))") }
+        if cross > m.maxCrosswind { out.append(String(localized: "travers \(Int(cross)) kt > \(Int(m.maxCrosswind))")) }
         if let vis = visibilityKm(c), vis < m.minVisibilityKm {
-            out.append("visibilité \(vis.formatted(.number.precision(.fractionLength(0...1)))) km < \(Int(m.minVisibilityKm))")
+            out.append(String(localized: "visibilité \(vis.formatted(.number.precision(.fractionLength(0...1)))) km < \(Int(m.minVisibilityKm))"))
         }
-        if let ceil = ceiling(c), ceil < m.minCeilingFt { out.append("plafond \(ceil) ft < \(m.minCeilingFt)") }
+        if let ceil = ceiling(c), ceil < m.minCeilingFt { out.append(String(localized: "plafond \(ceil) ft < \(m.minCeilingFt)")) }
         let wx = c.wxString ?? ""
         let cb = (c.clouds ?? []).contains { $0.type == "CB" } || (raw ?? "").contains("CB")
         for p in m.forbidden where wx.contains(p) || (p == "CB" && cb) {
@@ -258,14 +258,14 @@ public enum FlightWeather {
 
     static func phenomenonLabel(_ code: String) -> String {
         switch code {
-        case "TS": "orage"
-        case "CB": "cumulonimbus"
-        case "FG": "brouillard"
-        case "FZ": "givrant"
-        case "SN": "neige"
-        case "GR": "grêle"
-        case "+RA": "forte pluie"
-        case "SQ": "grains"
+        case "TS": String(localized: "orage")
+        case "CB": String(localized: "cumulonimbus")
+        case "FG": String(localized: "brouillard")
+        case "FZ": String(localized: "givrant")
+        case "SN": String(localized: "neige")
+        case "GR": String(localized: "grêle")
+        case "+RA": String(localized: "forte pluie")
+        case "SQ": String(localized: "grains")
         default: code
         }
     }
@@ -274,22 +274,22 @@ public enum FlightWeather {
     /// BASE et FM décrivent le temps en entier ; BECMG aussi dans cette API, qui y reporte les valeurs inchangées.
     /// TEMPO et PROB ne sont que des variations possibles. Renvoie la raison si non.
     public static func coverage(_ taf: Taf?, from t1: Double, to t2: Double) -> String? {
-        guard let taf else { return "pas de TAF" }
-        guard let from = taf.validTimeFrom, let to = taf.validTimeTo else { return "TAF sans période de validité" }
-        guard from <= t1 else { return "le TAF ne couvre pas le début du vol" }
-        guard t1 < to else { return "prévision pas encore publiée pour ce vol" }
-        guard to >= t2 else { return "prévision pas encore publiée pour toute la durée du vol" }
+        guard let taf else { return String(localized: "pas de TAF") }
+        guard let from = taf.validTimeFrom, let to = taf.validTimeTo else { return String(localized: "TAF sans période de validité") }
+        guard from <= t1 else { return String(localized: "le TAF ne couvre pas le début du vol") }
+        guard t1 < to else { return String(localized: "prévision pas encore publiée pour ce vol") }
+        guard to >= t2 else { return String(localized: "prévision pas encore publiée pour toute la durée du vol") }
         let bases = taf.fcsts
             .filter { ["BASE", "FM", "BECMG"].contains($0.kind) && $0.timeFrom < t2 && $0.timeTo > t1 }
             .filter { $0.kind != "BECMG" || complete($0) }
             .sorted { $0.timeFrom < $1.timeFrom }
-        if bases.contains(where: { !complete($0) }) { return "prévision incomplète (vent ou visibilité absents)" }
+        if bases.contains(where: { !complete($0) }) { return String(localized: "prévision incomplète (vent ou visibilité absents)") }
         var cursor = t1
         for p in bases {
             if p.timeFrom > cursor { break }
             cursor = max(cursor, p.timeTo)
         }
-        return cursor < t2 ? "aucune prévision complète pour une partie du vol" : nil
+        return cursor < t2 ? String(localized: "aucune prévision complète pour une partie du vol") : nil
     }
 
     static func complete(_ p: Period) -> Bool {
@@ -308,10 +308,10 @@ public enum FlightWeather {
 
         public var label: String {
             switch self {
-            case .good: "Dans tes minima"
-            case .marginal: "Limite"
-            case .bad: "Hors minima"
-            case .unknown: "Inconnu"
+            case .good: String(localized: "Dans tes minima")
+            case .marginal: String(localized: "Limite")
+            case .bad: String(localized: "Hors minima")
+            case .unknown: String(localized: "Inconnu")
             }
         }
     }
@@ -341,15 +341,15 @@ public enum FlightWeather {
 
         /// Ce qui ne va pas, en une ligne : d'abord le temps prévu, puis les variations possibles.
         public var summary: String {
-            if verdict == .unknown { return reason ?? "pas de prévision" }
+            if verdict == .unknown { return reason ?? String(localized: "pas de prévision") }
             let sorted = periods.sorted { rank($0.kind) < rank($1.kind) }
             var seen: [String] = []
             for p in sorted {
                 for i in p.issues where !seen.contains(i) {
-                    seen.append(["TEMPO", "PROB"].contains(where: p.kind.hasPrefix) ? "\(i) (\(p.kind == "TEMPO" ? "temporaire" : "possible"))" : i)
+                    seen.append(["TEMPO", "PROB"].contains(where: p.kind.hasPrefix) ? "\(i) (\(p.kind == "TEMPO" ? String(localized: "temporaire") : String(localized: "possible")))" : i)
                 }
             }
-            return seen.isEmpty ? "vent, visibilité et plafond dans tes minima" : seen.prefix(3).joined(separator: " · ")
+            return seen.isEmpty ? String(localized: "vent, visibilité et plafond dans tes minima") : seen.prefix(3).joined(separator: " · ")
         }
 
         private func rank(_ kind: String) -> Int { ["BASE", "FM", "BECMG"].contains(kind) ? 0 : 1 }
@@ -390,19 +390,19 @@ public enum FlightWeather {
     public static let lookahead: TimeInterval = 48 * 3600
 
     /// « aujourd'hui 14:00 », « demain 11:00 », « jeu. 11:00 », « en cours ».
-    public static func whenLabel(start: Date, end: Date, now: Date, calendar: Calendar = .current) -> String {
-        if start <= now, end > now { return "en cours" }
+    public static func whenLabel(start: Date, end: Date, now: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        if start <= now, end > now { return String(localized: "en cours") }
         let f = DateFormatter()
-        f.locale = Locale(identifier: "fr_FR")
+        f.locale = locale
         f.calendar = calendar
         f.timeZone = calendar.timeZone
         f.dateFormat = "HH:mm"
         let time = f.string(from: start)
-        if calendar.isDate(start, inSameDayAs: now) { return "aujourd'hui \(time)" }
+        if calendar.isDate(start, inSameDayAs: now) { return String(localized: "aujourd'hui \(time)") }
         if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now), calendar.isDate(start, inSameDayAs: tomorrow) {
-            return "demain \(time)"
+            return String(localized: "demain \(time)")
         }
-        let day = start.formatted(Date.FormatStyle(locale: Locale(identifier: "fr_FR"), calendar: calendar,
+        let day = start.formatted(Date.FormatStyle(locale: locale, calendar: calendar,
                                                    timeZone: calendar.timeZone).weekday(.abbreviated))
         return "\(day) \(time)"
     }

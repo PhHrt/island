@@ -14,10 +14,10 @@ public enum IslandPage: Hashable, Sendable {
 
     public var label: String {
         switch self {
-        case .general(let i): i == 0 ? "Général" : "Général \(i + 1)"
+        case .general(let i): i == 0 ? String(localized: "Général") : String(localized: "Général \(i + 1)")
         case .claude: "Claude"
-        case .files: "Fichiers"
-        case .agents: "Sessions"
+        case .files: String(localized: "Fichiers")
+        case .agents: String(localized: "Sessions")
         }
     }
 }
@@ -31,10 +31,10 @@ public enum GeneralColumn: String, Hashable, Sendable, Identifiable {
 
     public var title: String {
         switch self {
-        case .music: "En lecture"
-        case .today: "Aujourd'hui"
-        case .reminders: "Rappels"
-        case .shortcuts: "Raccourcis"
+        case .music: String(localized: "En lecture")
+        case .today: String(localized: "Aujourd'hui")
+        case .reminders: String(localized: "Rappels")
+        case .shortcuts: String(localized: "Raccourcis")
         case .mac: "Mac"
         case .sessions: "Claude Code"
         }

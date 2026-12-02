@@ -41,23 +41,23 @@ public enum WeatherCode {
 
     public static func label(_ code: Int) -> String {
         switch code {
-        case 0: "Ciel dégagé"
-        case 1: "Peu nuageux"
-        case 2: "Partiellement nuageux"
-        case 3: "Couvert"
-        case 45, 48: "Brouillard"
-        case 51, 53, 55: "Bruine"
-        case 56, 57: "Bruine verglaçante"
-        case 61: "Pluie faible"
-        case 63: "Pluie"
-        case 65: "Forte pluie"
-        case 66, 67: "Pluie verglaçante"
-        case 71, 73, 75, 77: "Neige"
-        case 80, 81, 82: "Averses"
-        case 85, 86: "Averses de neige"
-        case 95: "Orage"
-        case 96, 99: "Orage avec grêle"
-        default: "Météo inconnue"
+        case 0: String(localized: "Ciel dégagé")
+        case 1: String(localized: "Peu nuageux")
+        case 2: String(localized: "Partiellement nuageux")
+        case 3: String(localized: "Couvert")
+        case 45, 48: String(localized: "Brouillard")
+        case 51, 53, 55: String(localized: "Bruine")
+        case 56, 57: String(localized: "Bruine verglaçante")
+        case 61: String(localized: "Pluie faible")
+        case 63: String(localized: "Pluie")
+        case 65: String(localized: "Forte pluie")
+        case 66, 67: String(localized: "Pluie verglaçante")
+        case 71, 73, 75, 77: String(localized: "Neige")
+        case 80, 81, 82: String(localized: "Averses")
+        case 85, 86: String(localized: "Averses de neige")
+        case 95: String(localized: "Orage")
+        case 96, 99: String(localized: "Orage avec grêle")
+        default: String(localized: "Météo inconnue")
         }
     }
 }
@@ -118,7 +118,7 @@ public struct OpenMeteoGeocoding: Decodable, Sendable {
         c.queryItems = [
             URLQueryItem(name: "name", value: query),
             URLQueryItem(name: "count", value: "5"),
-            URLQueryItem(name: "language", value: "fr"),
+            URLQueryItem(name: "language", value: Locale.current.language.languageCode?.identifier ?? "fr"),
         ]
         return c.url!
     }

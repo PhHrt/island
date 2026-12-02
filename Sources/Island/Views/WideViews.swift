@@ -89,7 +89,7 @@ struct WideExpandedView: View {
                         }
                         .buttonStyle(.plain)
                         .help(session.jump.placeLabel.isEmpty ? "Session Claude Code"
-                              : "Revenir à la session (\(session.jump.placeLabel))")
+                              : String(localized: "Revenir à la session (\(session.jump.placeLabel))"))
                     }
                 }
             }
@@ -172,7 +172,7 @@ struct GeneralColumnView: View {
                         }
                         .buttonStyle(.plain)
                         .help(session.jump.placeLabel.isEmpty ? "Session Claude Code"
-                              : "Revenir à la session (\(session.jump.placeLabel))")
+                              : String(localized: "Revenir à la session (\(session.jump.placeLabel))"))
                     }
                 }
             }
@@ -183,7 +183,8 @@ struct GeneralColumnView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(model.agendaTasks.prefix(3)) { AgendaTaskRow(task: $0) }
                     if model.agendaTasks.count > 3 {
-                        Text("et \(model.agendaTasks.count - 3) autre\(model.agendaTasks.count > 4 ? "s" : "")")
+                        Text(model.agendaTasks.count == 4 ? String(localized: "et 1 autre")
+                             : String(localized: "et \(model.agendaTasks.count - 3) autres"))
                             .font(.system(size: 11)).foregroundStyle(.tertiary).padding(.leading, 26)
                     }
                 }
@@ -258,12 +259,12 @@ struct TodayColumn: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 5) {
                             Image(systemName: "airplane").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
-                            Text("Vol \(FlightWeather.whenLabel(start: flight.start, end: flight.end, now: ctx.date))")
+                            Text(String(localized: "Vol \(FlightWeather.whenLabel(start: flight.start, end: flight.end, now: ctx.date))"))
                                 .font(.system(size: 12.5, weight: .medium)).lineLimit(1)
                         }
                         HStack(alignment: .firstTextBaseline, spacing: 5) {
                             Circle().fill(FlightWeatherRow.tint(flight.briefing?.verdict)).frame(width: 6, height: 6)
-                            Text((flight.briefing?.verdict.label ?? "Lecture…") + " · " + FlightWeatherRow.detail(flight))
+                            Text((flight.briefing?.verdict.label ?? String(localized: "Lecture…")) + " · " + FlightWeatherRow.detail(flight))
                                 .font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(2)
                         }
                     }
@@ -282,17 +283,17 @@ struct MacColumn: View {
         VStack(alignment: .leading, spacing: 6) {
             if Prefs.systemStats {
                 let s = model.systemStats
-                gauge("cpu", "Processeur", s?.cpu, SystemStatsRow.tint(s?.cpu ?? 0))
+                gauge(String(localized: "cpu"), String(localized: "Processeur"), s?.cpu, SystemStatsRow.tint(s?.cpu ?? 0))
                 gauge("memorychip", "Mémoire", s?.memory, SystemStatsRow.tint(s?.pressure ?? .normal))
                 HStack(spacing: 8) {
                     Image(systemName: "network").foregroundStyle(.secondary).frame(width: 16)
-                    Text("↓ \(s.map { SystemStats.rateLabel($0.download) } ?? "–")")
-                    Text("↑ \(s.map { SystemStats.rateLabel($0.upload) } ?? "–")")
+                    Text("↓ " + (s.map { SystemStats.rateLabel($0.download) } ?? "–"))
+                    Text("↑ " + (s.map { SystemStats.rateLabel($0.upload) } ?? "–"))
                 }
                 .foregroundStyle(.secondary)
             }
             if let usage = model.claudeUsage, let w = usage.fiveHour {
-                gauge("gauge.with.dots.needle.50percent", "Quota Claude sur 5 heures", w.percent / 100,
+                gauge(String(localized: "gauge.with.dots.needle.50percent"), String(localized: "Quota Claude sur 5 heures"), w.percent / 100,
                       ClaudeUsageRow.tint(w.percent), label: "5 h")
             }
         }
@@ -312,7 +313,7 @@ struct MacColumn: View {
                     }
                 }
                 .frame(height: 4)
-            Text(value.map { "\(Int(($0 * 100).rounded())) %" } ?? "–").frame(width: 36, alignment: .trailing)
+            Text(value.map { String(localized: "\(Int(($0 * 100).rounded())) %") } ?? "–").frame(width: 36, alignment: .trailing)
         }
         .animation(.easeOut(duration: 0.4), value: value)
         .help(label.map { "\(help) (\($0))" } ?? help)
@@ -424,7 +425,7 @@ struct InlineClaudeCard: View {
     }
 
     private func caption(_ q: AgentQuestion) -> String {
-        var parts = ["Claude Code demande"]
+        var parts = [String(localized: "Claude Code demande")]
         if !q.header.isEmpty { parts.append(q.header) }
         if let project = request.project { parts.append(project) }
         return parts.joined(separator: " · ")
@@ -438,7 +439,8 @@ struct FilesPageView: View {
     var body: some View {
         HStack(alignment: .top, spacing: 20) {
             VStack(alignment: .leading, spacing: 7) {
-                Text(model.shelfItems.isEmpty ? "Étagère" : "Étagère · \(model.shelfItems.count) fichier\(model.shelfItems.count > 1 ? "s" : "")")
+                Text(model.shelfItems.isEmpty ? String(localized: "Étagère") : (model.shelfItems.count == 1 ? String(localized: "Étagère · 1 fichier")
+                    : String(localized: "Étagère · \(model.shelfItems.count) fichiers")))
                     .font(.system(size: 10.5, weight: .semibold)).foregroundStyle(.tertiary)
                 Group {
                     if model.shelfItems.isEmpty {
@@ -481,7 +483,7 @@ struct FilesPageView: View {
                         action("iPhone", "iphone.and.arrow.forward") { model.sendShelfToPhone() }
                             .help("Envoyer à l'iPhone avec Portal (récupéré à l'ouverture de l'app)")
                     }
-                    action("Vider", "xmark") { model.clearShelf() }
+                    action(String(localized: "Vider"), String(localized: "xmark")) { model.clearShelf() }
                         .help("Vider l'étagère (les fichiers ne sont pas supprimés)")
                 }
                 .frame(width: 120)
@@ -550,7 +552,7 @@ struct WidePlanView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     AgentCharacterView(mood: .curious)
-                    Text(["Plan de Claude Code", request.project].compactMap { $0 }.joined(separator: " · "))
+                    Text([String(localized: "Plan de Claude Code"), request.project].compactMap { $0 }.joined(separator: " · "))
                         .font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).lineLimit(2)
                 }
                 Text(PlanMarkdown.title(plan))
@@ -568,9 +570,9 @@ struct WidePlanView: View {
                         .onExitCommand { revising = false; model.endTextEntry() }
                         .padding(8)
                         .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    button("Envoyer la remarque", prominent: true, tint: .orange, run: sendRevision)
+                    button(String(localized: "Envoyer la remarque"), prominent: true, tint: .orange, run: sendRevision)
                 } else {
-                    button("Accepter le plan", prominent: true, tint: .green) { model.approvePlan(request) }
+                    button(String(localized: "Accepter le plan"), prominent: true, tint: .green) { model.approvePlan(request) }
                     button("Continuer à planifier", prominent: false) {
                         revising = true
                         model.beginTextEntry(.planFeedback)

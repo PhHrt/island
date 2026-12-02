@@ -22,13 +22,13 @@ public enum Conversion {
             case .heic: "HEIC"
             case .tiff: "TIFF"
             case .pdf: "PDF"
-            case .text: "Texte"
+            case .text: String(localized: "Texte")
             case .docx: "Word"
             case .rtf: "RTF"
             case .html: "HTML"
             case .mp4: "MP4"
             case .mov: "MOV"
-            case .m4a: "Son (M4A)"
+            case .m4a: String(localized: "Son (M4A)")
             }
         }
 

@@ -1,0 +1,3903 @@
+{
+  "sourceLanguage": "fr",
+  "strings": {
+    "": {},
+    " · max %lld°": {},
+    " · min %lld°": {},
+    "%@ · clic pour ouvrir, glisser pour copier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · click to open, drag to copy"
+          }
+        }
+      }
+    },
+    "%@%@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@%2$@"
+          }
+        }
+      }
+    },
+    "%lld": {},
+    "%lld %%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%"
+          }
+        }
+      }
+    },
+    "%lld en att.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld waiting"
+          }
+        }
+      }
+    },
+    "%lld envois": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items"
+          }
+        }
+      }
+    },
+    "%lld faits": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld done"
+          }
+        }
+      }
+    },
+    "%lld fichiers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld files"
+          }
+        }
+      }
+    },
+    "%lld min": {},
+    "%lld mots, environ %lld min à voix haute": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld words, about %lld min read aloud"
+          }
+        }
+      }
+    },
+    "%lld pt": {},
+    "%lld s": {},
+    "%lld°": {},
+    "%lld°  %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld°  %2$@"
+          }
+        }
+      }
+    },
+    "1 envoi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 item"
+          }
+        }
+      }
+    },
+    "Accepter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accept"
+          }
+        }
+      }
+    },
+    "Accepter le plan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accept plan"
+          }
+        }
+      }
+    },
+    "Acoustique": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acoustic"
+          }
+        }
+      }
+    },
+    "Actif · %lld Hz · %lld canaux": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active · %lld Hz · %lld channels"
+          }
+        }
+      }
+    },
+    "Afficher dans le Finder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Finder"
+          }
+        }
+      }
+    },
+    "Afficher l'activité en cours (vue ouverte)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show current activity (expanded view)"
+          }
+        }
+      }
+    },
+    "Afficher la lecture en cours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show what's playing"
+          }
+        }
+      }
+    },
+    "Afficher la météo (Open-Meteo)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show weather (Open-Meteo)"
+          }
+        }
+      }
+    },
+    "Afficher le branchement / débranchement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show plugged in / unplugged"
+          }
+        }
+      }
+    },
+    "Afficher le lecteur sur l'écran verrouillé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the player on the Lock Screen"
+          }
+        }
+      }
+    },
+    "Agenda et Rappels": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendar and Reminders"
+          }
+        }
+      }
+    },
+    "Agents IA": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI agents"
+          }
+        }
+      }
+    },
+    "Aigus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treble"
+          }
+        }
+      }
+    },
+    "AirPlay": {},
+    "Ajout rapide dans l'Inbox (bouton + et ⌥⌘I)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick add to Inbox (+ button and ⌥⌘I)"
+          }
+        }
+      }
+    },
+    "Ajouter (Entrée) · Échap pour annuler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add (Return) · Esc to cancel"
+          }
+        }
+      }
+    },
+    "Ajouter un raccourci": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a shortcut"
+          }
+        }
+      }
+    },
+    "Ajouter une tâche dans l'Inbox": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a task to the Inbox"
+          }
+        }
+      }
+    },
+    "Ajouter une tâche dans l'Inbox (⌥⌘I)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a task to the Inbox (⌥⌘I)"
+          }
+        }
+      }
+    },
+    "Ajoutée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added"
+          }
+        }
+      }
+    },
+    "Alertes batterie faible (20 %, 10 %)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low battery alerts (20%, 10%)"
+          }
+        }
+      }
+    },
+    "Annoncer les écouteurs Bluetooth connectés": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Announce connected Bluetooth headphones"
+          }
+        }
+      }
+    },
+    "Annuler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Annuler les envois en attente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel pending items"
+          }
+        }
+      }
+    },
+    "Aperçu de la caméra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera preview"
+          }
+        }
+      }
+    },
+    "Appairer l'iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair iPhone"
+          }
+        }
+      }
+    },
+    "Apparence": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
+          }
+        }
+      }
+    },
+    "Arrêté": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped"
+          }
+        }
+      }
+    },
+    "Aucun résultat.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results."
+          }
+        }
+      }
+    },
+    "Aucune app": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No apps"
+          }
+        }
+      }
+    },
+    "Aucune colonne : le Général montre « Rien en lecture ».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No columns: General shows “Nothing playing”."
+          }
+        }
+      }
+    },
+    "Aucune conversion": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No conversion"
+          }
+        }
+      }
+    },
+    "Audio": {},
+    "Aujourd'hui": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "Automatique (langue du Mac)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic (Mac language)"
+          }
+        }
+      }
+    },
+    "Automatique (liste « Inbox », sinon celle par défaut)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic (“Inbox” list, otherwise the default one)"
+          }
+        }
+      }
+    },
+    "Autorisation de la caméra demandée…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera permission requested…"
+          }
+        }
+      }
+    },
+    "Autorisation « Enregistrement audio système » requise": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“System Audio Recording” permission required"
+          }
+        }
+      }
+    },
+    "Autoriser": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow"
+          }
+        }
+      }
+    },
+    "Autoriser, refuser et répondre aux questions depuis l'île": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow, deny and answer questions from the island"
+          }
+        }
+      }
+    },
+    "Autres": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other"
+          }
+        }
+      }
+    },
+    "Averses": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showers"
+          }
+        }
+      }
+    },
+    "Averses de neige": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snow showers"
+          }
+        }
+      }
+    },
+    "Avion en papier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paper plane"
+          }
+        }
+      }
+    },
+    "Avis indicatif : la décision revient à l'instructeur.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For guidance only: your instructor makes the call."
+          }
+        }
+      }
+    },
+    "Avis météo pour le prochain vol de l'agenda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather check for the next flight in your calendar"
+          }
+        }
+      }
+    },
+    "Basses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bass"
+          }
+        }
+      }
+    },
+    "Batterie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery"
+          }
+        }
+      }
+    },
+    "Batterie du Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac battery"
+          }
+        }
+      }
+    },
+    "Bouton prompteur dans l'île ouverte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teleprompter button in the expanded island"
+          }
+        }
+      }
+    },
+    "Bouton « Mac éveillé » dans l'île ouverte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Keep Mac awake” button in the expanded island"
+          }
+        }
+      }
+    },
+    "Boutons micro et caméra dans l'île ouverte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mic and camera buttons in the expanded island"
+          }
+        }
+      }
+    },
+    "Brouillard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fog"
+          }
+        }
+      }
+    },
+    "Bruine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drizzle"
+          }
+        }
+      }
+    },
+    "Bruine verglaçante": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freezing drizzle"
+          }
+        }
+      }
+    },
+    "CPU": {},
+    "Caméra utilisée par une app": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera in use by an app"
+          }
+        }
+      }
+    },
+    "Cherche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searches"
+          }
+        }
+      }
+    },
+    "Choisir un dossier…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a folder…"
+          }
+        }
+      }
+    },
+    "Ciel dégagé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear sky"
+          }
+        }
+      }
+    },
+    "Clair": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        }
+      }
+    },
+    "Claude Code demande": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code asks"
+          }
+        }
+      }
+    },
+    "Claude Code demande l'autorisation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code asks for permission"
+          }
+        }
+      }
+    },
+    "Claude Code propose un plan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code proposes a plan"
+          }
+        }
+      }
+    },
+    "Clic : recopier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click: copy again"
+          }
+        }
+      }
+    },
+    "Colle ou ouvre ton texte dans Réglages > Prompteur.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste or open your text in Settings > Teleprompter."
+          }
+        }
+      }
+    },
+    "Coller le presse-papiers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste clipboard"
+          }
+        }
+      }
+    },
+    "Commence à faire glisser un ou plusieurs fichiers (Finder, bureau), appuie sur ⇧ : une roue de formats s'ouvre sous le pointeur. Lâche sur un format pour convertir, au centre pour annuler. Le résultat est enregistré à côté de l'original, qui n'est jamais modifié, et rejoint l'étagère. Images (JPEG, PNG, HEIC, TIFF, PDF), PDF (images, texte), documents (Word, RTF, texte, HTML, PDF), vidéos (MP4, MOV, son). Tout se fait sur ce Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start dragging one or more files (Finder, desktop), then press ⇧: a wheel of formats opens under the pointer. Release on a format to convert, in the center to cancel. The result is saved next to the original, which is never changed, and joins the shelf. Images (JPEG, PNG, HEIC, TIFF, PDF), PDFs (images, text), documents (Word, RTF, text, HTML, PDF), videos (MP4, MOV, audio). Everything happens on this Mac."
+          }
+        }
+      }
+    },
+    "Concentration": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus"
+          }
+        }
+      }
+    },
+    "Connecté": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected"
+          }
+        }
+      }
+    },
+    "Consulte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads web"
+          }
+        }
+      }
+    },
+    "Continuer à planifier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep planning"
+          }
+        }
+      }
+    },
+    "Converti": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Converted"
+          }
+        }
+      }
+    },
+    "Convertir en faisant glisser un fichier puis ⇧": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Convert by dragging a file, then ⇧"
+          }
+        }
+      }
+    },
+    "Copier le lien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy link"
+          }
+        }
+      }
+    },
+    "Copier le rapport": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy report"
+          }
+        }
+      }
+    },
+    "Copié": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        }
+      }
+    },
+    "Copié dans le presse-papiers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied to clipboard"
+          }
+        }
+      }
+    },
+    "Couper le micro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mute microphone"
+          }
+        }
+      }
+    },
+    "Couvert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overcast"
+          }
+        }
+      }
+    },
+    "Créer une nouvelle clé ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a new key?"
+          }
+        }
+      }
+    },
+    "Dans tes minima": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Within your minimums"
+          }
+        }
+      }
+    },
+    "Dernier envoi Portal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last Portal transfer"
+          }
+        }
+      }
+    },
+    "Descendre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move down"
+          }
+        }
+      }
+    },
+    "Diagnostics": {},
+    "Dossier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder"
+          }
+        }
+      }
+    },
+    "Du Mac vers l'iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From Mac to iPhone"
+          }
+        }
+      }
+    },
+    "Décision": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decision"
+          }
+        }
+      }
+    },
+    "Décision attendue": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decision needed"
+          }
+        }
+      }
+    },
+    "Démarrer le prompteur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start teleprompter"
+          }
+        }
+      }
+    },
+    "Dépose tes fichiers ici": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop your files here"
+          }
+        }
+      }
+    },
+    "Déposer des fichiers sur l'île": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop files on the island"
+          }
+        }
+      }
+    },
+    "EQ %@": {},
+    "Empreinte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fingerprint"
+          }
+        }
+      }
+    },
+    "En attente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting"
+          }
+        }
+      }
+    },
+    "En attente de son": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for audio"
+          }
+        }
+      }
+    },
+    "En attente pour l'iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the iPhone"
+          }
+        }
+      }
+    },
+    "En bas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bottom"
+          }
+        }
+      }
+    },
+    "En haut": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top"
+          }
+        }
+      }
+    },
+    "En lecture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now playing"
+          }
+        }
+      }
+    },
+    "Ensuite, Claude Code demande lui-même": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then Claude Code asks by itself"
+          }
+        }
+      }
+    },
+    "Ensuite, la question passe dans le terminal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then the question goes to the terminal"
+          }
+        }
+      }
+    },
+    "Envoyer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        }
+      }
+    },
+    "Envoyer en AirDrop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send with AirDrop"
+          }
+        }
+      }
+    },
+    "Envoyer la remarque": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send feedback"
+          }
+        }
+      }
+    },
+    "Envoyer le presse-papiers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send clipboard"
+          }
+        }
+      }
+    },
+    "Envoyer le presse-papiers à l'iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send clipboard to iPhone"
+          }
+        }
+      }
+    },
+    "Envoyer à l'iPhone (Portal)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send to iPhone (Portal)"
+          }
+        }
+      }
+    },
+    "Envoyer à l'iPhone avec Portal (récupéré à l'ouverture de l'app)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send to iPhone with Portal (picked up when the app opens)"
+          }
+        }
+      }
+    },
+    "Envoyé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent"
+          }
+        }
+      }
+    },
+    "Erreur : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error: %@"
+          }
+        }
+      }
+    },
+    "Fermer l'aperçu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close preview"
+          }
+        }
+      }
+    },
+    "Fermer le prompteur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close teleprompter"
+          }
+        }
+      }
+    },
+    "Fichiers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files"
+          }
+        }
+      }
+    },
+    "Fichiers : bouton iPhone de l'étagère, ou clic droit sur un fichier de l'étagère. Presse-papiers : menu Phare. L'iPhone récupère les envois en ouvrant l'app Portal (même réseau Wi-Fi) ; un envoi non récupéré est retiré au bout d'une semaine.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files: the iPhone button on the shelf, or right-click a file on the shelf. Clipboard: Phare menu. The iPhone picks up items when you open the Portal app (same Wi-Fi network); an item not picked up is removed after a week."
+          }
+        }
+      }
+    },
+    "Fichiers texte, Markdown, RTF ou Word. Le texte reste sur ce Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text, Markdown, RTF or Word files. The text stays on this Mac."
+          }
+        }
+      }
+    },
+    "Finder": {},
+    "Forte pluie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heavy rain"
+          }
+        }
+      }
+    },
+    "Garder le Mac éveillé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Mac awake"
+          }
+        }
+      }
+    },
+    "Garder le Mac éveillé pendant qu'une session Claude Code travaille": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Mac awake while a Claude Code session is working"
+          }
+        }
+      }
+    },
+    "Garder le Mac éveillé · clic droit pour une durée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Mac awake · right-click for a duration"
+          }
+        }
+      }
+    },
+    "Gestes à deux doigts sur l'île": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two-finger gestures on the island"
+          }
+        }
+      }
+    },
+    "Glisse des fichiers sur l'encoche pour les garder à portée, puis reprends-les en les glissant ailleurs (copie) ou envoie-les en AirDrop. L'étagère garde le chemin des fichiers, pas une copie : un fichier supprimé ou déplacé en disparaît. 20 fichiers au plus.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag files onto the notch to keep them at hand, then take them back by dragging them elsewhere (copy) or send them with AirDrop. The shelf keeps the file's location, not a copy: a deleted or moved file disappears from it. 20 files at most."
+          }
+        }
+      }
+    },
+    "Glissement": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide"
+          }
+        }
+      }
+    },
+    "Général": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        }
+      }
+    },
+    "Général %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General %lld"
+          }
+        }
+      }
+    },
+    "Helper musique": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music helper"
+          }
+        }
+      }
+    },
+    "Historique du presse-papiers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clipboard history"
+          }
+        }
+      }
+    },
+    "Historique du presse-papiers (bouton et ⌥⌘V)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clipboard history (button and ⌥⌘V)"
+          }
+        }
+      }
+    },
+    "Historique du presse-papiers (⌥⌘V)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clipboard history (⌥⌘V)"
+          }
+        }
+      }
+    },
+    "Hors minima": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outside minimums"
+          }
+        }
+      }
+    },
+    "Icône dans la barre de menus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu bar icon"
+          }
+        }
+      }
+    },
+    "Image %lld × %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Image %1$lld × %2$lld"
+          }
+        }
+      }
+    },
+    "Image copiée %lld.png": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied image %lld.png"
+          }
+        }
+      }
+    },
+    "Impossible de lire ce fichier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read this file."
+          }
+        }
+      }
+    },
+    "Inconnu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown"
+          }
+        }
+      }
+    },
+    "Jouer un son": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play a sound"
+          }
+        }
+      }
+    },
+    "Jusqu'à %lld raccourcis de l'app Raccourcis, en boutons dans l'île ouverte. Un clic lance le raccourci ; ✓ quand il a fini, ! en cas d'erreur (détail au survol).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to %lld shortcuts from the Shortcuts app, as buttons in the expanded island. A click runs the shortcut; ✓ when it's done, ! on error (details on hover)."
+          }
+        }
+      }
+    },
+    "Jusqu'à ce que je l'arrête": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Until I stop it"
+          }
+        }
+      }
+    },
+    "L'iPhone déjà appairé ne pourra plus envoyer tant qu'il n'a pas scanné le nouveau code.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The iPhone already paired won't be able to send until it scans the new code."
+          }
+        }
+      }
+    },
+    "L'île s'ouvre en largeur : une page Général en colonnes (l'ordre des blocs ci-dessous), et une page qui apparaît quand Claude attend une réponse, quand l'étagère a des fichiers ou quand des sessions tournent. Points ou deux doigts pour changer de page.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The island opens wide: a General page in columns (in the block order below), and a page that appears when Claude is waiting for an answer, when the shelf has files or when sessions are running. Dots or two fingers to switch pages."
+          }
+        }
+      }
+    },
+    "Laisser le Mac se mettre en veille": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let the Mac sleep"
+          }
+        }
+      }
+    },
+    "Lance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs"
+          }
+        }
+      }
+    },
+    "Lance un morceau ou une vidéo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play a song or a video"
+          }
+        }
+      }
+    },
+    "Lance un son dans une app\npour la voir ici.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play a sound in an app\nto see it here."
+          }
+        }
+      }
+    },
+    "Lancer Phare à l'ouverture de session": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Phare at login"
+          }
+        }
+      }
+    },
+    "Lancer « %@ »": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run “%@”"
+          }
+        }
+      }
+    },
+    "Langue": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        }
+      }
+    },
+    "Le raccourci s'est arrêté avec une erreur.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shortcut stopped with an error."
+          }
+        }
+      }
+    },
+    "Le son de l'app passe par Phare seulement quand l'égaliseur est actif. Rien n'est enregistré.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app's audio goes through Phare only while the equalizer is on. Nothing is recorded."
+          }
+        }
+      }
+    },
+    "Le texte défile sous l'encoche, juste sous la caméra : tu lis en gardant le regard vers l'objectif. Il démarre après 2 secondes. Clic sur l'île : pause ou reprise. Molette ou trackpad : avancer ou reculer. Tortue et lièvre : vitesse. L'île reste ouverte jusqu'à ce que tu fermes le prompteur (croix, ou menu Phare).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The text scrolls under the notch, right below the camera: you read while looking at the lens. It starts after 2 seconds. Click the island: pause or resume. Scroll wheel or trackpad: move forward or back. Turtle and hare: speed. The island stays open until you close the teleprompter (cross, or Phare menu)."
+          }
+        }
+      }
+    },
+    "Lecture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playback"
+          }
+        }
+      }
+    },
+    "Lecture…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading…"
+          }
+        }
+      }
+    },
+    "Les 20 derniers éléments copiés (texte, images, fichiers), en mémoire seulement : rien n'est écrit sur le disque, tout disparaît en quittant Phare. Les mots de passe ne sont jamais gardés (copies marquées confidentielles, gestionnaires de mots de passe). Recherche, ↑ ↓ et Entrée pour recopier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last 20 copied items (text, images, files), in memory only: nothing is written to disk, everything disappears when you quit Phare. Passwords are never kept (copies marked confidential, password managers). Search, ↑ ↓ and Return to copy again."
+          }
+        }
+      }
+    },
+    "Les apps qui produisent du son apparaissent ici.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apps that play audio appear here."
+          }
+        }
+      }
+    },
+    "Ligne de paroles sous l'encoche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyrics line under the notch"
+          }
+        }
+      }
+    },
+    "Limite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marginal"
+          }
+        }
+      }
+    },
+    "Liste de l'ajout rapide": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick add list"
+          }
+        }
+      }
+    },
+    "Lit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reads"
+          }
+        }
+      }
+    },
+    "Lu %@ sur aviationweather.gov": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read %@ from aviationweather.gov"
+          }
+        }
+      }
+    },
+    "Lus sur le Mac avec EventKit, rien n'est envoyé. Les événements « toute la journée » et les invitations refusées sont ignorés. « Rejoindre » apparaît quand l'événement contient un lien Meet, Teams, Zoom, Webex, Whereby ou FaceTime.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read on your Mac with EventKit, nothing is sent. All-day events and declined invitations are ignored. “Join” appears when the event has a Meet, Teams, Zoom, Webex, Whereby or FaceTime link."
+          }
+        }
+      }
+    },
+    "METAR et TAF d'aviationweather.gov (seuls les codes des terrains partent sur le réseau), comparés aux minima élève (ni orage, cumulonimbus, brouillard, neige, grêle ni givre), relus toutes les 30 minutes quand un vol est prévu dans les 48 heures. Avis indicatif : la décision revient à l'instructeur.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "METAR and TAF from aviationweather.gov (only airfield codes go over the network), compared with student-pilot minimums (no thunderstorm, cumulonimbus, fog, snow, hail or icing), refreshed every 30 minutes when a flight is planned within 48 hours. For guidance only: your instructor makes the call."
+          }
+        }
+      }
+    },
+    "METAR et TAF en cours de lecture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading METAR and TAF"
+          }
+        }
+      }
+    },
+    "Mac": {},
+    "Mac et écran gardés éveillés encore %@ · clic pour arrêter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac and display kept awake for %@ more · click to stop"
+          }
+        }
+      }
+    },
+    "Mac et écran gardés éveillés · clic pour arrêter, clic droit pour une durée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac and display kept awake · click to stop, right-click for a duration"
+          }
+        }
+      }
+    },
+    "Marquer comme fait dans Rappels": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark as done in Reminders"
+          }
+        }
+      }
+    },
+    "Matière de l'île ouverte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded island material"
+          }
+        }
+      }
+    },
+    "Micro coupé : clic pour le rallumer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mic muted: click to turn it back on"
+          }
+        }
+      }
+    },
+    "Micro et caméra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mic and camera"
+          }
+        }
+      }
+    },
+    "Micro orange : une app l'écoute. Un clic le coupe pour tout le Mac (barré rouge, et « Muet » sous l'encoche tant qu'une app écoute) ; un autre clic le rallume. Phare le rallume toujours en quittant. Caméra verte : une app l'utilise ; un clic ouvre un aperçu en miroir, qui s'éteint quand l'île se referme.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orange mic: an app is listening. A click mutes it for the whole Mac (red strikethrough, and “Muted” under the notch while an app is listening); another click turns it back on. Phare always turns it back on when quitting. Green camera: an app is using it; a click opens a mirrored preview, which turns off when the island closes."
+          }
+        }
+      }
+    },
+    "Micro utilisé par une app : clic pour le couper": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mic in use by an app: click to mute it"
+          }
+        }
+      }
+    },
+    "Mode Concentration": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus mode"
+          }
+        }
+      }
+    },
+    "Mode Concentration actif": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus mode on"
+          }
+        }
+      }
+    },
+    "Modifie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edits"
+          }
+        }
+      }
+    },
+    "Moins vite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slower"
+          }
+        }
+      }
+    },
+    "Monter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move up"
+          }
+        }
+      }
+    },
+    "Muet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muted"
+          }
+        }
+      }
+    },
+    "Musique": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        }
+      }
+    },
+    "Musique et paroles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music and lyrics"
+          }
+        }
+      }
+    },
+    "Mémoire": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory"
+          }
+        }
+      }
+    },
+    "Mémoire utilisée · pression critique : ferme des apps": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory used · critical pressure: quit some apps"
+          }
+        }
+      }
+    },
+    "Mémoire utilisée · pression normale (macOS remplit la mémoire exprès)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory used · normal pressure (macOS fills memory on purpose)"
+          }
+        }
+      }
+    },
+    "Mémoire utilisée · pression élevée : le Mac compresse et échange": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory used · high pressure: the Mac is compressing and swapping"
+          }
+        }
+      }
+    },
+    "Météo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather"
+          }
+        }
+      }
+    },
+    "Météo de vol": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flight weather"
+          }
+        }
+      }
+    },
+    "Météo inconnue": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown weather"
+          }
+        }
+      }
+    },
+    "Neige": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snow"
+          }
+        }
+      }
+    },
+    "Nouvelle clé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New key"
+          }
+        }
+      }
+    },
+    "Nouvelle clé…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New key…"
+          }
+        }
+      }
+    },
+    "Nouvelle demande": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New request"
+          }
+        }
+      }
+    },
+    "Nouvelle tâche pour l'Inbox (ex. « Appeler Marie demain à 14h »)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Inbox task (e.g. “Call Marie tomorrow at 2pm”)"
+          }
+        }
+      }
+    },
+    "Orage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thunderstorm"
+          }
+        }
+      }
+    },
+    "Orage avec grêle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thunderstorm with hail"
+          }
+        }
+      }
+    },
+    "Ordre par défaut": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default order"
+          }
+        }
+      }
+    },
+    "Outil": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tool"
+          }
+        }
+      }
+    },
+    "Ouvrir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        }
+      }
+    },
+    "Ouvrir l'île au survol": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the island on hover"
+          }
+        }
+      }
+    },
+    "Ouvrir les Réglages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "Ouvrir les réglages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open settings"
+          }
+        }
+      }
+    },
+    "Ouvrir un fichier…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open a file…"
+          }
+        }
+      }
+    },
+    "Page Général": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General page"
+          }
+        }
+      }
+    },
+    "Paroles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyrics"
+          }
+        }
+      }
+    },
+    "Paroles mot par mot": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Word-by-word lyrics"
+          }
+        }
+      }
+    },
+    "Paroles synchronisées (LRCLib)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synced lyrics (LRCLib)"
+          }
+        }
+      }
+    },
+    "Partiellement nuageux": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partly cloudy"
+          }
+        }
+      }
+    },
+    "Pas encore de texte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No text yet"
+          }
+        }
+      }
+    },
+    "Pause": {},
+    "Personnage animé à côté de l'activité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Animated character next to the activity"
+          }
+        }
+      }
+    },
+    "Personnalisé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        }
+      }
+    },
+    "Peu nuageux": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostly clear"
+          }
+        }
+      }
+    },
+    "Phare": {},
+    "Phare a besoin de l'autorisation Accessibilité pour intercepter ces touches.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phare needs Accessibility permission to intercept these keys."
+          }
+        }
+      }
+    },
+    "Phare applique le changement lui-même et seule sa barre s'affiche. Une sortie sans volume réglable, un écran externe ou ⌥ seul restent gérés par macOS ; Phare quitté, les touches redeviennent normales.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phare applies the change itself and only its bar shows. An output without adjustable volume, an external display or ⌥ alone stay handled by macOS; when Phare quits, the keys go back to normal."
+          }
+        }
+      }
+    },
+    "Phare n'a pas accès à Calendrier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phare can't access Calendar."
+          }
+        }
+      }
+    },
+    "Phare n'a pas accès à Rappels.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phare can't access Reminders."
+          }
+        }
+      }
+    },
+    "Phare n'a pas accès à la caméra : ouvrir les Réglages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phare can't access the camera: open Settings"
+          }
+        }
+      }
+    },
+    "Plan de Claude Code": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code plan"
+          }
+        }
+      }
+    },
+    "Plat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flat"
+          }
+        }
+      }
+    },
+    "Pluie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain"
+          }
+        }
+      }
+    },
+    "Pluie faible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light rain"
+          }
+        }
+      }
+    },
+    "Pluie verglaçante": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freezing rain"
+          }
+        }
+      }
+    },
+    "Plus vite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faster"
+          }
+        }
+      }
+    },
+    "Port (debug)": {},
+    "Portal": {},
+    "Position": {},
+    "Presse-papiers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clipboard"
+          }
+        }
+      }
+    },
+    "Processeur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processor"
+          }
+        }
+      }
+    },
+    "Processeur, mémoire, réseau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processor, memory, network"
+          }
+        }
+      }
+    },
+    "Prochaine réunion": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next meeting"
+          }
+        }
+      }
+    },
+    "Prochaine réunion dans l'île ouverte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next meeting in the expanded island"
+          }
+        }
+      }
+    },
+    "Prompteur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teleprompter"
+          }
+        }
+      }
+    },
+    "Prompteur : faire défiler ton texte sous la caméra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teleprompter: scroll your text under the camera"
+          }
+        }
+      }
+    },
+    "Préréglage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preset"
+          }
+        }
+      }
+    },
+    "Prévenir 5 minutes avant une réunion": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notify 5 minutes before a meeting"
+          }
+        }
+      }
+    },
+    "Prévenir à 80 % et 95 % du quota de 5 heures": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alert at 80% and 95% of the 5-hour quota"
+          }
+        }
+      }
+    },
+    "Prêt sur le réseau local": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready on the local network"
+          }
+        }
+      }
+    },
+    "Que faut-il changer ? (facultatif)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should change? (optional)"
+          }
+        }
+      }
+    },
+    "Quitter Phare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit Phare"
+          }
+        }
+      }
+    },
+    "Quota Claude": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude quota"
+          }
+        }
+      }
+    },
+    "Quota Claude (5 heures et 7 jours) dans l'île ouverte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude quota (5 hours and 7 days) in the expanded island"
+          }
+        }
+      }
+    },
+    "Quota Claude sur 5 heures": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude 5-hour quota"
+          }
+        }
+      }
+    },
+    "Quota de ton abonnement Claude, relevé par Claude Code %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Claude plan quota, reported by Claude Code %@"
+          }
+        }
+      }
+    },
+    "Raccourcis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts"
+          }
+        }
+      }
+    },
+    "Rappels": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders"
+          }
+        }
+      }
+    },
+    "Rappels affichés : %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders shown: %lld"
+          }
+        }
+      }
+    },
+    "Rappels du jour": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's reminders"
+          }
+        }
+      }
+    },
+    "Rappels du jour (cocher depuis l'île)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's reminders (check them off from the island)"
+          }
+        }
+      }
+    },
+    "Rebond": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bounce"
+          }
+        }
+      }
+    },
+    "Recevoir les fichiers de l'iPhone (Portal)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receive files from iPhone (Portal)"
+          }
+        }
+      }
+    },
+    "Rechercher dans le presse-papiers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search the clipboard"
+          }
+        }
+      }
+    },
+    "Rechercher une ville": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for a city"
+          }
+        }
+      }
+    },
+    "Refuser": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deny"
+          }
+        }
+      }
+    },
+    "Rejoindre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join"
+          }
+        }
+      }
+    },
+    "Relancer Phare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relaunch Phare"
+          }
+        }
+      }
+    },
+    "Remettre à plat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to flat"
+          }
+        }
+      }
+    },
+    "Remplacer l'affichage de macOS (touches volume, muet, luminosité)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace the macOS display (volume, mute, brightness keys)"
+          }
+        }
+      }
+    },
+    "Repose sur une API privée de macOS : une mise à jour du système peut faire disparaître la carte, sans autre effet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relies on a private macOS API: a system update may make the card disappear, with no other effect."
+          }
+        }
+      }
+    },
+    "Reprendre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume"
+          }
+        }
+      }
+    },
+    "Ressources (Phare)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resources (Phare)"
+          }
+        }
+      }
+    },
+    "Retirer de l'historique": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from history"
+          }
+        }
+      }
+    },
+    "Retirer de l'étagère": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from shelf"
+          }
+        }
+      }
+    },
+    "Retirer de l'île": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from the island"
+          }
+        }
+      }
+    },
+    "Retour haptique": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haptic feedback"
+          }
+        }
+      }
+    },
+    "Revenir au début": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the start"
+          }
+        }
+      }
+    },
+    "Revenir à la session (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the session (%@)"
+          }
+        }
+      }
+    },
+    "Reçoit les signaux des hooks Claude Code : voir docs/AGENT-HOOKS.md.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receives signals from Claude Code hooks: see docs/AGENT-HOOKS.md."
+          }
+        }
+      }
+    },
+    "Reçu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Received"
+          }
+        }
+      }
+    },
+    "Reçu de l'iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Received from iPhone"
+          }
+        }
+      }
+    },
+    "Reçu via Portal · glisser pour déplacer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Received via Portal · drag to move"
+          }
+        }
+      }
+    },
+    "Rien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing"
+          }
+        }
+      }
+    },
+    "Rien de copié depuis le lancement de Phare.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing copied since Phare started."
+          }
+        }
+      }
+    },
+    "Rien en lecture": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing playing"
+          }
+        }
+      }
+    },
+    "Rien n'est envoyé nulle part.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing is sent anywhere."
+          }
+        }
+      }
+    },
+    "Roue de conversion": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversion wheel"
+          }
+        }
+      }
+    },
+    "Réception": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receiving"
+          }
+        }
+      }
+    },
+    "Réception de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receiving %@"
+          }
+        }
+      }
+    },
+    "Réglages…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings…"
+          }
+        }
+      }
+    },
+    "Répondre dans Claude Code": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer in Claude Code"
+          }
+        }
+      }
+    },
+    "Répondre dans le terminal de Claude Code": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer in the Claude Code terminal"
+          }
+        }
+      }
+    },
+    "S'applique au prochain lancement de Phare.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies the next time Phare starts."
+          }
+        }
+      }
+    },
+    "Safari et pages web": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari and web pages"
+          }
+        }
+      }
+    },
+    "Sans date : rangée dans l'Inbox · Échap pour annuler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No date: filed in the Inbox · Esc to cancel"
+          }
+        }
+      }
+    },
+    "Sans encoche : garder une petite île visible au repos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No notch: keep a small island visible when idle"
+          }
+        }
+      }
+    },
+    "Sans icône dans la barre de menus, un clic droit sur l'île ouvre les réglages.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without the menu bar icon, right-click the island to open settings."
+          }
+        }
+      }
+    },
+    "Scanne ce code avec l'app Phare Portal sur ton iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan this code with the Phare Portal app on your iPhone."
+          }
+        }
+      }
+    },
+    "Sessions": {},
+    "Sessions Claude Code": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code sessions"
+          }
+        }
+      }
+    },
+    "Seuls le titre, l'artiste, l'album et la durée sont envoyés à LRCLib. Désactivé : aucun appel réseau.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the title, artist, album and duration are sent to LRCLib. Off: no network calls."
+          }
+        }
+      }
+    },
+    "Signaler la fin d'une tâche et les décisions attendues": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Announce finished tasks and pending decisions"
+          }
+        }
+      }
+    },
+    "Sombre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        }
+      }
+    },
+    "Son (M4A)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio (M4A)"
+          }
+        }
+      }
+    },
+    "Sortie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output"
+          }
+        }
+      }
+    },
+    "Sortie : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output: %@"
+          }
+        }
+      }
+    },
+    "Sortie audio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio output"
+          }
+        }
+      }
+    },
+    "Sous-agent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subagent"
+          }
+        }
+      }
+    },
+    "Suivant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        }
+      }
+    },
+    "Sur le trackpad, la souris sur l'île : glisser vers la gauche pour le morceau suivant, vers la droite pour le précédent, vers le bas pour ouvrir l'île, vers le haut pour la fermer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the trackpad, with the pointer on the island: swipe left for the next track, right for the previous one, down to open the island, up to close it."
+          }
+        }
+      }
+    },
+    "Sur un écran externe ou MacBook fermé, l'île apparaît quand il se passe quelque chose ou quand la souris touche le haut de l'écran, au centre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On an external display or with the MacBook closed, the island appears when something happens or when the pointer touches the top center of the screen."
+          }
+        }
+      }
+    },
+    "TAF sans période de validité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TAF without a validity period"
+          }
+        }
+      }
+    },
+    "Taille du texte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text size"
+          }
+        }
+      }
+    },
+    "Tape une tâche ; une date en français (« demain à 14h », « vendredi ») devient son échéance, avec une alerte si l'heure est donnée. Le raccourci ⌥⌘I s'applique au prochain lancement de Phare.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type a task; a date in French (“demain à 14h”, “vendredi”) becomes its due date, with an alert if a time is given. The ⌥⌘I shortcut applies the next time Phare starts."
+          }
+        }
+      }
+    },
+    "Tasse orange : Mac et écran gardés éveillés à la main (clic droit pour une durée). Tasse bleue : une session Claude Code travaille, le Mac ne se met pas en veille mais l'écran peut s'éteindre ; 15 minutes après son dernier signal, la veille reprend.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orange cup: Mac and display kept awake by hand (right-click for a duration). Blue cup: a Claude Code session is working, the Mac won't sleep but the display can turn off; 15 minutes after its last signal, sleep resumes."
+          }
+        }
+      }
+    },
+    "Terminal": {},
+    "Terminé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Texte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text"
+          }
+        }
+      }
+    },
+    "Tout effacer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear all"
+          }
+        }
+      }
+    },
+    "Tâche terminée": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task finished"
+          }
+        }
+      }
+    },
+    "Un bloc coché n'apparaît que lorsqu'il a quelque chose à montrer. La ligne du bas (date, météo, sortie audio, batterie) reste toujours affichée, et une demande d'autorisation de Claude Code passe toujours en premier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A checked block only appears when it has something to show. The bottom row (date, weather, audio output, battery) always stays, and a Claude Code permission request always comes first."
+          }
+        }
+      }
+    },
+    "Un bloc coché n'apparaît que lorsqu'il a quelque chose à montrer. La réunion et le vol partagent la colonne Aujourd'hui, le quota et les mesures la colonne Mac. Si les colonnes ne tiennent pas dans la largeur, le Général continue sur une deuxième page.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A checked block only appears when it has something to show. The meeting and the flight share the Today column, the quota and the measurements the Mac column. If the columns don't fit the width, General continues on a second page."
+          }
+        }
+      }
+    },
+    "Une session Claude Code travaille : le Mac ne se met pas en veille · clic pour garder aussi l'écran allumé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Claude Code session is working: the Mac won't sleep · click to also keep the display on"
+          }
+        }
+      }
+    },
+    "Uniquement sur le réseau local, chiffré (TLS avec la clé du QR code). Rien ne passe par Internet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local network only, encrypted (TLS with the key from the QR code). Nothing goes through the internet."
+          }
+        }
+      }
+    },
+    "Utilise %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses %@"
+          }
+        }
+      }
+    },
+    "Valider": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        }
+      }
+    },
+    "Verre (Liquid Glass)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glass (Liquid Glass)"
+          }
+        }
+      }
+    },
+    "Vider": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        }
+      }
+    },
+    "Vider l'étagère (les fichiers ne sont pas supprimés)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear the shelf (files aren't deleted)"
+          }
+        }
+      }
+    },
+    "Ville": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "City"
+          }
+        }
+      }
+    },
+    "Visio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video call"
+          }
+        }
+      }
+    },
+    "Vitesse %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed %lld"
+          }
+        }
+      }
+    },
+    "Vitesse de départ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starting speed"
+          }
+        }
+      }
+    },
+    "Voix": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vocals"
+          }
+        }
+      }
+    },
+    "Vol": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flight"
+          }
+        }
+      }
+    },
+    "Vol %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flight %@"
+          }
+        }
+      }
+    },
+    "Volume et luminosité sous l'encoche": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume and brightness under the notch"
+          }
+        }
+      }
+    },
+    "Vérifie que la même empreinte s'affiche sur l'iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check that the same fingerprint appears on the iPhone."
+          }
+        }
+      }
+    },
+    "Widgets": {},
+    "arrow.down": {},
+    "arrow.up": {},
+    "aucune prévision complète pour une partie du vol": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no complete forecast for part of the flight"
+          }
+        }
+      }
+    },
+    "aujourd'hui": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "today"
+          }
+        }
+      }
+    },
+    "aujourd'hui %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "today %@"
+          }
+        }
+      }
+    },
+    "brouillard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fog"
+          }
+        }
+      }
+    },
+    "colonne %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "column %@"
+          }
+        }
+      }
+    },
+    "colonne Claude Code, page au-delà de 3": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code column, a page beyond 3"
+          }
+        }
+      }
+    },
+    "com.apple.WebKit": {},
+    "cpu": {},
+    "cumulonimbus": {},
+    "dans %lld h": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %lld h"
+          }
+        }
+      }
+    },
+    "dans %lld h %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %lld h %@"
+          }
+        }
+      }
+    },
+    "dans %lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %lld min"
+          }
+        }
+      }
+    },
+    "dans 1 min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in 1 min"
+          }
+        }
+      }
+    },
+    "demain %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tomorrow %@"
+          }
+        }
+      }
+    },
+    "en cours": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "now"
+          }
+        }
+      }
+    },
+    "en cours, fin %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "now, ends %@"
+          }
+        }
+      }
+    },
+    "en retard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "overdue"
+          }
+        }
+      }
+    },
+    "et %lld autres": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "and %lld more"
+          }
+        }
+      }
+    },
+    "et 1 autre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "and 1 more"
+          }
+        }
+      }
+    },
+    "forte pluie": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "heavy rain"
+          }
+        }
+      }
+    },
+    "gauge.with.dots.needle.50percent": {},
+    "givrant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "freezing"
+          }
+        }
+      }
+    },
+    "grains": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "squalls"
+          }
+        }
+      }
+    },
+    "grêle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hail"
+          }
+        }
+      }
+    },
+    "hier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yesterday"
+          }
+        }
+      }
+    },
+    "il y a %lld h": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h ago"
+          }
+        }
+      }
+    },
+    "il y a %lld j": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d ago"
+          }
+        }
+      }
+    },
+    "il y a %lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min ago"
+          }
+        }
+      }
+    },
+    "le TAF ne couvre pas le début du vol": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the TAF doesn't cover the start of the flight"
+          }
+        }
+      }
+    },
+    "maintenant à %@ : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "now at %@: %@"
+          }
+        }
+      }
+    },
+    "neige": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "snow"
+          }
+        }
+      }
+    },
+    "orage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thunderstorm"
+          }
+        }
+      }
+    },
+    "page Fichiers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files page"
+          }
+        }
+      }
+    },
+    "pas de TAF": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no TAF"
+          }
+        }
+      }
+    },
+    "pas de prévision": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no forecast"
+          }
+        }
+      }
+    },
+    "plafond %lld ft < %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ceiling %lld ft < %lld"
+          }
+        }
+      }
+    },
+    "possible": {},
+    "prévision incomplète (vent ou visibilité absents)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "incomplete forecast (wind or visibility missing)"
+          }
+        }
+      }
+    },
+    "prévision pas encore publiée pour ce vol": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "forecast not yet published for this flight"
+          }
+        }
+      }
+    },
+    "prévision pas encore publiée pour toute la durée du vol": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "forecast not yet published for the whole flight"
+          }
+        }
+      }
+    },
+    "rafales %lld kt > %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gusts %lld kt > %lld"
+          }
+        }
+      }
+    },
+    "temporaire": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "temporary"
+          }
+        }
+      }
+    },
+    "travers %lld kt > %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "crosswind %lld kt > %lld"
+          }
+        }
+      }
+    },
+    "vent %lld kt > %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wind %lld kt > %lld"
+          }
+        }
+      }
+    },
+    "vent, visibilité et plafond dans tes minima": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wind, visibility and ceiling within your minimums"
+          }
+        }
+      }
+    },
+    "visibilité %@ km < %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "visibility %@ km < %lld"
+          }
+        }
+      }
+    },
+    "xmark": {},
+    "« %@ » en cours…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” running…"
+          }
+        }
+      }
+    },
+    "« %@ » terminé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” done"
+          }
+        }
+      }
+    },
+    "« %@ » · échéance %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” · due %@"
+          }
+        }
+      }
+    },
+    "Échec": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed"
+          }
+        }
+      }
+    },
+    "Écouteurs Bluetooth": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth headphones"
+          }
+        }
+      }
+    },
+    "Écran": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display"
+          }
+        }
+      }
+    },
+    "Écran avec encoche (sinon principal)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display with a notch (otherwise main)"
+          }
+        }
+      }
+    },
+    "Écran principal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main display"
+          }
+        }
+      }
+    },
+    "Écran sous la souris": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display under the pointer"
+          }
+        }
+      }
+    },
+    "Écran verrouillé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock Screen"
+          }
+        }
+      }
+    },
+    "Écrit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writes"
+          }
+        }
+      }
+    },
+    "Égaliseur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer"
+          }
+        }
+      }
+    },
+    "Égaliseur actif": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer on"
+          }
+        }
+      }
+    },
+    "Électro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Electro"
+          }
+        }
+      }
+    },
+    "Étagère": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shelf"
+          }
+        }
+      }
+    },
+    "Étagère · %lld fichiers": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shelf · %lld files"
+          }
+        }
+      }
+    },
+    "Étagère · 1 fichier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shelf · 1 file"
+          }
+        }
+      }
+    },
+    "État": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        }
+      }
+    },
+    "Île large en pages (prototype)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wide island in pages (prototype)"
+          }
+        }
+      }
+    },
+    "Île ouverte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded island"
+          }
+        }
+      }
+    },
+    "à %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "at %@"
+          }
+        }
+      }
+    },
+    "à l'instant": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "just now"
+          }
+        }
+      }
+    },
+    "♪": {},
+    "Loudness": {
+      "extractionState": "manual"
+    },
+    "Podcast": {
+      "extractionState": "manual"
+    },
+    "Rock": {
+      "extractionState": "manual"
+    }
+  },
+  "version": "1.0"
+}

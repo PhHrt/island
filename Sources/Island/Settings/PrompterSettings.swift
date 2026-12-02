@@ -26,7 +26,7 @@ struct PrompterSettings: View {
                     Spacer()
                     let words = PrompterScript.wordCount(text)
                     if words > 0 {
-                        Text("\(words) mots, environ \(PrompterScript.readingMinutes(text)) min à voix haute")
+                        Text(String(localized: "\(words) mots, environ \(PrompterScript.readingMinutes(text)) min à voix haute"))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -42,7 +42,7 @@ struct PrompterSettings: View {
                 LabeledContent("Taille du texte") {
                     Slider(value: $fontSize, in: 16...34, step: 2) { EmptyView() }
                         .frame(width: 200)
-                    Text("\(Int(fontSize)) pt").monospacedDigit().frame(width: 44, alignment: .trailing)
+                    Text(String(localized: "\(Int(fontSize)) pt")).monospacedDigit().frame(width: 44, alignment: .trailing)
                 }
                 LabeledContent("Vitesse de départ") {
                     Slider(value: $speed, in: PrompterClock.speedRange, step: PrompterClock.speedStep) { EmptyView() }
@@ -78,7 +78,7 @@ struct PrompterSettings: View {
             text = plain
             openError = nil
         } else {
-            openError = "Impossible de lire ce fichier."
+            openError = String(localized: "Impossible de lire ce fichier.")
         }
     }
 }

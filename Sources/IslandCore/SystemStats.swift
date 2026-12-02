@@ -73,9 +73,10 @@ public struct SystemStats: Equatable, Sendable {
         return min(max(used / Double(physical), 0), 1)
     }
 
-    /// « 0 o/s », « 840 Ko/s », « 1,2 Mo/s », « 12 Mo/s ».
-    public static func rateLabel(_ bytesPerSecond: Double) -> String {
-        let units = ["o/s", "Ko/s", "Mo/s", "Go/s"]
+    /// « 0 o/s », « 840 Ko/s », « 1,2 Mo/s », « 12 Mo/s » ; en anglais « 1.2 MB/s ».
+    public static func rateLabel(_ bytesPerSecond: Double, locale: Locale = .current) -> String {
+        let french = locale.language.languageCode == .french
+        let units = french ? ["o/s", "Ko/s", "Mo/s", "Go/s"] : ["B/s", "KB/s", "MB/s", "GB/s"]
         var value = max(bytesPerSecond, 0)
         var unit = 0
         while value >= 1000, unit < units.count - 1 {
@@ -83,6 +84,6 @@ public struct SystemStats: Equatable, Sendable {
             unit += 1
         }
         if unit == 0 || value >= 10 { return "\(Int(value.rounded())) \(units[unit])" }
-        return String(format: "%.1f %@", value, units[unit]).replacingOccurrences(of: ".", with: ",")
+        return value.formatted(.number.precision(.fractionLength(1)).locale(locale)) + " " + units[unit]
     }
 }

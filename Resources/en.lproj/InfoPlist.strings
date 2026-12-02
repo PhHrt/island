@@ -1,0 +1,11 @@
+/* Textes des demandes d'autorisation de macOS, en anglais. */
+"NSBluetoothAlwaysUsageDescription" = "Phare reads your Bluetooth headphones' battery level to show it in the island.";
+"NSAudioCaptureUsageDescription" = "Phare captures the audio of the app you choose to apply your equalizer. Nothing is recorded or sent.";
+"NSLocalNetworkUsageDescription" = "Portal receives the files you send from your iPhone over the local network.";
+"NSCalendarsFullAccessUsageDescription" = "Phare shows your next meeting and reminds you 5 minutes before. Your calendar stays on your Mac.";
+"NSCalendarsUsageDescription" = "Phare shows your next meeting and reminds you 5 minutes before. Your calendar stays on your Mac.";
+"NSRemindersFullAccessUsageDescription" = "Phare shows today's reminders and lets you check them off. Your reminders stay on your Mac.";
+"NSRemindersUsageDescription" = "Phare shows today's reminders and lets you check them off. Your reminders stay on your Mac.";
+"NSAppleEventsUsageDescription" = "Phare selects the Terminal or iTerm2 tab where the Claude Code session you click on is running.";
+"NSCameraUsageDescription" = "Phare shows a preview of your camera, when you ask, to check your framing before a video call. Nothing is recorded.";
+"NSFocusStatusUsageDescription" = "Phare shows an indicator when a Focus mode is on.";

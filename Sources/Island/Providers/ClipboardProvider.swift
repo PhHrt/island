@@ -113,7 +113,7 @@ final class ClipboardProvider {
         case .files(let paths):
             PortalService.shared.sendToPhone(paths.map { URL(fileURLWithPath: $0) })
         case .image(let data, _, _):
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("Image copiée \(Int(Date().timeIntervalSince1970)).png")
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(String(localized: "Image copiée \(Int(Date().timeIntervalSince1970)).png"))
             if (try? data.write(to: url)) != nil { PortalService.shared.sendToPhone([url]) }
             try? FileManager.default.removeItem(at: url)
         }

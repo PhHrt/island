@@ -31,7 +31,7 @@ struct AgendaEventRow: View {
                     Button("Rejoindre") { NSWorkspace.shared.open(url) }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
-                        .help(url.host ?? "Visio")
+                        .help(url.host ?? String(localized: "Visio"))
                 }
             }
             .help(event.calendar.isEmpty ? event.title : "\(event.title) · \(event.calendar)")
@@ -79,8 +79,8 @@ struct AgendaTaskRow: View {
     private func dueLabel(overdue: Bool) -> String {
         guard let due = task.due else { return "" }
         if task.hasTime && !Calendar.current.isDateInToday(due) || (!task.hasTime && overdue) {
-            return overdue ? "en retard" : ""
+            return overdue ? String(localized: "en retard") : ""
         }
-        return task.hasTime ? due.formatted(date: .omitted, time: .shortened) : "aujourd'hui"
+        return task.hasTime ? due.formatted(date: .omitted, time: .shortened) : String(localized: "aujourd'hui")
     }
 }

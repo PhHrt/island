@@ -5,7 +5,7 @@
     <key>CFBundleIdentifier</key><string>io.github.phhrt.phare</string>
     <key>CFBundleName</key><string>Phare</string>
     <key>CFBundleDevelopmentRegion</key><string>fr</string>
-    <key>CFBundleLocalizations</key><array><string>fr</string></array>
+    <key>CFBundleLocalizations</key><array><string>fr</string><string>en</string></array>
     <key>CFBundleDisplayName</key><string>Phare</string>
     <key>CFBundleExecutable</key><string>Phare</string>
     <key>CFBundlePackageType</key><string>APPL</string>

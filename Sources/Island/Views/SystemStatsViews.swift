@@ -7,11 +7,11 @@ struct SystemStatsRow: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            gauge("cpu", "Processeur", stats?.cpu, tint: Self.tint(stats?.cpu ?? 0))
+            gauge(String(localized: "cpu"), String(localized: "Processeur"), stats?.cpu, tint: Self.tint(stats?.cpu ?? 0))
             gauge("memorychip", memoryHelp, stats?.memory, tint: Self.tint(stats?.pressure ?? .normal))
             HStack(spacing: 10) {
-                rate("arrow.down", stats?.download, help: "Reçu")
-                rate("arrow.up", stats?.upload, help: "Envoyé")
+                rate(String(localized: "arrow.down"), stats?.download, help: String(localized: "Reçu"))
+                rate(String(localized: "arrow.up"), stats?.upload, help: String(localized: "Envoyé"))
             }
             Spacer(minLength: 0)
         }
@@ -21,9 +21,9 @@ struct SystemStatsRow: View {
 
     private var memoryHelp: String {
         switch stats?.pressure ?? .normal {
-        case .normal: "Mémoire utilisée · pression normale (macOS remplit la mémoire exprès)"
-        case .warning: "Mémoire utilisée · pression élevée : le Mac compresse et échange"
-        case .critical: "Mémoire utilisée · pression critique : ferme des apps"
+        case .normal: String(localized: "Mémoire utilisée · pression normale (macOS remplit la mémoire exprès)")
+        case .warning: String(localized: "Mémoire utilisée · pression élevée : le Mac compresse et échange")
+        case .critical: String(localized: "Mémoire utilisée · pression critique : ferme des apps")
         }
     }
 
@@ -35,7 +35,7 @@ struct SystemStatsRow: View {
                 .overlay(alignment: .leading) {
                     Capsule().fill(tint).frame(width: 46 * (value ?? 0), height: 5)
                 }
-            Text(value.map { "\(Int(($0 * 100).rounded())) %" } ?? "–")
+            Text(value.map { String(localized: "\(Int(($0 * 100).rounded())) %") } ?? "–")
                 .foregroundStyle(.primary)
                 .frame(width: 36, alignment: .leading)
         }
@@ -46,7 +46,7 @@ struct SystemStatsRow: View {
     private func rate(_ symbol: String, _ value: Double?, help: String) -> some View {
         HStack(spacing: 3) {
             Image(systemName: symbol).font(.system(size: 9.5, weight: .bold)).foregroundStyle(.secondary)
-            Text(value.map(SystemStats.rateLabel) ?? "–")
+            Text(value.map { SystemStats.rateLabel($0) } ?? "–")
                 .foregroundStyle(.secondary)
                 .frame(minWidth: 58, alignment: .leading)
         }

@@ -24,14 +24,16 @@ struct PortalSettings: View {
                     }
                 }
                 if let p = portal.progress {
-                    ProgressView(value: p.fraction) { Text("Réception de \(p.name)") }
+                    ProgressView(value: p.fraction) { Text(String(localized: "Réception de \(p.name)")) }
                 }
             } footer: {
                 Text("Uniquement sur le réseau local, chiffré (TLS avec la clé du QR code). Rien ne passe par Internet.")
             }
             Section {
                 LabeledContent("En attente pour l'iPhone") {
-                    Text(portal.pendingForPhone == 0 ? "Rien" : "\(portal.pendingForPhone) envoi\(portal.pendingForPhone > 1 ? "s" : "")")
+                    Text(portal.pendingForPhone == 0 ? String(localized: "Rien")
+                         : portal.pendingForPhone == 1 ? String(localized: "1 envoi")
+                         : String(localized: "\(portal.pendingForPhone) envois"))
                 }
                 HStack {
                     Button("Envoyer le presse-papiers") { portal.sendClipboardToPhone() }

@@ -194,7 +194,7 @@ struct AudioProcessEntry: Sendable {
     var app: String { AudioProcesses.normalize(bundleID) }
 
     var displayName: String {
-        if bundleID.hasPrefix("com.apple.WebKit") { return "Safari et pages web" }
+        if bundleID.hasPrefix(String(localized: "com.apple.WebKit")) { return String(localized: "Safari et pages web") }
         if let running = NSRunningApplication(processIdentifier: pid), let name = running.localizedName,
            running.bundleIdentifier == bundleID {
             return name

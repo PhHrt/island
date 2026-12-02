@@ -21,6 +21,7 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.flightWeather) private var flightWeather = true
     @AppStorage(Prefs.Key.wideLayout) private var wideLayout = true
     @AppStorage(Prefs.Key.replaceSystemHUD) private var replaceSystemHUD = true
+    @State private var languageChanged = false
     @AppStorage(Prefs.Key.quickAdd) private var quickAdd = true
     @AppStorage(Prefs.Key.inboxList) private var inboxList = ""
     @AppStorage(Prefs.Key.clipboardHistory) private var clipboardHistory = true
@@ -105,6 +106,18 @@ struct GeneralSettings: View {
                 Toggle("Île large en pages (prototype)", isOn: $wideLayout)
                 Text("L'île s'ouvre en largeur : une page Général en colonnes (l'ordre des blocs ci-dessous), et une page qui apparaît quand Claude attend une réponse, quand l'étagère a des fichiers ou quand des sessions tournent. Points ou deux doigts pour changer de page.")
                     .font(.caption).foregroundStyle(.secondary)
+                Picker("Langue", selection: Binding(get: { AppLanguage.current }, set: { AppLanguage.current = $0; languageChanged = true })) {
+                    Text("Automatique (langue du Mac)").tag("")
+                    Text(verbatim: "Français").tag("fr")
+                    Text(verbatim: "English").tag("en")
+                }
+                if languageChanged {
+                    HStack {
+                        Text("S'applique au prochain lancement de Phare.").font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Relancer Phare") { AppLanguage.relaunch() }.controlSize(.small)
+                    }
+                }
                 Picker("Matière de l'île ouverte", selection: $theme) {
                     ForEach(Prefs.Theme.allCases) { Text($0.label).tag($0.rawValue) }
                 }
@@ -182,13 +195,13 @@ struct GeneralSettings: View {
                 Toggle("Prévenir 5 minutes avant une réunion", isOn: $meetingToasts)
                     .disabled(!agenda)
                 if agenda, EKEventStore.authorizationStatus(for: .event) == .denied {
-                    accessDenied("Phare n'a pas accès à Calendrier.", reminders: false)
+                    accessDenied(String(localized: "Phare n'a pas accès à Calendrier."), reminders: false)
                 }
                 Toggle("Rappels du jour (cocher depuis l'île)", isOn: $reminders)
-                Stepper("Rappels affichés : \(remindersCount)", value: $remindersCount, in: 1...5)
+                Stepper(String(localized: "Rappels affichés : \(remindersCount)"), value: $remindersCount, in: 1...5)
                     .disabled(!reminders)
                 if reminders, EKEventStore.authorizationStatus(for: .reminder) == .denied {
-                    accessDenied("Phare n'a pas accès à Rappels.", reminders: true)
+                    accessDenied(String(localized: "Phare n'a pas accès à Rappels."), reminders: true)
                 }
                 Toggle("Ajout rapide dans l'Inbox (bouton + et ⌥⌘I)", isOn: $quickAdd)
                 Picker("Liste de l'ajout rapide", selection: $inboxList) {
@@ -234,7 +247,7 @@ struct GeneralSettings: View {
                 } else {
                     ProgressView().controlSize(.small)
                 }
-                Text("Jusqu'à \(IslandShortcuts.maxCount) raccourcis de l'app Raccourcis, en boutons dans l'île ouverte. Un clic lance le raccourci ; ✓ quand il a fini, ! en cas d'erreur (détail au survol).")
+                Text(String(localized: "Jusqu'à \(IslandShortcuts.maxCount) raccourcis de l'app Raccourcis, en boutons dans l'île ouverte. Un clic lance le raccourci ; ✓ quand il a fini, ! en cas d'erreur (détail au survol)."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             .task { availableShortcuts = await ShortcutsProvider.available() }
@@ -295,9 +308,9 @@ struct GeneralSettings: View {
     /// Où va un bloc dans l'île large.
     private func placement(_ section: ExpandedSection) -> String {
         switch section {
-        case .shelf, .portal: return "page Fichiers"
-        case .agents: return "colonne Claude Code, page au-delà de 3"
-        default: return IslandPages.column(for: section).map { "colonne \($0.title)" } ?? ""
+        case .shelf, .portal: return String(localized: "page Fichiers")
+        case .agents: return String(localized: "colonne Claude Code, page au-delà de 3")
+        default: return IslandPages.column(for: section).map { String(localized: "colonne \($0.title)") } ?? ""
         }
     }
 
@@ -378,5 +391,27 @@ struct GeneralColumnsPreview: View {
         case .mac: "cpu"
         case .sessions: "sparkles"
         }
+    }
+}
+
+/// Langue de Phare, indépendante de celle du Mac (comme le réglage « Langue » par app de macOS) :
+/// vide = langue du Mac. Prise en compte au lancement suivant.
+enum AppLanguage {
+    static var current: String {
+        get { (UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?["AppleLanguages"] as? [String])?.first ?? "" }
+        set {
+            if newValue.isEmpty { UserDefaults.standard.removeObject(forKey: "AppleLanguages") }
+            else { UserDefaults.standard.set([newValue], forKey: "AppleLanguages") }
+        }
+    }
+
+    static func relaunch() {
+        let url = Bundle.main.bundleURL
+        // Une seconde plus tard, le temps que cette instance se ferme.
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/bin/sh")
+        task.arguments = ["-c", "sleep 1; open \"\(url.path)\""]
+        try? task.run()
+        NSApp.terminate(nil)
     }
 }

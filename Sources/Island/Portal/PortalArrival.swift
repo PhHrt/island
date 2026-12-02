@@ -42,9 +42,9 @@ enum ArrivalStyle: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .slide: "Glissement"
-        case .plane: "Avion en papier"
-        case .bounce: "Rebond"
+        case .slide: String(localized: "Glissement")
+        case .plane: String(localized: "Avion en papier")
+        case .bounce: String(localized: "Rebond")
         }
     }
 }

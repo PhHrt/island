@@ -26,10 +26,10 @@ struct StatusDateWeather: View {
                     Image(systemName: w.symbol)
                         // Les nuages « multicolores » sont blancs : illisibles sur le thème clair.
                         .symbolRenderingMode(colorScheme == .dark ? .multicolor : .hierarchical)
-                    Text("\(Int(w.temperature.rounded()))°").monospacedDigit()
+                    Text(String(localized: "\(Int(w.temperature.rounded()))°")).monospacedDigit()
                 }
-                .help("\(w.place) · \(w.label)" + (w.high.map { " · max \(Int($0.rounded()))°" } ?? "")
-                      + (w.low.map { " · min \(Int($0.rounded()))°" } ?? ""))
+                .help("\(w.place) · \(w.label)" + (w.high.map { String(localized: " · max \(Int($0.rounded()))°") } ?? "")
+                      + (w.low.map { String(localized: " · min \(Int($0.rounded()))°") } ?? ""))
             }
         }
         .font(.system(size: 11, weight: .medium))
@@ -108,7 +108,7 @@ struct OutputMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help(model.audio.current.map { "Sortie : \($0.name)" } ?? "Sortie audio")
+        .help(model.audio.current.map { String(localized: "Sortie : \($0.name)") } ?? String(localized: "Sortie audio"))
     }
 }
 

@@ -75,7 +75,7 @@ struct PrompterView: View {
             Button { model.changePrompterSpeed(by: -1) } label: { Image(systemName: "tortoise.fill") }
                 .help("Moins vite")
                 .disabled(model.prompter.speed <= PrompterClock.speedRange.lowerBound)
-            Text("Vitesse \(Int(model.prompter.speed / PrompterClock.speedStep))")
+            Text(String(localized: "Vitesse \(Int(model.prompter.speed / PrompterClock.speedStep))"))
                 .font(.system(size: 11, weight: .medium, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)

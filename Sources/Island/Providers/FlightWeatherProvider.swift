@@ -91,7 +91,7 @@ final class FlightWeatherProvider {
                     .filter { !$0.isAllDay && $0.status != .canceled && $0.endDate > now }
                     .filter { FlightWeather.isFlight(calendar: $0.calendar?.title ?? "", texts: [$0.title, $0.location, $0.notes], config: config) }
                     .min { $0.startDate < $1.startDate }
-                    .map { ($0.title ?? "Vol", $0.startDate, $0.endDate) }
+                    .map { ($0.title ?? String(localized: "Vol"), $0.startDate, $0.endDate) }
             }
             DispatchQueue.main.async {
                 guard let self else { return }

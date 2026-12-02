@@ -55,10 +55,10 @@ enum EQEngineStatus: Equatable {
 
     var label: String {
         switch self {
-        case .running(let sr, let ch): "Actif · \(Int(sr)) Hz · \(ch) canaux"
-        case .waitingForAudio: "En attente de son"
-        case .permissionNeeded: "Autorisation « Enregistrement audio système » requise"
-        case .failed(let m): "Erreur : \(m)"
+        case .running(let sr, let ch): String(localized: "Actif · \(Int(sr)) Hz · \(ch) canaux")
+        case .waitingForAudio: String(localized: "En attente de son")
+        case .permissionNeeded: String(localized: "Autorisation « Enregistrement audio système » requise")
+        case .failed(let m): String(localized: "Erreur : \(m)")
         }
     }
 }

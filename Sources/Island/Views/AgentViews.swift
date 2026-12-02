@@ -132,7 +132,7 @@ struct QuestionCard: View {
     }
 
     private var caption: String {
-        var parts = ["Claude Code demande"]
+        var parts = [String(localized: "Claude Code demande")]
         if !question.header.isEmpty { parts.append(question.header) }
         if request.questions.count > 1 { parts.append("\(step + 1)/\(request.questions.count)") }
         if let project = request.project { parts.append(project) }
@@ -199,7 +199,7 @@ struct PlanCard: View {
             HStack(alignment: .top, spacing: 10) {
                 AgentCharacterView(mood: .curious)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(["Claude Code propose un plan", request.project].compactMap { $0 }.joined(separator: " · "))
+                    Text([String(localized: "Claude Code propose un plan"), request.project].compactMap { $0 }.joined(separator: " · "))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.secondary)
                     Text(PlanMarkdown.title(plan))

@@ -39,7 +39,7 @@ public enum KeepAwake {
     }
 
     public static func durationLabel(_ duration: TimeInterval?) -> String {
-        guard let duration else { return "Jusqu'à ce que je l'arrête" }
+        guard let duration else { return String(localized: "Jusqu'à ce que je l'arrête") }
         return "\(Int(duration / 3600)) h"
     }
 }

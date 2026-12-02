@@ -42,7 +42,7 @@ struct FlightWeatherTests {
 
     @Test func metarOverLFPNIsBelowTheCeiling() throws {
         let (metars, _) = try Self.decoded()
-        #expect(FW.issues(metars[0].conditions, config: Self.config) == ["plafond 500 ft < 2000"])
+        #expect(FW.issues(metars[0].conditions, config: Self.config) == ["plafond 500 ft < \(2000.formatted())"])
         #expect(FW.issues(metars[1].conditions, config: Self.config).isEmpty)
     }
 
@@ -52,7 +52,7 @@ struct FlightWeatherTests {
         let start = Date(timeIntervalSince1970: 1796205600 + 3600)
         let b = FW.evaluate(metars: metars, taf: taf, start: start, end: start.addingTimeInterval(5400), config: Self.config)
         #expect(b.verdict == .marginal)
-        #expect(b.summary == "plafond 1200 ft < 2000 (temporaire)")
+        #expect(b.summary == "plafond \(1200.formatted()) ft < \(2000.formatted()) (temporaire)")
         #expect(b.metars.map(\.station) == ["LFPN", "LFPO"])
     }
 
@@ -61,7 +61,7 @@ struct FlightWeatherTests {
         let start = Date(timeIntervalSince1970: 1796150000)
         let b = FW.evaluate(metars: metars, taf: taf, start: start, end: start.addingTimeInterval(3600), config: Self.config)
         #expect(b.verdict == .bad)
-        #expect(b.summary.hasPrefix("plafond 800 ft < 2000"))
+        #expect(b.summary.hasPrefix("plafond 800 ft < \(2000.formatted())"))
     }
 
     @Test func flightAfterTheTafIsUnknownNeverGreen() throws {
@@ -134,9 +134,9 @@ struct FlightWeatherTests {
         cal.timeZone = TimeZone(identifier: "Europe/Paris")!
         let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 1, hour: 20))!
         let at = { (d: Int, h: Int) in cal.date(from: DateComponents(year: 2026, month: 12, day: d, hour: h))! }
-        #expect(FW.whenLabel(start: at(1, 21), end: at(1, 22), now: now, calendar: cal) == "aujourd'hui 21:00")
-        #expect(FW.whenLabel(start: at(2, 11), end: at(2, 12), now: now, calendar: cal) == "demain 11:00")
-        #expect(FW.whenLabel(start: at(3, 9), end: at(3, 10), now: now, calendar: cal) == "jeu. 09:00")
-        #expect(FW.whenLabel(start: at(1, 19), end: at(1, 21), now: now, calendar: cal) == "en cours")
+        #expect(FW.whenLabel(start: at(1, 21), end: at(1, 22), now: now, calendar: cal, locale: Locale(identifier: "fr_FR")) == "aujourd'hui 21:00")
+        #expect(FW.whenLabel(start: at(2, 11), end: at(2, 12), now: now, calendar: cal, locale: Locale(identifier: "fr_FR")) == "demain 11:00")
+        #expect(FW.whenLabel(start: at(3, 9), end: at(3, 10), now: now, calendar: cal, locale: Locale(identifier: "fr_FR")) == "jeu. 09:00")
+        #expect(FW.whenLabel(start: at(1, 19), end: at(1, 21), now: now, calendar: cal, locale: Locale(identifier: "fr_FR")) == "en cours")
     }
 }
