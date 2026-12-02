@@ -100,9 +100,13 @@ struct IslandView: View {
         // Sans encoche, au repos : invisible, sauf au survol (on montre où cliquer). L'effacement attend que la
         // forme soit rentrée, sinon le contenu flotterait un instant sans fond pendant la fermeture.
         let hidden = model.mode == .idle && model.hidesWhenIdle && !model.isHovering
+        // En verre, le noir s'efface une fois l'île ouverte : sinon le verre, posé dessus, ne laisse rien voir.
+        let glassOpen = themed && theme == .glass
         return ZStack(alignment: .top) {
             shape.fill(.black)
-                .shadow(color: .black.opacity(expanded ? 0.35 : 0), radius: 14, y: 6)
+                .opacity(glassOpen ? 0 : 1)
+                .shadow(color: .black.opacity(expanded && !glassOpen ? 0.35 : 0), radius: 14, y: 6)
+                .animation(glassOpen ? .easeOut(duration: 0.3).delay(0.08) : .easeOut(duration: 0.1), value: glassOpen)
             if themed { themedBackground(shape: shape).transition(.opacity) }
         }
         .opacity(hidden ? 0 : 1)
@@ -113,11 +117,15 @@ struct IslandView: View {
     private func themedBackground(shape: NotchShape) -> some View {
         switch theme {
         case .glass:
+            // Liquid Glass d'Apple : le fond d'écran et les fenêtres transparaissent, flous et éclaircis.
+            // Seule la bande de l'encoche reste noire, pour la rejoindre sans couture, puis s'efface vite.
+            let band = model.notch.height / max(model.islandSize.height, 1)
             ZStack(alignment: .top) {
-                Color.clear.glassEffect(.regular.tint(.black.opacity(0.25)), in: shape)
-                // Le haut reste noir pour rejoindre l'encoche physique sans couture.
-                LinearGradient(colors: [.black, .black, .black.opacity(0)], startPoint: .top,
-                               endPoint: UnitPoint(x: 0.5, y: min(1, model.notch.height * 1.9 / max(model.islandSize.height, 1))))
+                Color.clear.glassEffect(.regular.tint(.black.opacity(0.12)), in: shape)
+                LinearGradient(stops: [.init(color: .black, location: 0),
+                                       .init(color: .black, location: band * 0.75),
+                                       .init(color: .black.opacity(0), location: min(1, band * 1.5))],
+                               startPoint: .top, endPoint: .bottom)
                     .clipShape(shape)
             }
         case .light:

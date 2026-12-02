@@ -120,7 +120,10 @@ final class IslandPanelController {
                     return true
                 }
                 guard Prefs.gestures, precise, let phase else { return false }
-                if let direction = self.swipe.feed(dx: finger.dx, dy: finger.dy, phase: phase) {
+                let direction = self.swipe.feed(dx: finger.dx, dy: finger.dy, phase: phase)
+                // Île large ouverte : hors de la musique, le glisser horizontal fait suivre la page aux doigts.
+                let paging = self.model.isExpanded && Prefs.wideLayout && self.pageGesture(dx: finger.dx, dy: finger.dy, phase: phase)
+                if let direction, !(paging && (direction == .left || direction == .right)) {
                     self.handle(direction)
                 }
                 return true
@@ -194,19 +197,62 @@ final class IslandPanelController {
         if Prefs.haptics { Haptics.tap() }
     }
 
+    /// Glisser de page en cours : déplacement cumulé, axe choisi au début, dernier pas (pour l'élan), et s'il a
+    /// commencé sur la musique (alors c'est un changement de morceau, pas de page).
+    private var pageDrag: (dx: Double, dy: Double, horizontal: Bool?, last: Double, overMusic: Bool)?
+
+    /// Suit le glisser de page ; renvoie faux s'il a commencé sur la musique.
+    private func pageGesture(dx: Double, dy: Double, phase: IslandSwipe.Phase) -> Bool {
+        if phase == .began || pageDrag == nil {
+            pageDrag = (0, 0, nil, 0, isPointerOverMusic())
+        }
+        guard var d = pageDrag else { return false }
+        if d.overMusic {
+            if phase == .ended { pageDrag = nil }
+            return false
+        }
+        d.dx += dx
+        d.dy += dy
+        if dx != 0 { d.last = dx }
+        if d.horizontal == nil, max(abs(d.dx), abs(d.dy)) > 6 { d.horizontal = abs(d.dx) >= abs(d.dy) }
+        let pages = model.pages, current = model.currentPage
+        if d.horizontal == true {
+            // Au bout de la rangée, la page résiste (élastique) au lieu de suivre.
+            let target = IslandPages.neighbor(of: current, step: d.dx < 0 ? 1 : -1, in: pages)
+            model.pageDrag = CGFloat(target == current ? d.dx * 0.25 : d.dx)
+        }
+        if phase == .ended {
+            var step = 0
+            if d.horizontal == true {
+                if d.dx < -56 || (d.dx < -18 && d.last < -10) { step = 1 }
+                if d.dx > 56 || (d.dx > 18 && d.last > 10) { step = -1 }
+            }
+            let target = IslandPages.neighbor(of: current, step: step, in: pages)
+            withAnimation(.spring(response: 0.36, dampingFraction: 0.86)) {
+                model.pageDrag = 0
+                if target != current { model.showPage(target) }
+            }
+            if target != current, Prefs.haptics { Haptics.tap() }
+            pageDrag = nil
+        } else {
+            pageDrag = d
+        }
+        return true
+    }
+
+    /// Le pointeur est-il sur la colonne de musique ? (cadre publié par la vue, origine en haut à gauche)
+    private func isPointerOverMusic() -> Bool {
+        let frame = model.musicFrame
+        guard !frame.isEmpty else { return false }
+        let p = panel.convertPoint(fromScreen: NSEvent.mouseLocation)
+        return frame.insetBy(dx: -8, dy: -8).contains(CGPoint(x: p.x, y: panel.frame.height - p.y))
+    }
+
     /// Geste à deux doigts reconnu sur l'île.
     private func handle(_ direction: IslandSwipe.Direction) {
         DebugLog.write("geste: \(direction)")
         switch direction {
         case .left, .right:
-            // Île large ouverte : le glisser change de page (les doigts vers la gauche amènent la suivante).
-            if model.isExpanded, Prefs.wideLayout {
-                let before = model.currentPage
-                model.showPage(step: direction == .left ? 1 : -1)
-                guard model.currentPage != before else { return }
-                if Prefs.haptics { Haptics.tap() }
-                return
-            }
             guard Prefs.showMusic, model.nowPlaying != nil else { return }
             model.sendCommand(direction == .left ? .next : .prev)
         case .down:

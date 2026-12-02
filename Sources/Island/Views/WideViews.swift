@@ -11,13 +11,17 @@ struct WideExpandedView: View {
 
     var body: some View {
         let page = model.currentPage
+        let width = model.islandSize.width
+        // Chaque côté de l'encoche a une largeur fixe : rien ne peut pousser l'île de travers.
+        let wing = max(0, (width - 2 * Layout.wingInset - model.notch.width - 16) / 2)
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                StatusDateWeather().frame(maxWidth: .infinity, alignment: .leading)
-                Color.clear.frame(width: model.notch.width + 16)
-                StatusControls().frame(maxWidth: .infinity, alignment: .trailing)
+                StatusDateWeather().frame(width: wing, alignment: .leading)
+                Spacer(minLength: 0)
+                StatusControls().frame(width: wing, alignment: .trailing)
             }
-            .frame(height: model.notch.height)
+            .padding(.horizontal, Layout.wingInset - Layout.wideInset)
+            .frame(width: width - 2 * Layout.wideInset, height: model.notch.height)
 
             VStack(spacing: 10) {
                 if model.textEntry == .inbox { QuickAddRow() }
@@ -28,9 +32,12 @@ struct WideExpandedView: View {
                         .transition(pageTransition)
                 }
                 .frame(maxWidth: .infinity, alignment: .topLeading)
+                // La page suit les doigts pendant le glisser, et pâlit un peu en s'éloignant.
+                .offset(x: model.pageDrag)
+                .opacity(1 - min(0.45, abs(model.pageDrag) / 420))
             }
             .padding(.top, Layout.wideTop)
-            .frame(height: Layout.wideTop + model.widePageHeight, alignment: .top)
+            .frame(width: width - 2 * Layout.wideInset, height: Layout.wideTop + model.widePageHeight, alignment: .top)
 
             if model.pages.count > 1, model.textEntry != .clipboard {
                 PageDots(pages: model.pages, current: page)
@@ -55,10 +62,16 @@ struct WideExpandedView: View {
             switch page {
             case .general(let i):
                 let columns = model.generalColumnPages
-                if columns.indices.contains(i) {
-                    GeneralPageView(columns: columns[i])
-                } else {
-                    NothingPlaying()
+                VStack(alignment: .leading, spacing: 10) {
+                    if i == 0, model.claudeInline, let request = model.pendingPermission {
+                        InlineClaudeCard(request: request)
+                            .transition(.opacity.combined(with: .offset(y: -6)))
+                    }
+                    if columns.indices.contains(i) {
+                        GeneralPageView(columns: columns[i])
+                    } else if !(i == 0 && model.claudeInline) {
+                        NothingPlaying()
+                    }
                 }
             case .claude:
                 if let request = model.pendingPermission {
@@ -128,7 +141,8 @@ struct GeneralPageView: View {
                         .padding(.horizontal, IslandPages.columnSpacing / 2)
                 }
                 GeneralColumnView(column: column)
-                    .frame(minWidth: column.width, maxWidth: column == .music ? 380 : 230, alignment: .topLeading)
+                    .frame(minWidth: column.width, maxWidth: column == .music ? 380 : column == .sessions ? 340 : 230,
+                           alignment: .topLeading)
             }
             Spacer(minLength: 0)
         }
@@ -144,7 +158,27 @@ struct GeneralColumnView: View {
     var body: some View {
         switch column {
         case .music:
-            if let np = model.nowPlaying { MusicColumn(nowPlaying: np) }
+            if let np = model.nowPlaying {
+                MusicColumn(nowPlaying: np)
+                    // Cadre publié pour le geste : glisser ici change de morceau, ailleurs de page.
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { model.musicFrame = $0 }
+                    .onDisappear { model.musicFrame = .zero }
+            }
+        case .sessions:
+            titled {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(model.agentSessions.prefix(IslandPages.sessionsInColumn)) { session in
+                        Button { model.jumpToSession(session) } label: {
+                            AgentActivityRow(activity: session.activity)
+                                .frame(height: 26)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .help(session.jump.placeLabel.isEmpty ? "Session Claude Code"
+                              : "Revenir à la session (\(session.jump.placeLabel))")
+                    }
+                }
+            }
         case .today:
             titled { TodayColumn() }
         case .reminders:
@@ -318,5 +352,84 @@ struct NothingPlaying: View {
             }
             Spacer()
         }
+    }
+}
+
+/// Demande courte de Claude en haut du Général : autorisation sur une ligne, ou question et ses choix côte à côte.
+struct InlineClaudeCard: View {
+    @Environment(IslandModel.self) private var model
+    let request: PermissionRequest
+
+    var body: some View {
+        Group {
+            if request.isQuestion, let question = request.questions.first {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) {
+                        AgentCharacterView(mood: .curious)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(caption(question)).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).lineLimit(1)
+                            Text(question.question).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                        }
+                        Spacer(minLength: 8)
+                        countdown
+                        Button { model.answerInTerminal(request) } label: { Text("Terminal").foregroundStyle(.secondary) }
+                            .buttonStyle(.glass)
+                            .help("Répondre dans le terminal de Claude Code")
+                    }
+                    HStack(spacing: 8) {
+                        ForEach(question.options, id: \.label) { option in
+                            Button { model.answerQuestions(request, [question.question: option.label]) } label: {
+                                VStack(spacing: 0) {
+                                    // L'île ne prend jamais le focus : sans couleur explicite, macOS grise le texte.
+                                    Text(option.label).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
+                                        .foregroundStyle(.primary)
+                                    if !option.description.isEmpty {
+                                        Text(option.description).font(.system(size: 10.5)).foregroundStyle(.secondary).lineLimit(1)
+                                    }
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 3)
+                            }
+                            .buttonStyle(.glass)
+                            .help(option.description)
+                        }
+                    }
+                }
+                .frame(height: Layout.inlineQuestion, alignment: .top)
+            } else {
+                HStack(spacing: 10) {
+                    AgentCharacterView(mood: .curious)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Claude Code demande l'autorisation" + (request.project.map { " · \($0)" } ?? ""))
+                            .font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).lineLimit(1)
+                        Text(request.summary).font(.system(size: 13, weight: .medium)).lineLimit(1).truncationMode(.middle)
+                    }
+                    Spacer(minLength: 8)
+                    Button { model.respondToPermission(request, .deny) } label: { Text("Refuser").foregroundStyle(.primary) }
+                        .buttonStyle(.glass)
+                    Button("Autoriser") { model.respondToPermission(request, .allow) }
+                        .buttonStyle(.glassProminent)
+                        .tint(.green)
+                }
+                .frame(height: Layout.inlinePermission)
+            }
+        }
+        .controlSize(.regular)
+        .id(request.id)
+    }
+
+    private var countdown: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            Text("\(request.remaining(at: ctx.date)) s")
+                .font(.system(size: 11, design: .rounded)).monospacedDigit().foregroundStyle(.tertiary)
+                .help("Ensuite, la question passe dans le terminal")
+        }
+    }
+
+    private func caption(_ q: AgentQuestion) -> String {
+        var parts = ["Claude Code demande"]
+        if !q.header.isEmpty { parts.append(q.header) }
+        if let project = request.project { parts.append(project) }
+        return parts.joined(separator: " · ")
     }
 }

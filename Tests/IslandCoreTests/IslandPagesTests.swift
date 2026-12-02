@@ -6,7 +6,7 @@ struct IslandPagesTests {
     @Test func blocksBecomeColumnsInTheChosenOrder() {
         let order: [ExpandedSection] = [.agenda, .music, .flight, .reminders, .shelf, .agents, .systemStats, .claudeUsage, .shortcuts]
         let all = IslandPages.columns(order: order) { _ in true }
-        #expect(all == [.today, .music, .reminders, .mac, .shortcuts])
+        #expect(all == [.today, .music, .reminders, .sessions, .mac, .shortcuts])
         // Seul le vol est visible : la colonne « Aujourd'hui » existe quand même.
         let some = IslandPages.columns(order: order) { $0 == .flight || $0 == .claudeUsage }
         #expect(some == [.today, .mac])
@@ -41,7 +41,7 @@ struct IslandPagesTests {
 
     @Test func widthFollowsTheScreen() {
         #expect(IslandPages.width(forScreenWidth: 1512) == 832)
-        #expect(IslandPages.width(forScreenWidth: 1280) == 720)
+        #expect(IslandPages.width(forScreenWidth: 1280) == 780)
         #expect(IslandPages.width(forScreenWidth: 2560) == 1040)
     }
 }

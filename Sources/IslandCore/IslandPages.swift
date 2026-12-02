@@ -25,7 +25,7 @@ public enum IslandPage: Hashable, Sendable {
 /// Colonnes de la page Général. Plusieurs blocs de l'ancienne île partagent une colonne (la réunion et le vol
 /// forment « Aujourd'hui », le quota et les mesures du Mac forment « Mac »).
 public enum GeneralColumn: String, Hashable, Sendable, Identifiable {
-    case music, today, reminders, shortcuts, mac
+    case music, today, reminders, shortcuts, mac, sessions
 
     public var id: String { rawValue }
 
@@ -36,18 +36,28 @@ public enum GeneralColumn: String, Hashable, Sendable, Identifiable {
         case .reminders: "Rappels"
         case .shortcuts: "Raccourcis"
         case .mac: "Mac"
+        case .sessions: "Claude Code"
         }
     }
 
     /// Largeur souhaitée (points) : la musique prend plus de place, les autres colonnes la même.
-    public var width: Double { self == .music ? 260 : 150 }
+    public var width: Double {
+        switch self {
+        case .music: 260
+        case .sessions: 220
+        default: 150
+        }
+    }
 }
 
 public enum IslandPages {
+    /// Sessions Claude Code affichées en colonne dans le Général ; au-delà, elles ont leur page.
+    public static let sessionsInColumn = 3
+
     /// Espace entre deux colonnes.
     public static let columnSpacing: Double = 20
 
-    /// Colonne où va un bloc ; nil pour ceux qui ont leur propre page (sessions, étagère, Portal).
+    /// Colonne où va un bloc ; nil pour ceux qui ont leur propre page (étagère, Portal).
     public static func column(for section: ExpandedSection) -> GeneralColumn? {
         switch section {
         case .music: .music
@@ -55,7 +65,8 @@ public enum IslandPages {
         case .reminders: .reminders
         case .shortcuts: .shortcuts
         case .claudeUsage, .systemStats: .mac
-        case .agents, .shelf, .portal: nil
+        case .agents: .sessions
+        case .shelf, .portal: nil
         }
     }
 
@@ -108,8 +119,8 @@ public enum IslandPages {
         pages.contains(page) ? page : (pages.first ?? .general(0))
     }
 
-    /// Largeur de l'île ouverte selon l'écran : un peu plus de la moitié, entre 720 et 1 040 points.
+    /// Largeur de l'île ouverte selon l'écran : un peu plus de la moitié, entre 780 et 1 040 points.
     public static func width(forScreenWidth w: Double) -> Double {
-        min(1040, max(720, (w * 0.55).rounded()))
+        min(1040, max(780, (w * 0.55).rounded()))
     }
 }

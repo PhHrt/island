@@ -111,7 +111,9 @@ final class IslandModel {
     // Demande d'autorisation d'un agent IA en attente de réponse (carte en haut de la vue ouverte).
     var pendingPermission: PermissionRequest? {
         // Claude attend une réponse : l'île s'ouvre sur sa page.
-        didSet { if pendingPermission != nil, oldValue == nil, Prefs.wideLayout { page = .claude } }
+        didSet {
+            if pendingPermission != nil, oldValue == nil, Prefs.wideLayout { page = claudeInline ? .general(0) : .claude }
+        }
     }
     @ObservationIgnored var respondToPermission: (PermissionRequest, PermissionDecision) -> Void = { _, _ in }
     /// Réponses aux questions à choix (par texte de question), ou « répondre dans le terminal ».
@@ -293,12 +295,32 @@ final class IslandModel {
     /// Page choisie ; `pageStep` donne le sens de l'animation (+1 : la nouvelle page arrive de la droite).
     var page: IslandPage = .general(0)
     var pageStep = 1
+    /// Décalage de la page pendant qu'on la fait glisser à deux doigts (0 au repos).
+    var pageDrag: CGFloat = 0
+    /// Cadre de la colonne de musique dans la fenêtre (origine en haut à gauche) : y glisser change de morceau.
+    @ObservationIgnored var musicFrame: CGRect = .zero
+
+    /// Demande de Claude assez courte pour tenir en haut du Général (autorisation, question simple à 4 choix
+    /// au plus) ; un plan ou une question longue a sa propre page.
+    var claudeInline: Bool {
+        guard let r = pendingPermission, !r.isPlan else { return false }
+        guard r.isQuestion else { return true }
+        return r.questions.count == 1 && !r.questions[0].multiSelect && r.questions[0].options.count <= 4
+    }
+
+    var claudeBannerHeight: CGFloat {
+        guard claudeInline, let r = pendingPermission else { return 0 }
+        return (r.isQuestion ? Layout.inlineQuestion : Layout.inlinePermission) + 10
+    }
 
     var wideWidth: CGFloat { CGFloat(IslandPages.width(forScreenWidth: Double(screenWidth))) }
 
     /// Colonnes de la page Général, réparties sur une ou plusieurs pages selon la largeur.
     var generalColumnPages: [[GeneralColumn]] {
-        let columns = IslandPages.columns(order: sectionOrder, isVisible: isVisible)
+        // Jusqu'à 3 sessions, elles tiennent dans une colonne ; au-delà, elles ont leur page.
+        let columns = IslandPages.columns(order: sectionOrder) { section in
+            section == .agents ? activityVisible && agentSessions.count <= IslandPages.sessionsInColumn : isVisible(section)
+        }
         return IslandPages.chunk(columns, available: Double(wideWidth - 2 * Layout.wideInset))
     }
 
@@ -307,8 +329,9 @@ final class IslandModel {
     }
 
     var pages: [IslandPage] {
-        IslandPages.pages(generalCount: generalColumnPages.count, claudeWaiting: pendingPermission != nil,
-                          hasFiles: shelfVisible || portalRecent, hasAgents: activityVisible)
+        IslandPages.pages(generalCount: generalColumnPages.count, claudeWaiting: pendingPermission != nil && !claudeInline,
+                          hasFiles: shelfVisible || portalRecent,
+                          hasAgents: activityVisible && agentSessions.count > IslandPages.sessionsInColumn)
     }
 
     var currentPage: IslandPage { IslandPages.resolve(page, in: pages) }
@@ -341,6 +364,8 @@ final class IslandModel {
                 return title + CGFloat(min(Prefs.shortcuts.count, 3)) * 29
             case .mac:
                 return title + (Prefs.systemStats ? 3 * 20 : 0) + (claudeUsage?.fiveHour != nil ? 20 : 0)
+            case .sessions:
+                return title + CGFloat(min(agentSessions.count, IslandPages.sessionsInColumn)) * 26
             }
         }
         return max(heights.max() ?? 0, 44) + 4
@@ -353,7 +378,9 @@ final class IslandModel {
         switch currentPage {
         case .general(let i):
             let columns = generalColumnPages
-            return extra + (columns.indices.contains(i) ? generalHeight(columns[i]) : Layout.musicPlaceholder)
+            let banner = i == 0 ? claudeBannerHeight : 0
+            let body = columns.indices.contains(i) ? generalHeight(columns[i]) : (banner > 0 ? 0 : Layout.musicPlaceholder)
+            return extra + banner + body
         case .claude:
             return extra + max(permissionCardHeight - 8, Layout.permissionCard)
         case .files:
@@ -464,9 +491,14 @@ enum Layout {
     static let topFlare: CGFloat = 10
     /// Île large : marges intérieures, hauteur de la page Général, rangée des points.
     static let wideInset: CGFloat = 26
+    /// Marge des deux côtés de l'encoche (date à gauche, boutons à droite), plus près du bord.
+    static let wingInset: CGFloat = 18
     static let wideTop: CGFloat = 10
     static let wideBottom: CGFloat = 12
     static let pageDots: CGFloat = 20
+    /// Demande de Claude en haut du Général : autorisation sur une ligne, ou question et ses choix côte à côte.
+    static let inlinePermission: CGFloat = 50
+    static let inlineQuestion: CGFloat = 86
     /// Taille fixe de la fenêtre transparente qui héberge l'île.
     static let panelSize = CGSize(width: 1100, height: 720)
 }
