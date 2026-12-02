@@ -97,26 +97,43 @@ struct AgentActivityRow: View {
                     .foregroundStyle(tint)
                     .frame(width: 18)
             }
+            // L'activité passe avant le projet : c'est le projet qui se raccourcit d'abord.
             Text(activity.text)
                 .font(.system(size: 12.5, weight: .medium))
                 .lineLimit(1)
                 .truncationMode(.middle)
-            Spacer(minLength: 8)
-            HStack(spacing: compact ? 4 : 6) {
-                if compact {
-                    AgentDot(kind: agent, size: 6)
-                } else {
-                    AgentBadge(kind: agent)
-                        .foregroundStyle(.secondary)
-                }
-                if let project = activity.project {
-                    Text(project)
-                        .foregroundStyle(.tertiary)
-                }
-            }
-            .font(.system(size: 11))
-            .lineLimit(1)
+                .minimumScaleFactor(compact ? 0.9 : 1)
+                .layoutPriority(1)
+                // Le texte occupe toute la place jusqu'à la pastille (un Spacer ajoutait deux écarts de 8 points).
+                .frame(maxWidth: .infinity, alignment: .leading)
+            // Colonne étroite : la pastille seule, l'activité prend la place ; agent et projet sont dans l'infobulle.
+            trailing(showProject: !compact)
+                .fixedSize(horizontal: compact, vertical: false)
         }
+    }
+
+    private func trailing(showProject: Bool) -> some View {
+        HStack(spacing: compact ? 4 : 6) {
+            if compact {
+                AgentDot(kind: agent, size: 6)
+            } else {
+                AgentBadge(kind: agent)
+                    .foregroundStyle(.secondary)
+            }
+            if showProject, let project = activity.project {
+                Text(project)
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .font(.system(size: 11))
+        .lineLimit(1)
+    }
+
+    /// Infobulle d'une session dans la colonne étroite : agent, projet, et où elle ramène.
+    static func help(for session: AgentSession) -> String {
+        let who = [session.agent.productName, session.activity.project].compactMap { $0 }.joined(separator: " · ")
+        return session.jump.placeLabel.isEmpty ? who
+            : String(localized: "\(who) · revenir à la session (\(session.jump.placeLabel))")
     }
 
     private var symbol: String {
