@@ -23,6 +23,12 @@ struct WideExpandedView: View {
             .padding(.horizontal, Layout.wingInset - Layout.wideInset)
             .frame(width: width - 2 * Layout.wideInset, height: model.notch.height)
 
+            if model.onboarding != nil {
+                OnboardingView()
+                    .padding(.top, Layout.wideTop)
+                    .frame(width: width - 2 * Layout.wideInset, height: Layout.wideTop + model.onboardingHeight + Layout.pageDots,
+                           alignment: .top)
+            } else {
             VStack(spacing: 10) {
                 if model.textEntry == .inbox { QuickAddRow() }
                 if model.cameraPreviewOn { CameraPreviewBlock() }
@@ -42,6 +48,7 @@ struct WideExpandedView: View {
             if model.pages.count > 1, model.textEntry != .clipboard {
                 PageDots(pages: model.pages, current: page)
                     .frame(height: Layout.pageDots)
+            }
             }
         }
         .padding(.horizontal, Layout.wideInset)

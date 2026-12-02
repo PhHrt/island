@@ -43,6 +43,15 @@ final class AgendaProvider {
                 if self.prefsKey != self.lastPrefs { self.requestAccessAndFetch() }
             }
         }
+        NotificationCenter.default.addObserver(forName: .phareOnboardingFinished, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.model.calendarAccess = EKEventStore.authorizationStatus(for: .event) == .fullAccess ? .granted : .unknown
+                self.model.remindersAccess = EKEventStore.authorizationStatus(for: .reminder) == .fullAccess ? .granted : .unknown
+                self.lastPrefs = self.prefsKey
+                self.fetch()
+            }
+        }
         tick = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.update() }
         }
@@ -60,6 +69,13 @@ final class AgendaProvider {
         lastPrefs = prefsKey
         Task { [weak self] in
             guard let self else { return }
+            // Avant la fin de l'accueil, c'est lui qui demande : ici on lit seulement ce qui est déjà accordé.
+            guard Prefs.onboardingDone else {
+                self.model.calendarAccess = EKEventStore.authorizationStatus(for: .event) == .fullAccess ? .granted : .unknown
+                self.model.remindersAccess = EKEventStore.authorizationStatus(for: .reminder) == .fullAccess ? .granted : .unknown
+                self.fetch()
+                return
+            }
             if Prefs.agenda {
                 let ok = (try? await self.store.requestFullAccessToEvents()) ?? false
                 self.model.calendarAccess = ok ? .granted : .denied

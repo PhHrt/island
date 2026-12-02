@@ -60,6 +60,7 @@ enum Prefs {
         static let flightWeather = "flightWeather"
         static let wideLayout = "wideLayout"
         static let replaceSystemHUD = "replaceSystemHUD"
+        static let onboardingDone = "onboardingDone"
         static let quickAdd = "quickAdd"
         static let inboxList = "inboxList"
         static let clipboardHistory = "clipboardHistory"
@@ -194,6 +195,11 @@ enum Prefs {
     static var flightWeather: Bool { d.bool(forKey: Key.flightWeather) }
     static var wideLayout: Bool { d.bool(forKey: Key.wideLayout) }
     static var replaceSystemHUD: Bool { d.bool(forKey: Key.replaceSystemHUD) }
+    /// Vrai une fois l'accueil terminé : avant, aucune demande d'autorisation ne part toute seule.
+    static var onboardingDone: Bool {
+        get { d.bool(forKey: Key.onboardingDone) }
+        set { d.set(newValue, forKey: Key.onboardingDone) }
+    }
     static var quickAdd: Bool { d.bool(forKey: Key.quickAdd) }
     static var inboxList: String { d.string(forKey: Key.inboxList) ?? "" }
     static var clipboardHistory: Bool { d.bool(forKey: Key.clipboardHistory) }

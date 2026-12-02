@@ -234,7 +234,7 @@ final class IslandModel {
     }
 
     var mode: Mode {
-        if pendingPermission != nil || shelfTargeted { return .expanded }
+        if onboarding != nil || pendingPermission != nil || shelfTargeted { return .expanded }
         if prompterOn { return .prompter }
         if isExpanded { return .expanded }
         if toast != nil || levelHUD != nil { return .compact }
@@ -270,6 +270,9 @@ final class IslandModel {
             let lyricsWidth = showsCompactLyrics ? Layout.compactLyricsWidth : 0
             return CGSize(width: max(n.width + 2 * Layout.compactWing, lyricsWidth),
                           height: n.height + (showsCompactLyrics ? Layout.lyricLine : 0))
+        case .expanded where onboarding != nil:
+            return CGSize(width: max(n.width + 2 * Layout.compactWing, wideWidth),
+                          height: n.height + Layout.wideTop + onboardingHeight + Layout.pageDots + Layout.wideBottom)
         case .expanded where Prefs.wideLayout:
             let dots: CGFloat = pages.count > 1 && textEntry != .clipboard ? Layout.pageDots : 0
             return CGSize(width: max(n.width + 2 * Layout.compactWing, wideWidth),
@@ -298,6 +301,9 @@ final class IslandModel {
     var screenWidth: CGFloat = 1512
     /// Page choisie ; `pageStep` donne le sens de l'animation (+1 : la nouvelle page arrive de la droite).
     var page: IslandPage = .general(0)
+
+    /// Accueil du premier lancement, affiché dans l'île tant qu'il est en cours.
+    var onboarding: OnboardingState?
     var pageStep = 1
     /// Décalage de la page pendant qu'on la fait glisser à deux doigts (0 au repos).
     var pageDrag: CGFloat = 0
@@ -349,6 +355,13 @@ final class IslandModel {
 
     func showPage(step: Int) {
         showPage(IslandPages.neighbor(of: currentPage, step: step, in: pages))
+    }
+
+    var onboardingHeight: CGFloat {
+        switch onboarding?.step {
+        case .features: Layout.onboardingFeatures
+        default: Layout.onboardingPage
+        }
     }
 
     /// Hauteur d'une page Général : celle de sa colonne la plus haute (titre compris).
@@ -506,6 +519,9 @@ enum Layout {
     static let inlineQuestion: CGFloat = 86
     /// Page Fichiers (titre et vignettes) et plan de Claude en pleine largeur.
     static let filesPage: CGFloat = 112
+    /// Accueil : une page simple, ou la grille des fonctions.
+    static let onboardingPage: CGFloat = 112
+    static let onboardingFeatures: CGFloat = 150
     static let widePlan: CGFloat = 250
     /// Taille fixe de la fenêtre transparente qui héberge l'île.
     static let panelSize = CGSize(width: 1100, height: 720)

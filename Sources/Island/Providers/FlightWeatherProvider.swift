@@ -57,7 +57,7 @@ final class FlightWeatherProvider {
         timer?.tolerance = 30
         Task { [weak self] in
             guard let self else { return }
-            if EKEventStore.authorizationStatus(for: .event) != .fullAccess, Prefs.flightWeather, Self.config != nil {
+            if EKEventStore.authorizationStatus(for: .event) != .fullAccess, Prefs.flightWeather, Prefs.onboardingDone, Self.config != nil {
                 _ = try? await self.store.requestFullAccessToEvents()
             }
             self.refresh()

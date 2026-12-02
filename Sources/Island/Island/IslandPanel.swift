@@ -270,7 +270,7 @@ final class IslandPanelController {
     var windowNumber: Int { panel.windowNumber }
 
     func collapse(reason: String) {
-        guard model.isExpanded, !model.debugHold else { return }
+        guard model.isExpanded, !model.debugHold, model.onboarding == nil else { return }
         DebugLog.write("collapse: \(reason)")
         model.isExpanded = false
     }
