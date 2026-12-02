@@ -6,10 +6,12 @@ struct IslandView: View {
     @Environment(IslandModel.self) private var model
     @Environment(\.openSettings) private var openSettings
     @AppStorage(Prefs.Key.theme) private var themeRaw = Prefs.Theme.dark.rawValue
+    @AppStorage(Prefs.Key.wideLayout) private var wideLayout = true
 
     /// Ouverture : ressort souple, à peine élastique. Fermeture : plus courte et sans rebond, l'île rentre dans l'encoche.
-    private static let openSpring = Animation.spring(response: 0.4, dampingFraction: 0.8)
-    private static let closeSpring = Animation.spring(response: 0.3, dampingFraction: 0.95)
+    /// Façon Dynamic Island : l'île jaillit de l'encoche avec un léger rebond, et y rentre vite, à peine élastique.
+    private static let openSpring = Animation.spring(duration: 0.5, bounce: 0.26)
+    private static let closeSpring = Animation.spring(duration: 0.36, bounce: 0.1)
     /// Changement de taille sans changer de mode (un bloc apparaît, une ligne de paroles) : doux et sans rebond.
     private static let resizeSpring = Animation.spring(response: 0.35, dampingFraction: 0.9)
     /// Apparition du contenu, une fois la forme lancée.
@@ -99,9 +101,13 @@ struct IslandView: View {
         // Sans encoche, au repos : invisible, sauf au survol (on montre où cliquer). L'effacement attend que la
         // forme soit rentrée, sinon le contenu flotterait un instant sans fond pendant la fermeture.
         let hidden = model.mode == .idle && model.hidesWhenIdle && !model.isHovering
+        // En verre, le noir s'efface une fois l'île ouverte : sinon le verre, posé dessus, ne laisse rien voir.
+        let glassOpen = themed && theme == .glass
         return ZStack(alignment: .top) {
             shape.fill(.black)
-                .shadow(color: .black.opacity(expanded ? 0.35 : 0), radius: 14, y: 6)
+                .opacity(glassOpen ? 0 : 1)
+                .shadow(color: .black.opacity(expanded && !glassOpen ? 0.35 : 0), radius: 14, y: 6)
+                .animation(glassOpen ? .easeOut(duration: 0.3).delay(0.08) : .easeOut(duration: 0.1), value: glassOpen)
             if themed { themedBackground(shape: shape).transition(.opacity) }
         }
         .opacity(hidden ? 0 : 1)
@@ -112,11 +118,15 @@ struct IslandView: View {
     private func themedBackground(shape: NotchShape) -> some View {
         switch theme {
         case .glass:
+            // Liquid Glass d'Apple : le fond d'écran et les fenêtres transparaissent, flous et éclaircis.
+            // Seule la bande de l'encoche reste noire, pour la rejoindre sans couture, puis s'efface vite.
+            let band = model.notch.height / max(model.islandSize.height, 1)
             ZStack(alignment: .top) {
-                Color.clear.glassEffect(.regular.tint(.black.opacity(0.25)), in: shape)
-                // Le haut reste noir pour rejoindre l'encoche physique sans couture.
-                LinearGradient(colors: [.black, .black, .black.opacity(0)], startPoint: .top,
-                               endPoint: UnitPoint(x: 0.5, y: min(1, model.notch.height * 1.9 / max(model.islandSize.height, 1))))
+                Color.clear.glassEffect(.regular.tint(.black.opacity(0.12)), in: shape)
+                LinearGradient(stops: [.init(color: .black, location: 0),
+                                       .init(color: .black, location: band * 0.75),
+                                       .init(color: .black.opacity(0), location: min(1, band * 1.5))],
+                               startPoint: .top, endPoint: .bottom)
                     .clipShape(shape)
             }
         case .light:
@@ -133,10 +143,13 @@ struct IslandView: View {
 
     /// Le contenu de l'île ouverte arrive un peu après la forme, en fondu avec un léger zoom (transformation
     /// sur la carte graphique, sans nouvelle mise en page), et repart vite pour ne pas déborder pendant la fermeture.
+    /// Le contenu sort du flou en grandissant depuis l'encoche, juste derrière la forme ; à la fermeture,
+    /// il rétrécit et se brouille plus vite que la forme, qui l'avale.
     private static let openTransition = AnyTransition.asymmetric(
-        insertion: .opacity.combined(with: .scale(scale: 0.97, anchor: .top))
-            .animation(.easeOut(duration: 0.24).delay(0.05)),
-        removal: .opacity.animation(.easeIn(duration: 0.1)))
+        insertion: AnyTransition(.blurReplace).combined(with: .scale(scale: 0.9, anchor: .top))
+            .animation(.spring(duration: 0.42, bounce: 0.18).delay(0.06)),
+        removal: AnyTransition(.blurReplace).combined(with: .scale(scale: 0.94, anchor: .top))
+            .animation(.easeIn(duration: 0.14)))
 
     @ViewBuilder
     private var content: some View {
@@ -173,9 +186,14 @@ struct IslandView: View {
                 .padding(.top, model.notch.height + 2)
                 .transition(Self.openTransition)
         case .expanded:
-            ExpandedView()
-                .padding(.top, model.notch.height + 4)
-                .transition(Self.openTransition)
+            if wideLayout {
+                WideExpandedView()
+                    .transition(Self.openTransition)
+            } else {
+                ExpandedView()
+                    .padding(.top, model.notch.height + 4)
+                    .transition(Self.openTransition)
+            }
         }
     }
 }

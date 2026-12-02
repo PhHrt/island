@@ -49,7 +49,9 @@ struct FlightWeatherRow: View {
         .background(Capsule().fill(Self.tint(verdict).opacity(0.16)))
     }
 
-    private var detail: String {
+    private var detail: String { Self.detail(flight) }
+
+    static func detail(_ flight: FlightBriefing) -> String {
         guard let b = flight.briefing else { return "METAR et TAF en cours de lecture" }
         var text = b.summary.prefix(1).uppercased() + b.summary.dropFirst()
         // Vol imminent : l'observation du terrain compte autant que la prévision.
@@ -60,7 +62,9 @@ struct FlightWeatherRow: View {
         return text
     }
 
-    private var tooltip: String {
+    private var tooltip: String { Self.tooltip(flight) }
+
+    static func tooltip(_ flight: FlightBriefing) -> String {
         var lines = [flight.title]
         if let b = flight.briefing {
             for m in b.metars where !m.raw.isEmpty { lines.append(m.raw) }

@@ -242,6 +242,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     self.model.runShortcut(String(command.dropFirst("shortcut:".count)))
                 case "prompter": self.model.prompterOn ? self.model.stopPrompter() : self.model.startPrompter()
                 case "prompter-pause": self.model.togglePrompterPause()
+                case "hold":
+                    // L'île reste ouverte pour une capture : `screencapture -l <fenêtre>` ne montre qu'elle.
+                    self.model.debugHold.toggle()
+                    if self.model.debugHold { self.model.isExpanded = true }
+                    DebugLog.write("hold=\(self.model.debugHold) fenêtre=\(self.panel?.windowNumber ?? 0)")
+                case "shelf-clear": self.model.clearShelf()
+                case "page-next": self.model.showPage(step: 1)
+                case "page-prev": self.model.showPage(step: -1)
                 case "toggle":
                     self.model.isExpanded.toggle()
                     DebugLog.write("debug toggle -> \(self.model.isExpanded) mode=\(self.model.mode)")

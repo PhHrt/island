@@ -4,6 +4,17 @@ import IslandCore
 import SwiftUI
 
 struct StatusRow: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            StatusDateWeather()
+            Spacer()
+            StatusControls()
+        }
+    }
+}
+
+/// Moitié gauche de la ligne d'état : date et météo.
+struct StatusDateWeather: View {
     @Environment(IslandModel.self) private var model
     @Environment(\.colorScheme) private var colorScheme
 
@@ -20,7 +31,19 @@ struct StatusRow: View {
                 .help("\(w.place) · \(w.label)" + (w.high.map { " · max \(Int($0.rounded()))°" } ?? "")
                       + (w.low.map { " · min \(Int($0.rounded()))°" } ?? ""))
             }
-            Spacer()
+        }
+        .font(.system(size: 11, weight: .medium))
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+    }
+}
+
+/// Moitié droite de la ligne d'état : Concentration, boutons, sortie audio, batterie.
+struct StatusControls: View {
+    @Environment(IslandModel.self) private var model
+
+    var body: some View {
+        HStack(spacing: 8) {
             if model.isFocusActive {
                 Image(systemName: "moon.fill").foregroundStyle(.indigo).help("Mode Concentration actif")
             }
@@ -47,6 +70,7 @@ struct StatusRow: View {
                         .foregroundStyle(b.percent <= 20 && !b.pluggedIn ? .red : .secondary)
                     Text("\(b.percent) %").monospacedDigit()
                 }
+                .fixedSize()
             }
         }
         .font(.system(size: 11, weight: .medium))

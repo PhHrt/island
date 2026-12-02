@@ -119,7 +119,7 @@ struct Scrubber: View {
             let active = hovering || dragFraction != nil
 
             HStack(spacing: 8) {
-                Text(format(fraction * duration)).frame(width: 40, alignment: .trailing)
+                Text(format(fraction * duration)).fixedSize().frame(minWidth: 40, alignment: .trailing)
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(.primary.opacity(0.18))
@@ -140,7 +140,7 @@ struct Scrubber: View {
                     .onHover { hovering = $0 }
                 }
                 .frame(height: 14)
-                Text(format(duration)).frame(width: 40, alignment: .leading)
+                Text(format(duration)).fixedSize().frame(minWidth: 40, alignment: .leading)
             }
             .font(.system(size: 10.5, weight: .medium).monospacedDigit())
             .foregroundStyle(.secondary)
