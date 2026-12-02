@@ -1,5 +1,7 @@
+import CoreWLAN
 import Darwin
 import Foundation
+import Network
 import IslandCore
 import Observation
 
@@ -10,6 +12,9 @@ final class SystemStatsProvider {
     private weak var model: IslandModel?
     private var timer: Timer?
     private var last: SystemStats.Sample?
+    /// Chemin réseau courant (connecté ? par câble ?), suivi seulement pendant les mesures.
+    private var pathMonitor: NWPathMonitor?
+    private var path: (connected: Bool, wired: Bool) = (true, false)
 
     init(model: IslandModel) {
         self.model = model
@@ -32,6 +37,13 @@ final class SystemStatsProvider {
 
     private func startSampling() {
         guard timer == nil else { return }
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] p in
+            let state = (p.status == .satisfied, p.usesInterfaceType(.wiredEthernet))
+            DispatchQueue.main.async { self?.path = state }
+        }
+        monitor.start(queue: .global(qos: .utility))
+        pathMonitor = monitor
         last = Self.sample()
         measure()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
@@ -44,6 +56,8 @@ final class SystemStatsProvider {
         timer?.invalidate()
         timer = nil
         last = nil
+        pathMonitor?.cancel()
+        pathMonitor = nil
     }
 
     private func measure() {
@@ -57,6 +71,9 @@ final class SystemStatsProvider {
         }
         stats.memory = Self.memoryUsed() ?? stats.memory
         stats.pressure = SystemStats.MemoryPressure(level: Self.pressureLevel())
+        // Force du signal Wi-Fi : lisible sans autorisation (le nom du réseau, lui, n'est jamais lu).
+        let rssi = CWWiFiClient.shared().interface()?.rssiValue() ?? 0
+        stats.network = NetworkQuality(connected: path.connected, wired: path.wired, rssi: rssi)
         last = now
         if stats != model.systemStats { model.systemStats = stats }
     }

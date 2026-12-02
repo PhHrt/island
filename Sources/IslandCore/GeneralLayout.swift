@@ -50,9 +50,10 @@ public struct GeneralLayout: Codable, Equatable, Sendable {
         /// Largeur en points.
         public var points: Double {
             switch width {
-            case .narrow: kind == .music ? 210 : 130
-            case .normal: kind == .music ? 250 : 165
-            case .wide: kind == .music ? 300 : 230
+            // Mac n'a plus qu'une rangée de jauges rondes : il lui faut moins de place.
+            case .narrow: kind == .music ? 210 : kind == .mac ? 110 : 130
+            case .normal: kind == .music ? 250 : kind == .mac ? 140 : 165
+            case .wide: kind == .music ? 300 : kind == .mac ? 190 : 230
             }
         }
 
@@ -126,6 +127,90 @@ public struct GeneralLayout: Codable, Equatable, Sendable {
         }
         pages[1] = rest
         return pages.filter { !$0.isEmpty }
+    }
+
+    // MARK: Colonnes empilées
+
+    /// Une place sur la page : une colonne, ou deux colonnes peu remplies l'une sous l'autre.
+    public struct Slot: Equatable, Identifiable, Sendable {
+        public var columns: [Column]
+        public var id: String { columns.map(\.id).joined(separator: "+") }
+        /// Largeur : celle de la plus large des deux.
+        public var points: Double { columns.map(\.points).max() ?? 0 }
+        public var isStacked: Bool { columns.count > 1 }
+
+        public init(_ columns: [Column]) { self.columns = columns }
+    }
+
+    /// Écart vertical entre deux colonnes empilées.
+    public static let stackGap: Double = 12
+    /// Une pile peut dépasser un peu la colonne la plus haute de la page, jamais plus que ceci.
+    public static let stackMinLimit: Double = 120
+
+    /// Pages en places, avec empilement automatique (choix de Paul, 3 décembre 2026) :
+    /// 1. si la page ne tient pas à sa largeur normale, les deux colonnes les plus légères (jamais la musique)
+    ///    s'empilent, tant que la page déborde et que la pile reste assez basse ;
+    /// 2. la largeur gagnée élargit d'abord les colonnes ; une colonne de la page 2 ne remonte que si elle tient
+    ///    à sa largeur normale, à côté ou empilée sur une colonne légère.
+    /// - Parameters:
+    ///   - height: hauteur de chaque colonne (titre compris), en points.
+    public func slots(where include: (Column) -> Bool = { _ in true }, available: Double,
+                      spacing: Double = IslandPages.columnSpacing, height: (Column) -> Double) -> [[Slot]] {
+        let pageNumbers = Set(columns.map(\.page)).sorted()
+        var pages = pageNumbers.map { n in columns.filter { $0.page == n && include($0) } }.filter { !$0.isEmpty }
+        guard !pages.isEmpty else { return [] }
+
+        func used(_ slots: [Slot]) -> Double {
+            slots.reduce(0) { $0 + $1.points } + spacing * Double(max(slots.count - 1, 0))
+        }
+        func slotHeight(_ s: Slot) -> Double {
+            s.columns.reduce(0) { $0 + height($1) } + Self.stackGap * Double(max(s.columns.count - 1, 0))
+        }
+        func limit(_ slots: [Slot]) -> Double {
+            max(Self.stackMinLimit, slots.map(slotHeight).max() ?? 0)
+        }
+        func stackable(_ s: Slot) -> Bool { !s.isStacked && s.columns.first?.kind != .music }
+
+        /// Empile la paire la plus légère ; faux s'il n'y en a aucune qui tienne.
+        func stackLightestPair(_ slots: inout [Slot]) -> Bool {
+            let cap = limit(slots)
+            var best: (i: Int, j: Int, h: Double)?
+            for i in slots.indices where stackable(slots[i]) {
+                for j in slots.indices where j > i && stackable(slots[j]) {
+                    let h = slotHeight(slots[i]) + slotHeight(slots[j]) + Self.stackGap
+                    if h <= cap, h < (best?.h ?? .infinity) { best = (i, j, h) }
+                }
+            }
+            guard let best else { return false }
+            slots[best.i].columns += slots[best.j].columns
+            slots.remove(at: best.j)
+            return true
+        }
+
+        var result: [[Slot]] = pages.map { $0.map { Slot([$0]) } }
+        for p in result.indices {
+            while used(result[p]) > available, stackLightestPair(&result[p]) {}
+        }
+        // Remonter des colonnes de la page 2, dans l'ordre, tant qu'elles tiennent.
+        if result.count >= 2 {
+            var rest: [Slot] = []
+            for slot in result[1] {
+                guard rest.isEmpty, let column = slot.columns.first, !slot.isStacked else { rest.append(slot); continue }
+                if used(result[0]) + spacing + column.points <= available {
+                    result[0].append(slot)
+                } else if column.kind != .music,
+                          let k = result[0].indices
+                            .filter({ stackable(result[0][$0]) && result[0][$0].points >= column.points
+                                && slotHeight(result[0][$0]) + Self.stackGap + height(column) <= limit(result[0]) })
+                            .min(by: { slotHeight(result[0][$0]) < slotHeight(result[0][$1]) }) {
+                    result[0][k].columns.append(column)
+                } else {
+                    rest.append(slot)
+                }
+            }
+            result[1] = rest
+        }
+        return result.filter { !$0.isEmpty }
     }
 
     // MARK: Édition

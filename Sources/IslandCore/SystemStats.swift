@@ -11,6 +11,8 @@ public struct SystemStats: Equatable, Sendable {
     public var upload: Double
     /// Pression mémoire selon macOS : c'est elle qui compte, pas le pourcentage (macOS remplit la mémoire exprès).
     public var pressure: MemoryPressure
+    /// Qualité du réseau (signal Wi-Fi, câble ou hors ligne), affichée à la place des débits.
+    public var network: NetworkQuality = .good
 
     public enum MemoryPressure: Equatable, Sendable {
         case normal, warning, critical

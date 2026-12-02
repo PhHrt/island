@@ -360,9 +360,11 @@ final class IslandModel {
         }
     }
 
-    /// Pages du Général : celles choisies par l'utilisateur, sans les colonnes qui n'ont rien à montrer.
-    var generalColumnPages: [[GeneralLayout.Column]] {
-        generalLayout.pages(where: isColumnShown, available: Double(wideWidth - 2 * Layout.wideInset))
+    /// Pages du Général : celles choisies par l'utilisateur, sans les colonnes qui n'ont rien à montrer ;
+    /// les colonnes peu remplies s'empilent quand la page manque de largeur (voir GeneralLayout.slots).
+    var generalColumnPages: [[GeneralLayout.Slot]] {
+        generalLayout.slots(where: isColumnShown, available: Double(wideWidth - 2 * Layout.wideInset),
+                            height: { Double(self.columnHeight($0)) })
     }
 
     var portalRecent: Bool {
@@ -395,27 +397,32 @@ final class IslandModel {
         }
     }
 
-    /// Hauteur d'une page Général : celle de sa colonne la plus haute (titre compris).
-    func generalHeight(_ columns: [GeneralLayout.Column]) -> CGFloat {
+    /// Hauteur d'une colonne, titre compris.
+    func columnHeight(_ c: GeneralLayout.Column) -> CGFloat {
         let title: CGFloat = 21
-        let heights = columns.map { c -> CGFloat in
-            switch c.kind {
-            case .music:
-                return 100
-            case .today:
-                let event: CGFloat = c.shows(.meeting) && agendaEvent != nil ? 34 : 0
-                let flight: CGFloat = c.shows(.flight) && Prefs.flightWeather && flight != nil ? 48 : 0
-                return title + event + flight + (event > 0 && flight > 0 ? 8 : 0)
-            case .reminders:
-                return title + CGFloat(min(agendaTasks.count, 3)) * 24 + (agendaTasks.count > 3 ? 16 : 0)
-            case .shortcuts:
-                return title + CGFloat(min(Prefs.shortcuts.count, 3)) * 29
-            case .mac:
-                let stats = Prefs.systemStats ? c.contents.intersection([.cpu, .memory, .network]).count : 0
-                return title + CGFloat(stats) * 20 + (c.shows(.quota) && claudeUsage?.fiveHour != nil ? 20 : 0)
-            case .sessions:
-                return title + CGFloat(min(agentSessions.count, IslandPages.sessionsInColumn)) * 26
-            }
+        switch c.kind {
+        case .music:
+            return 100
+        case .today:
+            let event: CGFloat = c.shows(.meeting) && agendaEvent != nil ? 34 : 0
+            let flight: CGFloat = c.shows(.flight) && Prefs.flightWeather && flight != nil ? 48 : 0
+            return title + event + flight + (event > 0 && flight > 0 ? 8 : 0)
+        case .reminders:
+            return title + CGFloat(min(agendaTasks.count, 3)) * 24 + (agendaTasks.count > 3 ? 16 : 0)
+        case .shortcuts:
+            return title + CGFloat(min(Prefs.shortcuts.count, 3)) * 29
+        case .mac:
+            // Une seule rangée de jauges rondes (32 points et leur légende).
+            return title + 50
+        case .sessions:
+            return title + CGFloat(min(agentSessions.count, IslandPages.sessionsInColumn)) * 26
+        }
+    }
+
+    /// Hauteur d'une page Général : celle de sa place la plus haute (deux colonnes empilées comptent ensemble).
+    func generalHeight(_ slots: [GeneralLayout.Slot]) -> CGFloat {
+        let heights = slots.map { slot in
+            slot.columns.map(columnHeight).reduce(0, +) + CGFloat(GeneralLayout.stackGap) * CGFloat(max(slot.columns.count - 1, 0))
         }
         return max(heights.max() ?? 0, 44) + 4
     }
