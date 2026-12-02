@@ -1,0 +1,51 @@
+PHARE — INSTALLATION
+====================
+
+Phare turns your Mac's notch into a living island: music and lyrics, your next meeting
+and reminders, Claude Code sessions, a file shelf, volume and brightness, clipboard…
+
+Requires macOS 26 or later (Apple silicon or Intel Mac).
+
+
+1. INSTALL
+----------
+Drag "Phare" onto the "Applications" folder in this window.
+
+
+2. FIRST LAUNCH
+---------------
+Phare isn't distributed through the App Store, so macOS blocks it the first time:
+
+  a. Open Phare from the Applications folder. macOS says it can't verify
+     the app: click "Done".
+  b. Open System Settings → Privacy & Security.
+  c. At the bottom, next to "Phare was blocked", click "Open Anyway",
+     then confirm with your password or Touch ID.
+
+You only do this once. Then the island comes out of the notch and guides you: your
+features, then permissions one by one. Updates arrive on their own.
+
+IF MACOS SAYS "PHARE IS DAMAGED" (and doesn't offer "Open Anyway"):
+the app isn't broken, it's the protection on downloaded files. Open the Terminal app
+(Applications → Utilities), paste this line and press Return:
+
+    xattr -dr com.apple.quarantine /Applications/Phare.app
+
+Then open Phare again. This only removes the "downloaded from the internet" mark
+on Phare; it doesn't touch anything else.
+
+
+3. SETTINGS
+-----------
+Phare has no Dock icon. For settings: the menu bar icon, or right-click the island at
+the top of the screen. The pencil in the open island arranges the General page
+(columns, content, width, pages).
+
+  - Open Phare at login: Settings → General.
+  - Claude Code: Settings → AI agents → "Connect Claude Code".
+  - Language: Settings → Appearance (Automatic, Français, English).
+
+
+Nothing is sent anywhere, except the song title to LRCLib (lyrics), the chosen city's
+coordinates to Open-Meteo (weather) and the update check on GitHub. All can be turned
+off in settings.

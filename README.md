@@ -1,59 +1,46 @@
 # Phare
 
-Phare fait de l'encoche du MacBook une zone vivante : musique en cours, paroles synchronisées,
-égaliseur par application, écouteurs, batterie, météo, prochaine réunion et rappels, étagère de fichiers
-avec AirDrop, envoi de fichiers depuis l'iPhone, et suivi des sessions Claude Code.
-Sur un écran sans encoche (écran externe, MacBook fermé), l'île apparaît en haut au centre quand il se passe
-quelque chose.
+**L'encoche de ton Mac, enfin utile.** Phare fait de l'encoche du MacBook une île vivante : musique et paroles,
+prochaine réunion et rappels, sessions Claude Code (questions, plans, autorisations), étagère de fichiers, volume
+et luminosité, presse-papiers, roue de conversion… Elle s'ouvre quand tu en as besoin, puis s'efface.
 
-App macOS native (Swift / SwiftUI), sans compte, sans publicité, sans télémétrie.
+**[Télécharger Phare](https://github.com/PhHrt/phare/releases/latest/download/Phare.dmg)** ·
+[page de Phare](https://phhrt.github.io/phare/) · gratuit, open source (MIT), sans compte, sans publicité, sans télémétrie.
 
-*English summary: Phare turns the MacBook notch into a live area for now playing, synced lyrics, a per-app
-equalizer, headphones, battery, weather and iPhone-to-Mac file transfer. Native macOS app (Swift/SwiftUI),
-French UI, macOS 26+. Several features rely on private macOS APIs and may break with system updates.*
+*English: Phare turns your MacBook's notch into a living island — music and lyrics, your next meeting and
+reminders, Claude Code sessions (questions, plans, permissions), a file shelf, volume and brightness, clipboard
+history, a file conversion wheel. Free and open source, in English and French.
+[Download](https://github.com/PhHrt/phare/releases/latest/download/Phare.dmg) ·
+[website](https://phhrt.github.io/phare/).*
 
 ## Fonctions
 
 | Fonction | Ce qu'elle fait |
 | --- | --- |
-| Lecture en cours | Pochette, titre, contrôles et barre de progression pour Music, Spotify, les navigateurs… |
-| Paroles | Paroles synchronisées ([LRCLib](https://lrclib.net)), ligne sous l'encoche, remplissage progressif |
-| Égaliseur par app | 10 bandes et préréglages, réglés séparément pour chaque application |
-| Sortie audio | Changement de sortie, AirPlay, annonce des écouteurs Bluetooth avec leur batterie |
-| Batterie | Branchement, débranchement, alertes à 20 % et 10 % |
-| Météo et Concentration | Météo de la ville choisie ([Open-Meteo](https://open-meteo.com)), indicateur de mode Concentration |
-| Écran verrouillé | Lecteur, paroles mot par mot et widgets par-dessus l'écran verrouillé |
-| Agenda et Rappels | Réunion en cours ou suivante avec compte à rebours et bouton « Rejoindre » (Meet, Teams, Zoom…), toast 5 min avant, rappels du jour à cocher |
-| Étagère | Fichiers déposés sur l'encoche, gardés à portée, à reprendre en les glissant ailleurs ou à envoyer en AirDrop |
-| Portal | Photos, vidéos, fichiers et presse-papiers envoyés de l'iPhone au Mac, en réseau local et chiffré |
-| Apparence | Thèmes Sombre, Verre (Liquid Glass) et Clair ; choix de l'écran |
-| Agents IA | Claude Code dans l'île : sessions en cours, retour à la session d'un clic, fin de tâche, autorisations Autoriser / Refuser ([guide](docs/AGENT-HOOKS.md)) |
+| Île large en pages | Page Général en colonnes, réglée dans l'île (crayon) : contenu, largeur, page ; pages qui n'apparaissent que quand il se passe quelque chose |
+| Lecture en cours | Pochette, titre, commandes, paroles synchronisées ([LRCLib](https://lrclib.net)) ; deux doigts sur l'île pour changer de morceau |
+| Agenda et Rappels | Réunion en cours ou suivante avec compte à rebours et « Rejoindre » ; rappels du jour à cocher ; ⌥⌘I pour ajouter une tâche |
+| Claude Code | Sessions en cours, questions à choix, plans, autorisations Autoriser / Refuser, quota ; branché d'un clic ([guide](docs/AGENT-HOOKS.md)) |
+| Fichiers | Étagère sur l'encoche, AirDrop ; glisser un fichier puis ⇧ : roue de conversion (PDF, JPEG, Word, MP4…) |
+| Volume et luminosité | Barre fluide sous l'encoche à la place de celle de macOS |
+| Presse-papiers | ⌥⌘V : les 20 dernières copies, jamais les mots de passe |
+| Et aussi | Égaliseur par app, Mac gardé éveillé, processeur et mémoire, prompteur sous la caméra, micro coupé d'un clic, météo, écran verrouillé |
+| Langues et mises à jour | Français et anglais ; mises à jour automatiques ([Sparkle](https://sparkle-project.org)) |
 
 ## Configuration requise
 
-- macOS 26 ou plus récent, Mac Apple Silicon ou Intel.
-- App iPhone Portal (facultative) : iOS 26 ou plus récent.
+- macOS 26 ou plus récent, Mac Apple Silicon ou Intel. Pensé pour les MacBook à encoche, marche aussi sans.
 
 ## Installation
 
-Il n'existe pas encore de version notarisée par Apple. Deux possibilités :
+1. Télécharge [Phare.dmg](https://github.com/PhHrt/phare/releases/latest/download/Phare.dmg) et glisse Phare dans Applications.
+2. Phare n'est pas notarisé par Apple : au premier lancement, macOS le bloque. Réglages Système →
+   Confidentialité et sécurité → « Ouvrir quand même ». Si macOS dit que l'app est « endommagée » :
+   `xattr -dr com.apple.quarantine /Applications/Phare.app`.
+3. L'île sort de l'encoche et te guide (fonctions, autorisations). Les mises à jour arrivent ensuite toutes seules.
 
-- **Construire l'app** (recommandé) : Xcode 27, puis
-
-  ```bash
-  git clone https://github.com/PhHrt/phare.git && cd island
-  scripts/make-app.sh --install
-  ```
-
-  Sans certificat de développeur dans le trousseau, l'app est signée localement (« ad hoc ») et macOS peut
-  redemander certaines autorisations après chaque build.
-
-- **DMG** (`scripts/make-dmg.sh`) : au premier lancement, macOS bloque l'app ; l'autoriser dans
-  Réglages Système → Confidentialité et sécurité → « Ouvrir quand même ».
-  La notice [Resources/Installation.txt](Resources/Installation.txt) détaille l'installation et les autorisations.
-
-L'app iPhone Portal se construit avec Xcode depuis `PortalApp/` ; voir le
-[guide de développement](docs/DEVELOPMENT.md#portal-iphone--mac).
+**Construire depuis le code** : Xcode 27, puis `scripts/make-app.sh --install`
+([guide de développement](docs/DEVELOPMENT.md), [publier une version](docs/PUBLIER.md)).
 
 ## Limites à connaître
 
