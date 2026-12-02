@@ -48,7 +48,9 @@ XML
 echo "OK : $OUT (Phare $VERSION, build $BUILD)"
 
 if [[ "$2" == "--publish" ]]; then
-  gh release create "v$VERSION" "$OUT/Phare-$VERSION.dmg" "$OUT/appcast.xml" --repo PhHrt/phare \
+  # Phare.dmg : même fichier sous un nom fixe, pour le bouton de la page (…/releases/latest/download/Phare.dmg).
+  cp "$OUT/Phare-$VERSION.dmg" "$OUT/Phare.dmg"
+  gh release create "v$VERSION" "$OUT/Phare-$VERSION.dmg" "$OUT/Phare.dmg" "$OUT/appcast.xml" --repo PhHrt/phare \
     --title "Phare $VERSION" --notes-file "${PHARE_NOTES:-/dev/null}"
   echo "Publiée : https://github.com/PhHrt/phare/releases/tag/v$VERSION"
 else

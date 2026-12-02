@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phare — l'encoche de ton Mac, enfin utile</title>
+<meta name="description" content="Phare fait de l'encoche du MacBook une île vivante : musique, agenda, Claude Code, fichiers. Gratuit, open source, sans compte.">
+<style>
+  :root {
+    --bg: #f5f5f7; --card: #ffffff; --ink: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7;
+    --accent: #0071e3; --island: #0b0b0b; --island-ink: #f5f5f7; --island-muted: #98989d;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+         -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  [data-lang] { display: none; }
+  html[lang="fr"] [data-lang="fr"], html[lang="en"] [data-lang="en"] { display: revert; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; }
+  .brand svg { width: 26px; height: 26px; }
+  .langs button { border: 0; background: none; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; padding: 4px 6px; }
+  .langs button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+
+  header.hero { text-align: center; padding: 56px 0 24px; }
+  h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 18px; font-weight: 700; }
+  .lede { font-size: clamp(19px, 2.4vw, 24px); color: var(--muted); max-width: 720px; margin: 0 auto 30px; line-height: 1.4; }
+  .cta { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: #fff; border-radius: 980px;
+         padding: 14px 28px; font-size: 18px; font-weight: 600; }
+  .cta:hover { text-decoration: none; background: #0077ed; }
+  .cta-note { color: var(--muted); font-size: 14px; margin-top: 12px; }
+
+  /* Écran de Mac avec l'île */
+  .stage { margin: 48px auto 0; max-width: 940px; background: linear-gradient(160deg, #c9d6e8, #e9e2f3 55%, #f3e7dc);
+           border-radius: 22px; aspect-ratio: 16 / 7.2; position: relative; overflow: hidden;
+           box-shadow: 0 30px 80px rgba(0, 0, 0, 0.12); }
+  .menubar { position: absolute; inset: 0 0 auto 0; height: 26px; background: rgba(255,255,255,0.35); }
+  .island { position: absolute; top: 0; left: 50%; transform: translateX(-50%); background: var(--island); color: var(--island-ink);
+            border-radius: 0 0 30px 30px; overflow: hidden; transition: width .55s cubic-bezier(.3,1.4,.5,1), height .55s cubic-bezier(.3,1.4,.5,1);
+            width: 200px; height: 26px; font-size: 12px; }
+  .island.open { width: min(84%, 780px); height: 190px; }
+  .island .inner { opacity: 0; transition: opacity .25s .15s; padding: 8px 22px; }
+  .island.open .inner { opacity: 1; }
+  .top { display: flex; justify-content: space-between; color: var(--island-muted); font-size: 11px; height: 18px; }
+  .cols { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 18px; margin-top: 14px; }
+  .col h4 { margin: 0 0 8px; font-size: 10.5px; color: #6c6c70; font-weight: 600; }
+  .art { width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, #ff9f0a, #ff375f); flex: none; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .t { font-weight: 600; font-size: 13px; color: var(--island-ink); }
+  .m { color: var(--island-muted); font-size: 11.5px; }
+  .bar { height: 4px; border-radius: 4px; background: #2c2c2e; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 38%; background: #f5f5f7; border-radius: 4px; }
+  .gauge { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+  .gauge b { flex: 1; height: 4px; border-radius: 4px; background: #2c2c2e; position: relative; }
+  .gauge b::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); background: #30d158; border-radius: 4px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  .dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+  .dots span { width: 6px; height: 6px; border-radius: 3px; background: #48484a; }
+  .dots span.on { width: 16px; background: #d1d1d6; }
+
+  section { padding: 72px 0 0; }
+  h2 { font-size: clamp(30px, 4.4vw, 44px); letter-spacing: -0.015em; line-height: 1.1; margin: 0 0 14px; text-align: center; }
+  .sub { text-align: center; color: var(--muted); font-size: 19px; max-width: 640px; margin: 0 auto 36px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+  .card { background: var(--card); border-radius: 18px; padding: 24px; }
+  .card .ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-size: 19px; margin-bottom: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+
+  .mini { background: var(--island); color: var(--island-ink); border-radius: 0 0 18px 18px; padding: 10px 14px; margin: -24px -24px 18px;
+          font-size: 11.5px; min-height: 62px; }
+  .chip { display: inline-block; border-radius: 99px; padding: 3px 10px; font-size: 11px; margin-right: 4px; }
+
+  .steps { counter-reset: s; display: grid; gap: 14px; max-width: 760px; margin: 0 auto; }
+  .step { background: var(--card); border-radius: 16px; padding: 18px 22px 18px 62px; position: relative; }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; left: 20px; top: 18px; width: 28px; height: 28px;
+                  border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+  .step b { display: block; margin-bottom: 2px; }
+  .step span { color: var(--muted); font-size: 15px; }
+  code { font: 14px ui-monospace, "SF Mono", Menlo, monospace; background: #e8e8ed; border-radius: 6px; padding: 2px 6px; }
+  .note { max-width: 760px; margin: 18px auto 0; color: var(--muted); font-size: 14.5px; text-align: center; }
+
+  .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; color: var(--muted); font-size: 15px; margin-top: 8px; }
+  footer { padding: 72px 0 48px; text-align: center; color: var(--muted); font-size: 14px; }
+  .final { text-align: center; padding: 80px 0 0; }
+
+  @media (max-width: 640px) {
+    .cols { grid-template-columns: 1fr 1fr; }
+    .cols .col:nth-child(n+3) { display: none; }
+    .island.open { height: 170px; }
+    .stage { aspect-ratio: 4 / 3; }
+  }
+  @media (prefers-reduced-motion: reduce) { .island { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M9 21h6M10 21l1-12h2l1 12M9 9h6M10.5 9l.5-3h2l.5 3M12 3v3"/><path d="M5 6.5 8 7.5M19 6.5 16 7.5M4 10h3M20 10h-3" stroke="#ff9f0a"/>
+      </svg>
+      Phare
+    </div>
+    <div class="langs" role="group" aria-label="Langue / Language">
+      <button data-set="fr" aria-pressed="true">FR</button><button data-set="en" aria-pressed="false">EN</button>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1><span data-lang="fr">L'encoche de ton Mac,<br>enfin utile.</span><span data-lang="en">Your Mac's notch,<br>finally useful.</span></h1>
+    <p class="lede">
+      <span data-lang="fr">Phare fait de l'encoche du MacBook une île vivante : ta musique, ta prochaine réunion, tes sessions Claude Code, tes fichiers. Elle s'ouvre quand tu en as besoin, puis s'efface.</span>
+      <span data-lang="en">Phare turns your MacBook's notch into a living island: your music, your next meeting, your Claude Code sessions, your files. It opens when you need it, then gets out of the way.</span>
+    </p>
+    <a class="cta" href="https://github.com/PhHrt/phare/releases/latest/download/Phare.dmg">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+      <span data-lang="fr">Télécharger Phare</span><span data-lang="en">Download Phare</span>
+    </a>
+    <div class="cta-note">
+      <span data-lang="fr">Gratuit · open source · macOS 26 ou plus récent · Apple Silicon et Intel</span>
+      <span data-lang="en">Free · open source · macOS 26 or later · Apple silicon and Intel</span>
+    </div>
+  </header>
+
+  <div class="stage" aria-hidden="true">
+    <div class="menubar"></div>
+    <div class="island" id="island">
+      <div class="inner">
+        <div class="top"><span data-lang="fr">Mercredi 2 décembre · 9°</span><span data-lang="en">Wednesday 2 December · 48°</span><span>✦ ☕ 82 %</span></div>
+        <div class="cols">
+          <div class="col">
+            <div class="row"><div class="art"></div><div><div class="t">Lighthouse Sessions</div><div class="m">The Keepers</div></div></div>
+            <div class="bar"><i></i></div>
+          </div>
+          <div class="col"><h4><span data-lang="fr">Aujourd'hui</span><span data-lang="en">Today</span></h4>
+            <div class="t"><span data-lang="fr">Point d'équipe</span><span data-lang="en">Team sync</span></div>
+            <div class="m"><span data-lang="fr">dans 8 min · Rejoindre</span><span data-lang="en">in 8 min · Join</span></div>
+          </div>
+          <div class="col"><h4>Claude Code</h4>
+            <div class="m"><span class="dot" style="background:#64d2ff"></span><span data-lang="fr">Modifie App.swift</span><span data-lang="en">Edits App.swift</span></div>
+            <div class="m" style="margin-top:6px"><span class="dot" style="background:#30d158"></span><span data-lang="fr">Tâche terminée</span><span data-lang="en">Task finished</span></div>
+          </div>
+          <div class="col"><h4>Mac</h4>
+            <div class="gauge m">CPU <b style="--v:18%"></b></div>
+            <div class="gauge m">RAM <b style="--v:62%"></b></div>
+            <div class="gauge m">5 h <b style="--v:41%"></b></div>
+          </div>
+        </div>
+        <div class="dots"><span class="on"></span><span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2><span data-lang="fr">Tout ce qui compte, sous l'encoche.</span><span data-lang="en">Everything that matters, under the notch.</span></h2>
+    <p class="sub"><span data-lang="fr">Une page Général que tu composes toi-même, et des pages qui n'apparaissent que quand il se passe quelque chose.</span><span data-lang="en">A General page you arrange yourself, and pages that only appear when something happens.</span></p>
+    <div class="grid">
+      <div class="card">
+        <div class="mini"><div class="row"><div class="art" style="width:32px;height:32px;border-radius:8px"></div><div><div class="t" style="font-size:12px">Lighthouse Sessions</div><div class="m">♪ <span data-lang="fr">« et la lumière tourne »</span><span data-lang="en">“and the light turns”</span></div></div></div></div>
+        <h3><span data-lang="fr">Musique et paroles</span><span data-lang="en">Music and lyrics</span></h3>
+        <p><span data-lang="fr">La pochette, les commandes, les paroles synchronisées. Deux doigts sur l'île pour passer au morceau suivant.</span><span data-lang="en">Artwork, controls and synced lyrics. Two fingers on the island to skip to the next track.</span></p>
+      </div>
+      <div class="card">
+        <div class="mini"><div class="m" style="margin-bottom:6px"><span data-lang="fr">Claude Code demande l'autorisation</span><span data-lang="en">Claude Code asks for permission</span></div><span class="chip" style="background:#2c2c2e">swift test</span><span class="chip" style="background:#30d158;color:#0b0b0b"><span data-lang="fr">Autoriser</span><span data-lang="en">Allow</span></span></div>
+        <h3>Claude Code</h3>
+        <p><span data-lang="fr">Tes sessions, leurs questions, leurs plans et leurs autorisations arrivent dans l'île. Un clic répond, sans changer de fenêtre. Branché en un clic.</span><span data-lang="en">Your sessions, their questions, plans and permissions arrive in the island. One click answers, without switching windows. Connected in one click.</span></p>
+      </div>
+      <div class="card">
+        <div class="mini"><div class="t" style="font-size:12px"><span data-lang="fr">Point d'équipe</span><span data-lang="en">Team sync</span></div><div class="m"><span data-lang="fr">dans 8 min</span><span data-lang="en">in 8 min</span></div><div class="m" style="margin-top:4px">○ <span data-lang="fr">Rendre le rapport</span><span data-lang="en">Send the report</span></div></div>
+        <h3><span data-lang="fr">Agenda et Rappels</span><span data-lang="en">Calendar and Reminders</span></h3>
+        <p><span data-lang="fr">Ta prochaine réunion avec un compte à rebours et « Rejoindre », tes rappels du jour à cocher. ⌥⌘I pour ajouter une tâche, en français.</span><span data-lang="en">Your next meeting with a countdown and “Join”, today's reminders to check off. ⌥⌘I to add a task.</span></p>
+      </div>
+      <div class="card">
+        <div class="mini"><div class="m" style="margin-bottom:6px"><span data-lang="fr">Étagère · 3 fichiers</span><span data-lang="en">Shelf · 3 files</span></div><span class="chip" style="background:#2c2c2e">📄 PDF</span><span class="chip" style="background:#2c2c2e">🖼 HEIC</span><span class="chip" style="background:#2c2c2e">AirDrop</span></div>
+        <h3><span data-lang="fr">Fichiers à portée de main</span><span data-lang="en">Files within reach</span></h3>
+        <p><span data-lang="fr">Dépose des fichiers sur l'encoche, reprends-les ailleurs, envoie-les en AirDrop. Glisse un fichier puis ⇧ : une roue convertit en PDF, JPEG, Word…</span><span data-lang="en">Drop files on the notch, drag them out elsewhere, send them with AirDrop. Drag a file and press ⇧: a wheel converts to PDF, JPEG, Word…</span></p>
+      </div>
+      <div class="card">
+        <div class="mini"><div class="row" style="justify-content:space-between"><span>🔆</span><span class="t" style="font-size:12px">62 %</span></div><div class="bar" style="margin-top:12px"><i style="width:62%"></i></div></div>
+        <h3><span data-lang="fr">Volume, luminosité, presse-papiers</span><span data-lang="en">Volume, brightness, clipboard</span></h3>
+        <p><span data-lang="fr">Une barre fluide sous l'encoche au lieu de celle de macOS. ⌥⌘V pour tes 20 dernières copies, jamais les mots de passe.</span><span data-lang="en">A fluid bar under the notch instead of the macOS one. ⌥⌘V for your last 20 copies, never passwords.</span></p>
+      </div>
+      <div class="card">
+        <div class="mini"><div class="gauge m">CPU <b style="--v:18%"></b></div><div class="gauge m">RAM <b style="--v:62%"></b></div></div>
+        <h3><span data-lang="fr">Et le reste</span><span data-lang="en">And the rest</span></h3>
+        <p><span data-lang="fr">Processeur et mémoire, Mac gardé éveillé, prompteur sous la caméra, égaliseur par app, micro coupé d'un clic, météo, en français et en anglais.</span><span data-lang="en">CPU and memory, keep your Mac awake, a teleprompter under the camera, per-app equalizer, one-click mic mute, weather, in English and French.</span></p>
+      </div>
+    </div>
+    <div class="facts">
+      <span data-lang="fr">Tout reste sur ton Mac</span><span data-lang="en">Everything stays on your Mac</span>
+      <span data-lang="fr">Sans compte, sans publicité, sans télémétrie</span><span data-lang="en">No account, no ads, no telemetry</span>
+      <span data-lang="fr">Mises à jour automatiques</span><span data-lang="en">Automatic updates</span>
+    </div>
+  </section>
+
+  <section id="installer">
+    <h2><span data-lang="fr">Installer Phare</span><span data-lang="en">Install Phare</span></h2>
+    <p class="sub"><span data-lang="fr">Phare est gratuit et n'est pas vendu sur l'App Store : macOS demande donc une confirmation au premier lancement.</span><span data-lang="en">Phare is free and isn't sold on the App Store, so macOS asks you to confirm the first time you open it.</span></p>
+    <div class="steps">
+      <div class="step"><b><span data-lang="fr">Télécharge et ouvre le fichier Phare.dmg</span><span data-lang="en">Download and open Phare.dmg</span></b>
+        <span><span data-lang="fr">Glisse Phare dans le dossier Applications.</span><span data-lang="en">Drag Phare into the Applications folder.</span></span></div>
+      <div class="step"><b><span data-lang="fr">Ouvre Phare une première fois</span><span data-lang="en">Open Phare once</span></b>
+        <span><span data-lang="fr">macOS indique qu'il ne peut pas vérifier l'app : clique sur « OK ».</span><span data-lang="en">macOS says it can't verify the app: click “Done”.</span></span></div>
+      <div class="step"><b><span data-lang="fr">Réglages Système → Confidentialité et sécurité</span><span data-lang="en">System Settings → Privacy &amp; Security</span></b>
+        <span><span data-lang="fr">En bas, à côté de « Phare a été bloqué », clique sur « Ouvrir quand même », puis confirme.</span><span data-lang="en">At the bottom, next to “Phare was blocked”, click “Open Anyway”, then confirm.</span></span></div>
+      <div class="step"><b><span data-lang="fr">C'est tout</span><span data-lang="en">That's it</span></b>
+        <span><span data-lang="fr">L'île sort de l'encoche et te guide : tes fonctions, puis les autorisations une par une. Les mises à jour arrivent ensuite toutes seules.</span><span data-lang="en">The island comes out of the notch and guides you: your features, then permissions one by one. Updates then arrive on their own.</span></span></div>
+    </div>
+    <p class="note">
+      <span data-lang="fr">Si macOS dit que l'app est « endommagée », ouvre Terminal et tape</span><span data-lang="en">If macOS says the app is “damaged”, open Terminal and type</span>
+      <code>xattr -dr com.apple.quarantine /Applications/Phare.app</code>
+      <span data-lang="fr">puis rouvre Phare.</span><span data-lang="en">then open Phare again.</span>
+    </p>
+  </section>
+
+  <div class="final">
+    <a class="cta" href="https://github.com/PhHrt/phare/releases/latest/download/Phare.dmg">
+      <span data-lang="fr">Télécharger Phare</span><span data-lang="en">Download Phare</span>
+    </a>
+    <div class="cta-note">
+      <a href="https://github.com/PhHrt/phare/releases"><span data-lang="fr">Toutes les versions</span><span data-lang="en">All releases</span></a> ·
+      <a href="https://github.com/PhHrt/phare"><span data-lang="fr">Code source</span><span data-lang="en">Source code</span></a>
+    </div>
+  </div>
+
+  <footer>
+    <span data-lang="fr">Phare est open source, sous licence MIT. Fait avec soin pour les MacBook à encoche, et ceux qui n'en ont pas.</span>
+    <span data-lang="en">Phare is open source, under the MIT license. Made with care for notched MacBooks, and those without one.</span>
+  </footer>
+</div>
+
+<script>
+  // Langue : celle choisie, sinon celle du navigateur (français si elle commence par « fr »).
+  (function () {
+    var stored = null;
+    try { stored = localStorage.getItem("phare-lang"); } catch (e) {}
+    var lang = stored || ((navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en");
+    function apply(l) {
+      document.documentElement.lang = l;
+      document.querySelectorAll(".langs button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.set === l)); });
+    }
+    apply(lang);
+    document.querySelectorAll(".langs button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        apply(b.dataset.set);
+        try { localStorage.setItem("phare-lang", b.dataset.set); } catch (e) {}
+      });
+    });
+    // L'île sort de l'encoche, reste ouverte un moment, puis rentre : en boucle, comme dans l'app.
+    var island = document.getElementById("island");
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { island.classList.add("open"); return; }
+    function cycle() {
+      island.classList.add("open");
+      setTimeout(function () { island.classList.remove("open"); }, 4200);
+    }
+    setTimeout(cycle, 700);
+    setInterval(cycle, 6000);
+  })();
+</script>
+</body>
+</html>
