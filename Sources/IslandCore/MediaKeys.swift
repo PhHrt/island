@@ -9,6 +9,12 @@ public enum MediaKey: Equatable, Sendable {
         public let key: MediaKey
         public let isDown: Bool
         public let isRepeat: Bool
+
+        public init(key: MediaKey, isDown: Bool, isRepeat: Bool) {
+            self.key = key
+            self.isDown = isDown
+            self.isRepeat = isRepeat
+        }
     }
 
     /// Sous-type des touches spéciales (NX_SUBTYPE_AUX_CONTROL_BUTTONS).
@@ -43,8 +49,11 @@ public enum LevelStep {
 
     public static func next(_ level: Double, up: Bool, fine: Bool) -> Double {
         let step = 1 / Double(fine ? steps * 4 : steps)
+        // macOS lit la luminosité en Float : un niveau pile sur un cran arrive à peine au-dessus ou au-dessous
+        // (0,93750006). Sans cette marge d'un centième de cran, baisser le recalait sur le même cran.
         let position = level / step
-        let target = up ? (position + 1e-6).rounded(.down) + 1 : (position - 1e-6).rounded(.up) - 1
+        let slack = 0.01
+        let target = up ? (position + slack).rounded(.down) + 1 : (position - slack).rounded(.up) - 1
         return min(1, max(0, target * step))
     }
 }

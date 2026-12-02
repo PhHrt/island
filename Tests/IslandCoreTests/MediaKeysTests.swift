@@ -27,6 +27,9 @@ struct MediaKeysTests {
         #expect(LevelStep.next(0.52, up: false, fine: false) == 0.5)
         // Quarts de cran avec ⌥⇧.
         #expect(LevelStep.next(0.5, up: true, fine: true) == 0.515625)
+        // Niveau lu en Float, à peine au-dessus d'un cran : baisser descend bien d'un cran.
+        #expect(LevelStep.next(Double(Float(0.93750006)), up: false, fine: false) == 0.875)
+        #expect(LevelStep.next(Double(Float(0.93749994)), up: true, fine: false) == 1)
         // Bornes.
         #expect(LevelStep.next(1, up: true, fine: false) == 1)
         #expect(LevelStep.next(0.03, up: false, fine: false) == 0)

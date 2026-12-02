@@ -23,6 +23,7 @@ final class MediaKeyInterceptor {
     private let getBrightness: GetBrightness? = displayServices.flatMap { dlsym($0, "DisplayServicesGetBrightness") }
         .map { unsafeBitCast($0, to: GetBrightness.self) }
 
+
     var isActive: Bool { tap != nil }
 
     func start() {
@@ -95,6 +96,11 @@ final class MediaKeyInterceptor {
         if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
     }
 
+    /// Commande de debug : même chemin qu'un appui sur la touche (sans toucher au clavier).
+    func simulate(_ key: MediaKey) {
+        _ = handle(MediaKey.Press(key: key, isDown: true, isRepeat: false), fine: false)
+    }
+
     /// Vrai si Island s'occupe de la touche (elle ne va alors pas à macOS, ni son affichage).
     fileprivate func handle(_ press: MediaKey.Press, fine: Bool) -> Bool {
         if press.key.isVolume {
@@ -107,7 +113,8 @@ final class MediaKeyInterceptor {
             var current: Float = 0
             guard getBrightness(display, &current) == 0 else { return false }
             let next = LevelStep.next(Double(current), up: press.key == .brightnessUp, fine: fine)
-            _ = setBrightness(display, Float(next))
+            let status = setBrightness(display, Float(next))
+            DebugLog.write("luminosité: \(Int(current * 100)) % -> \(Int(next * 100)) % (réglage \(status))")
         }
         return true
     }
