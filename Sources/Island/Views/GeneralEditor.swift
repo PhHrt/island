@@ -18,14 +18,18 @@ struct GeneralEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             header
-            HStack(alignment: .top, spacing: 10) {
-                ForEach(Array(pageColumns.enumerated()), id: \.element.id) { index, column in
-                    card(column, index: index)
+            // Dans les réglages, la fenêtre est plus étroite que l'île : les cartes défilent au lieu de l'élargir.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 10) {
+                    ForEach(Array(pageColumns.enumerated()), id: \.element.id) { index, column in
+                        card(column, index: index)
+                    }
+                    addTile
                 }
-                addTile
-                Spacer(minLength: 0)
+                .padding(.top, 7).padding(.leading, 7)
             }
-            .frame(height: 64)
+            .scrollDisabled(!inSettings)
+            .frame(height: 72)
             .onDrop(of: [.plainText], delegate: ReorderDrop(model: model, target: nil, page: editPage))
             if let selected, let column = layout.columns.first(where: { $0.kind == selected }) {
                 options(column)
@@ -131,22 +135,52 @@ struct GeneralEditor: View {
     }
 
     /// Réglages d'une colonne : largeur, contenu, page, position.
+    /// Réglages d'une colonne sur une ligne ; sur deux si la place manque (fenêtre des réglages).
     private func options(_ column: GeneralLayout.Column) -> some View {
-        HStack(spacing: 14) {
-            Text(column.kind.title).font(.system(size: 12, weight: .semibold))
-            chips(String(localized: "Largeur"), GeneralLayout.Width.allCases, isOn: { column.width == $0 }, label: \.label) { w in
-                model.generalLayout.update(column.kind) { $0.width = w }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) {
+                Text(column.kind.title).font(.system(size: 12, weight: .semibold))
+                widthChips(column)
+                contentChips(column)
+                Spacer(minLength: 0)
+                pageButton(column)
             }
-            let available = GeneralLayout.availableContents(column.kind)
-            if !available.isEmpty {
-                chips(String(localized: "Contenu"), available, isOn: { column.shows($0) }, label: \.label) { c in
-                    model.generalLayout.update(column.kind) { col in
-                        if col.contents.contains(c) { if col.contents.count > 1 { col.contents.remove(c) } }
-                        else { col.contents.insert(c) }
-                    }
+            .padding(.horizontal, 10)
+            .frame(height: 34)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 14) {
+                    Text(column.kind.title).font(.system(size: 12, weight: .semibold))
+                    widthChips(column)
+                    Spacer(minLength: 0)
+                    pageButton(column)
+                }
+                contentChips(column)
+            }
+            .padding(10)
+        }
+        .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    private func widthChips(_ column: GeneralLayout.Column) -> some View {
+        chips(String(localized: "Largeur"), GeneralLayout.Width.allCases, isOn: { column.width == $0 }, label: \.label) { w in
+            model.generalLayout.update(column.kind) { $0.width = w }
+        }
+    }
+
+    @ViewBuilder
+    private func contentChips(_ column: GeneralLayout.Column) -> some View {
+        let available = GeneralLayout.availableContents(column.kind)
+        if !available.isEmpty {
+            chips(String(localized: "Contenu"), available, isOn: { column.shows($0) }, label: \.label) { c in
+                model.generalLayout.update(column.kind) { col in
+                    if col.contents.contains(c) { if col.contents.count > 1 { col.contents.remove(c) } }
+                    else { col.contents.insert(c) }
                 }
             }
-            Spacer(minLength: 0)
+        }
+    }
+
+    private func pageButton(_ column: GeneralLayout.Column) -> some View {
             Button {
                 let other = column.page == 0 ? 1 : 0
                 model.generalLayout.move(column.kind, before: nil, page: other)
@@ -159,10 +193,6 @@ struct GeneralEditor: View {
             }
             .buttonStyle(.glass)
             .controlSize(.small)
-        }
-        .padding(.horizontal, 10)
-        .frame(height: 34)
-        .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private func chips<T: Hashable>(_ title: String, _ values: [T], isOn: @escaping (T) -> Bool,

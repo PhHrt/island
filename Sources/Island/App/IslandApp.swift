@@ -265,6 +265,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 case "shelf-clear": self.model.clearShelf()
                 case "onboarding": self.model.startOnboarding()
                 case "edit-general": self.model.editingGeneral.toggle()
+                // `settings` / `settings-close` : ouvre ou ferme la fenêtre des réglages (captures).
+                case "settings":
+                    self.model.openSettingsWindow()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                        let w = NSApp.windows.first { $0.isVisible && $0.styleMask.contains(.titled) }
+                        DebugLog.write("réglages fenêtre=\(w?.windowNumber ?? 0)")
+                    }
+                case "settings-close":
+                    NSApp.windows.filter { $0.isVisible && $0.styleMask.contains(.titled) }.forEach { $0.close() }
                 // `appearance:light|dark|system` : simule le thème de macOS pour Phare seul.
                 case _ where command.hasPrefix("appearance:"):
                     switch command.dropFirst("appearance:".count) {

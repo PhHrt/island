@@ -85,6 +85,7 @@ struct IslandView: View {
             Button("Quitter Phare") { NSApp.terminate(nil) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .onAppear { model.openSettingsWindow = { NSApp.activate(); openSettings() } }
         // Le modificateur le plus proche de la vue l'emporte : un changement de mode garde son propre ressort,
         // même si la taille change en même temps.
         .animation(.easeOut(duration: 0.18), value: model.levelHUD)

@@ -25,6 +25,8 @@ final class IslandModel {
         }
     }
     var isHovering = false
+    /// Ouvre la fenêtre des réglages (action SwiftUI, branchée par la vue de l'île).
+    @ObservationIgnored var openSettingsWindow: () -> Void = {}
     /// Commande de debug `hold` : l'île reste ouverte même si la souris s'en va (captures d'écran).
     @ObservationIgnored var debugHold = false
 
