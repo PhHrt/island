@@ -121,6 +121,12 @@ final class IslandModel {
     /// Réponses aux questions à choix (par texte de question), ou « répondre dans le terminal ».
     @ObservationIgnored var answerQuestions: (PermissionRequest, [String: String]) -> Void = { _, _ in }
     @ObservationIgnored var answerInTerminal: (PermissionRequest) -> Void = { _ in }
+    /// Alerte d'un agent qui ne laisse pas répondre (Gemini) : l'écarter, ou revenir à sa session.
+    @ObservationIgnored var dismissNotice: (PermissionRequest) -> Void = { _ in }
+    func openNotice(_ request: PermissionRequest) {
+        if let session = agentSessions.first(where: { $0.id == request.session }) { jumpToSession(session) }
+        dismissNotice(request)
+    }
     /// Plan de Claude Code : accepté, ou à revoir avec une remarque.
     @ObservationIgnored var approvePlan: (PermissionRequest) -> Void = { _ in }
     @ObservationIgnored var revisePlan: (PermissionRequest, String) -> Void = { _, _ in }

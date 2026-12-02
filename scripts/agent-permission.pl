@@ -6,6 +6,9 @@
 # (60 s ; « Terminal » dans l'île rend la main tout de suite).
 # Hook PreToolUse sur ExitPlanMode : montre le plan dans Phare ; « Accepter » le valide, « Continuer à planifier »
 # le refuse avec la remarque de l'utilisateur, que Claude reçoit (120 s).
+# Codex passe par le même hook PermissionRequest, avec la même réponse.
+# Gemini CLI ne laisse pas répondre : son hook Notification (ToolPermission) écrit une simple alerte, sans attendre ;
+# l'île propose de revenir au terminal, et l'alerte disparaît dès que Gemini reprend (scripts/agent-activity.pl).
 # Sans réponse, si Phare n'est pas ouverte ou si la fonction est désactivée, rien n'est affiché :
 # Claude Code demande alors dans le terminal, comme sans Phare. Ce script ne doit jamais bloquer longtemps.
 use strict;
@@ -18,6 +21,7 @@ use Time::HiRes qw(time sleep);
 use constant TIMEOUT          => 20;   # doit rester égal à PermissionRequest.timeout (Swift)
 use constant QUESTION_TIMEOUT => 60;   # doit rester égal à PermissionRequest.questionTimeout (Swift)
 use constant PLAN_TIMEOUT     => 120;  # doit rester égal à PermissionRequest.planTimeout (Swift)
+use constant NOTICE_TIMEOUT   => 120;  # doit rester égal à PermissionRequest.noticeTimeout (Swift)
 
 my $raw = do { local $/; <STDIN> };
 my $in  = eval { JSON::PP->new->utf8->decode(defined $raw ? $raw : '') };
@@ -25,8 +29,44 @@ exit 0 unless ref $in eq 'HASH';
 
 exit 0 unless island_wants_decisions();
 
+my $agent = defined $ENV{PHARE_AGENT} && $ENV{PHARE_AGENT} =~ /^(codex|gemini)$/ ? $ENV{PHARE_AGENT} : 'claude';
+my $session = defined $in->{session_id} && $in->{session_id} =~ /^[A-Za-z0-9_-]{1,80}$/ ? $in->{session_id} : '';
 my $ti = ref $in->{tool_input} eq 'HASH' ? $in->{tool_input} : {};
 my $event = defined $in->{hook_event_name} ? $in->{hook_event_name} : 'PermissionRequest';
+
+my $base    = "$ENV{HOME}/Library/Application Support/Phare/agent/permissions";
+my $req_dir = "$base/requests";
+my $res_dir = "$base/responses";
+
+if ($event eq 'Notification') {
+    # Alerte de Gemini : seulement pour une demande d'autorisation.
+    exit 0 unless $agent eq 'gemini' && ($in->{notification_type} // '') eq 'ToolPermission';
+    my $d = ref $in->{details} eq 'HASH' ? $in->{details} : {};
+    my ($tool, $what) = ('', '');
+    if (($d->{type} // '') eq 'exec' && defined $d->{command} && !ref $d->{command}) {
+        ($tool, $what) = ('run_shell_command', $d->{command});
+    } elsif (($d->{type} // '') eq 'edit') {
+        $tool = 'replace';
+        $what = defined $d->{filePath} && !ref $d->{filePath} ? $d->{filePath} : ($d->{fileName} // '');
+    } else {
+        $what = defined $d->{title} && !ref $d->{title} ? $d->{title} : ($in->{message} // '');
+    }
+    make_path($req_dir);
+    my $id = sprintf('%d-%d-%d', int(time), $$, int(rand(1_000_000)));
+    write_json("$req_dir/$id.json", {
+        id      => $id,
+        agent   => $agent,
+        session => $session,
+        notice  => JSON::PP::true,
+        tool    => $tool,
+        target  => substr($what, 0, 300),
+        cwd     => defined $in->{cwd} ? $in->{cwd} : '',
+        at      => int(time),
+        timeout => NOTICE_TIMEOUT,
+    });
+    system('/usr/bin/notifyutil', '-p', 'io.github.phhrt.phare.agent.permission');
+    exit 0;
+}
 my $tool  = defined $in->{tool_name} ? $in->{tool_name} : '';
 my $is_question = $event eq 'PreToolUse' && $tool eq 'AskUserQuestion';
 my $is_plan     = $event eq 'PreToolUse' && $tool eq 'ExitPlanMode';
@@ -41,10 +81,9 @@ my $target = '';
 for my $key (qw(file_path command pattern url description)) {
     if (defined $ti->{$key} && !ref $ti->{$key} && length $ti->{$key}) { $target = $ti->{$key}; last }
 }
+$target = join(' ', grep { defined && !ref } @{ $ti->{command} }) if $target eq '' && ref $ti->{command} eq 'ARRAY';
+$target = $ti->{input} if $target eq '' && defined $ti->{input} && !ref $ti->{input};
 
-my $base    = "$ENV{HOME}/Library/Application Support/Phare/agent/permissions";
-my $req_dir = "$base/requests";
-my $res_dir = "$base/responses";
 make_path($req_dir, $res_dir);
 
 my $id       = sprintf('%d-%d-%d', int(time), $$, int(rand(1_000_000)));
@@ -53,6 +92,8 @@ my $res_file = "$res_dir/$id.json";
 
 my %request = (
     id      => $id,
+    agent   => $agent,
+    session => $session,
     tool    => $tool,
     target  => substr($target, 0, 300),
     cwd     => defined $in->{cwd} ? $in->{cwd} : '',

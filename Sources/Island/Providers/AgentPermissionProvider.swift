@@ -18,6 +18,14 @@ final class AgentPermissionProvider {
         model.answerInTerminal = { [weak self] request in
             self?.send(PermissionRequest.terminalData(id: request.id), for: request)
         }
+        model.dismissNotice = { [weak self] request in
+            guard let self else { return }
+            self.answered.insert(request.id)
+            // Personne n'attend de réponse : on retire simplement l'alerte.
+            try? FileManager.default.removeItem(at: PermissionRequest.baseURL
+                .appendingPathComponent("requests").appendingPathComponent("\(request.id).json"))
+            self.refresh()
+        }
         model.approvePlan = { [weak self] request in
             self?.send(PermissionRequest.planApprovalData(id: request.id), for: request)
         }

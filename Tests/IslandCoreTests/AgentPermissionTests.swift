@@ -18,6 +18,32 @@ struct AgentPermissionTests {
         #expect(r.createdAt == Date(timeIntervalSince1970: 1_700_000_000))
     }
 
+    @Test func geminiNoticeAndCodexRequest() throws {
+        let notice = try #require(PermissionRequest.parse(try JSONSerialization.data(withJSONObject: [
+            "id": "n1", "agent": "gemini", "session": "g1", "notice": true, "tool": "run_shell_command",
+            "target": "rm -rf build", "cwd": "/Users/p/site", "at": 1_800_000_000, "timeout": 120,
+        ])))
+        #expect(notice.isNotice)
+        #expect(notice.agent == .gemini)
+        #expect(notice.session == "g1")
+        #expect(notice.summary == "Lance rm -rf build")
+        #expect(notice.timeout == 120)
+        // Alerte sans outil reconnu : le message de Gemini.
+        let plain = PermissionRequest(id: "n2", agent: .gemini, isNotice: true, tool: "", target: "Autoriser l'outil ?",
+                                      project: nil, createdAt: Date())
+        #expect(plain.summary == "Autoriser l'outil ?")
+        #expect(plain.timeout == PermissionRequest.noticeTimeout)
+
+        let codex = try #require(PermissionRequest.parse(try JSONSerialization.data(withJSONObject: [
+            "id": "c1", "agent": "codex", "tool": "Bash", "target": "git push", "at": 1_800_000_000,
+        ])))
+        #expect(codex.agent == .codex)
+        #expect(!codex.isNotice)
+        #expect(codex.timeout == PermissionRequest.timeout)
+        #expect(codex.agent.answersFromIsland)
+        #expect(!notice.agent.answersFromIsland)
+    }
+
     @Test func rejectsRequestWithoutId() {
         #expect(PermissionRequest.parse(Data(#"{"tool":"Bash"}"#.utf8)) == nil)
         #expect(PermissionRequest.parse(Data("pas du json".utf8)) == nil)

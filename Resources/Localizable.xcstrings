@@ -4,12 +4,58 @@
     "": {},
     " · max %lld°": {},
     " · min %lld°": {},
+    "%@ attend ton accord": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is waiting for your approval"
+          }
+        }
+      }
+    },
+    "%@ demande": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ asks"
+          }
+        }
+      }
+    },
+    "%@ demande l'autorisation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is asking for permission"
+          }
+        }
+      }
+    },
     "%@ · clic pour ouvrir, glisser pour copier": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ · click to open, drag to copy"
+          }
+        }
+      }
+    },
+    "%@ · revenir à la session (%@)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · revenir à la session (%2$@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · back to the session (%2$@)"
           }
         }
       }
@@ -236,6 +282,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calendar and Reminders"
+          }
+        }
+      }
+    },
+    "Agents": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agents"
           }
         }
       }
@@ -786,36 +842,6 @@
         }
       }
     },
-    "Claude Code demande l'autorisation": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code asks for permission"
-          }
-        }
-      }
-    },
-    "Claude Code est connecté": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code is connected"
-          }
-        }
-      }
-    },
-    "Claude Code n'est pas connecté": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code isn't connected"
-          }
-        }
-      }
-    },
     "Claude Code propose un plan": {
       "localizations": {
         "en": {
@@ -896,22 +922,12 @@
         }
       }
     },
-    "Connecter Claude Code": {
+    "Connecter %@ ?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connect Claude Code"
-          }
-        }
-      }
-    },
-    "Connecter Claude Code ?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connect Claude Code?"
+            "value": "Connect %@?"
           }
         }
       }
@@ -1137,6 +1153,16 @@
         }
       }
     },
+    "Déconnecter %@ ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect %@?"
+          }
+        }
+      }
+    },
     "Démarrer le prompteur": {
       "localizations": {
         "en": {
@@ -1163,6 +1189,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Drop files on the island"
+          }
+        }
+      }
+    },
+    "Détecté": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detected"
           }
         }
       }
@@ -1569,6 +1605,16 @@
         }
       }
     },
+    "Ignorer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss"
+          }
+        }
+      }
+    },
     "Image %lld × %lld": {
       "localizations": {
         "fr": {
@@ -1759,12 +1805,12 @@
         }
       }
     },
-    "Le fichier ~/.claude/settings.json n'est pas lisible : rien n'a été modifié.": {
+    "Le fichier %@ n'est pas lisible : rien n'a été modifié.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The ~/.claude/settings.json file can't be read: nothing was changed."
+            "value": "The file %@ can't be read: nothing was changed."
           }
         }
       }
@@ -1839,12 +1885,12 @@
         }
       }
     },
-    "Les sessions Claude Code, leurs questions, leurs plans et leurs autorisations arrivent dans l'île (voir docs/AGENT-HOOKS.md).": {
+    "Les sessions de chaque agent connecté arrivent dans l'île, avec sa pastille. Claude Code et Codex se règlent depuis l'île (autorisations ; questions et plans pour Claude) ; Gemini CLI prévient seulement et ramène au terminal. Voir docs/AGENT-HOOKS.md.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code sessions, their questions, plans and permissions arrive in the island (see docs/AGENT-HOOKS.md)."
+            "value": "Sessions from every connected agent show up in the island with their dot. Claude Code and Codex can be answered from the island (permissions; questions and plans for Claude); Gemini CLI only alerts you and takes you back to the terminal. See docs/AGENT-HOOKS.md."
           }
         }
       }
@@ -2203,6 +2249,16 @@
         }
       }
     },
+    "Non installé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not installed"
+          }
+        }
+      }
+    },
     "Normale": {
       "localizations": {
         "en": {
@@ -2309,6 +2365,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open the island on hover"
+          }
+        }
+      }
+    },
+    "Ouvrir le terminal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Terminal"
           }
         }
       }
@@ -2448,22 +2514,22 @@
         }
       }
     },
+    "Phare ajoute ses hooks à %@ ; tes autres réglages ne bougent pas. Une copie de sauvegarde est gardée à côté. Les sessions déjà ouvertes les prennent en compte au prochain démarrage.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phare adds its hooks to %@; your other settings stay as they are. A backup copy is kept next to it. Sessions already open pick them up the next time they start."
+          }
+        }
+      }
+    },
     "Phare ajoute ses hooks à ~/.claude/settings.json (une copie de sauvegarde est gardée) : tes sessions, leurs questions et leurs autorisations arrivent dans l'île.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Phare adds its hooks to ~/.claude/settings.json (a backup copy is kept): your sessions, their questions and permissions arrive in the island."
-          }
-        }
-      }
-    },
-    "Phare ajoute ses hooks à ~/.claude/settings.json ; tes autres réglages ne bougent pas. Une copie de sauvegarde est gardée à côté. Les sessions déjà ouvertes les prennent en compte au prochain démarrage.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phare adds its hooks to ~/.claude/settings.json; your other settings don't change. A backup copy is kept next to it. Sessions already open pick them up the next time they start."
           }
         }
       }
@@ -2508,12 +2574,12 @@
         }
       }
     },
-    "Phare retire seulement ses propres hooks de ~/.claude/settings.json ; tes autres réglages ne bougent pas. Une copie de sauvegarde est gardée à côté.": {
+    "Phare retire seulement ses propres hooks de %@ ; tes autres réglages ne bougent pas. Une copie de sauvegarde est gardée à côté.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Phare only removes its own hooks from ~/.claude/settings.json; your other settings don't change. A backup copy is kept next to it."
+            "value": "Phare only removes its own hooks from %@; your other settings stay as they are. A backup copy is kept next to it."
           }
         }
       }
@@ -3035,16 +3101,6 @@
         }
       }
     },
-    "Retirer les hooks de Phare ?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove Phare's hooks?"
-          }
-        }
-      }
-    },
     "Retour": {
       "localizations": {
         "en": {
@@ -3308,13 +3364,23 @@
         }
       }
     },
-    "Sessions": {},
-    "Sessions Claude Code": {
+    "Session %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code sessions"
+            "value": "%@ session"
+          }
+        }
+      }
+    },
+    "Sessions": {},
+    "Sessions d'agents": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent sessions"
           }
         }
       }
@@ -3469,12 +3535,12 @@
         }
       }
     },
-    "Tape une tâche ; une date en français (« demain à 14h », « vendredi ») devient son échéance, avec une alerte si l'heure est donnée. Le raccourci ⌥⌘I s'applique au prochain lancement de Phare.": {
+    "Tape une tâche ; une date en français ou en anglais (« demain à 14h », « friday at 2pm ») devient son échéance, avec une alerte si l'heure est donnée. Le raccourci ⌥⌘I s'applique au prochain lancement de Phare.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Type a task; a date in French (“demain à 14h”, “vendredi”) becomes its due date, with an alert if a time is given. The ⌥⌘I shortcut applies the next time Phare starts."
+            "value": "Type a task; a date in English or French (“tomorrow at 2pm”, “vendredi”) becomes its due date, with an alert if a time is given. The ⌥⌘I shortcut applies the next time Phare launches."
           }
         }
       }

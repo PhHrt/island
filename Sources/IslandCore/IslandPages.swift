@@ -5,17 +5,17 @@ import Foundation
 public enum IslandPage: Hashable, Sendable {
     /// Page Général ; s'il y a trop de colonnes pour la largeur, elle continue sur une deuxième page (index 1…).
     case general(Int)
-    /// Claude Code attend une réponse : autorisation, question ou plan.
+    /// Un agent attend une réponse : autorisation, question ou plan (ou alerte de Gemini).
     case claude
     /// Étagère et dernier envoi Portal.
     case files
-    /// Sessions Claude Code en cours.
+    /// Sessions d'agents en cours.
     case agents
 
     public var label: String {
         switch self {
         case .general(let i): i == 0 ? String(localized: "Général") : String(localized: "Général \(i + 1)")
-        case .claude: "Claude"
+        case .claude: String(localized: "Décision")
         case .files: String(localized: "Fichiers")
         case .agents: String(localized: "Sessions")
         }
@@ -36,7 +36,7 @@ public enum GeneralColumn: String, Hashable, Sendable, Identifiable, Codable, Ca
         case .reminders: String(localized: "Rappels")
         case .shortcuts: String(localized: "Raccourcis")
         case .mac: "Mac"
-        case .sessions: "Claude Code"
+        case .sessions: String(localized: "Agents")
         }
     }
 

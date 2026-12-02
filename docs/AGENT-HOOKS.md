@@ -1,9 +1,13 @@
-# Phare et les agents IA : hooks Claude Code
+# Phare et les agents IA : hooks Claude Code, Codex et Gemini CLI
 
 Phare affiche ce que fait Claude Code (fichier lu ou modifié, commande lancée, décision attendue) dans la vue
 ouverte, signale par un toast et un son la fin d'une tâche ou une décision attendue, et permet d'autoriser ou de
 refuser une action (Bash, écriture, édition, web) ou répondre à ses questions à choix depuis l'île.
 Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
+
+Codex et Gemini CLI se branchent de la même façon (voir « Codex » et « Gemini CLI » plus bas). Le plus simple :
+Réglages › Agents IA, une ligne par agent avec son bouton Connecter. Chaque session porte dans l'île une pastille
+de couleur et le nom de son agent.
 
 ## Installation
 
@@ -124,6 +128,34 @@ avec le matcher `ExitPlanMode`, montre le plan dans l'île : titres, listes, cod
 - « Terminal », ou 120 secondes sans réponse : Claude Code demande lui-même, comme avant.
 - La doc ne dit pas dans quel mode d'autorisation la session continue après une acceptation par un hook.
 
+## Codex
+
+Phare écrit ses hooks dans `~/.codex/hooks.json` (les hooks de Codex sont actifs par défaut ;
+`[features] hooks = false` dans `~/.codex/config.toml` les coupe). Chaque commande se termine par `codex` :
+
+| Événement Codex | Action |
+| --- | --- |
+| `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `SessionEnd` | `activity codex` |
+| `PermissionRequest` | `permission codex` (25 s) : Autoriser ou Refuser dans l'île, même réponse que Claude Code |
+| `Stop` | `done codex` puis `activity codex` |
+
+Codex n'a ni questions à choix, ni plan, ni ligne d'état : pas de quota dans l'île.
+
+## Gemini CLI
+
+Phare écrit ses hooks dans `~/.gemini/settings.json` (délais en millisecondes, chaque hook nommé `phare-…`) :
+
+| Événement Gemini | Action |
+| --- | --- |
+| `BeforeAgent`, `BeforeTool`, `AfterTool`, `SessionEnd` | `activity gemini` |
+| `AfterAgent` | `done gemini` puis `activity gemini` |
+| `Notification` | `notice gemini` puis `activity gemini` |
+
+Le hook `Notification` de Gemini ne permet pas de répondre. Pour une demande d'autorisation
+(`notification_type` = `ToolPermission`), l'île s'ouvre sur « Gemini attend ton accord », avec « Ouvrir le
+terminal » (retour à la session) ou « Ignorer ». L'alerte disparaît dès que Gemini reprend (outil suivant, fin
+du tour) et au plus tard après deux minutes.
+
 ## Test sans Claude Code
 
 ```bash
@@ -131,6 +163,8 @@ scripts/agent-hook.sh done
 scripts/agent-hook.sh attention
 echo '{"session_id":"essai","hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"/tmp/a.swift"},"cwd":"/tmp"}' \
   | scripts/agent-hook.sh activity
+echo '{"session_id":"g1","hook_event_name":"Notification","notification_type":"ToolPermission","details":{"type":"exec","command":"npm test"},"cwd":"/tmp"}' \
+  | scripts/agent-hook.sh notice gemini
 ```
 
 ## Ce qui est gardé, et où
@@ -152,7 +186,7 @@ echo '{"session_id":"essai","hook_event_name":"PreToolUse","tool_name":"Read","t
 - `Notification` se déclenche aussi quand Claude Code attend depuis un moment (inactivité), pas seulement pour
   une permission.
 - Seul le dernier événement de chaque session est gardé : pas d'historique.
-- Codex n'est pas encore branché.
+- Gemini CLI : on ne peut pas répondre depuis l'île, seulement y revenir.
 - La carte d'autorisation n'a pas de compte à rebours visible ; elle disparaît après 20 secondes.
 - La réponse libre (« Autre ») d'une question n'est pas proposée dans l'île : utiliser « Terminal ».
 - L'activité n'apparaît que dans la vue ouverte ; la vue compacte reste inchangée.

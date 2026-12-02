@@ -261,7 +261,7 @@ private struct PermissionStep: View {
 /// Brancher Claude Code depuis l'accueil.
 private struct ClaudeStep: View {
     @Environment(IslandModel.self) private var model
-    @State private var connected = ClaudeConnector.isConnected
+    @State private var connected = AgentConnector(.claude).isConnected
     @State private var error: String?
 
     var body: some View {
@@ -286,7 +286,7 @@ private struct ClaudeStep: View {
             } else {
                 Button { model.onboardingMove(1) } label: { Text("Plus tard").foregroundStyle(.secondary) }.buttonStyle(.glass)
                 Button("Connecter") {
-                    do { try ClaudeConnector.connect(); connected = true; error = nil }
+                    do { try AgentConnector(.claude).connect(); connected = true; error = nil }
                     catch { self.error = error.localizedDescription }
                 }
                 .buttonStyle(TintedGlassButtonStyle(tint: .orange))

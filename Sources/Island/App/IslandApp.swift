@@ -192,7 +192,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         agentActivity = activity
         agentPermissions = permissions
 
-        ClaudeConnector.refreshIfConnected()
+        AgentConnector.refreshIfConnected()
         AppUpdater.shared.start(model: model)
 
         // Premier lancement : l'accueil sort de l'encoche, après un court instant.

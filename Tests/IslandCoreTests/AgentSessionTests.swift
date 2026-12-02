@@ -27,6 +27,28 @@ struct AgentSessionTests {
         #expect(s.jump.placeLabel == "app Claude")
     }
 
+    @Test func otherAgentsAndTheirWords() throws {
+        let gemini = try #require(AgentSession.parse(data([
+            "session": "g1", "agent": "gemini", "event": "BeforeTool", "tool": "run_shell_command",
+            "target": "npm test", "cwd": "/Users/p/site", "at": 1_800_000_000,
+        ])))
+        #expect(gemini.agent == .gemini)
+        #expect(gemini.activity.text == "Lance npm test")
+        #expect(gemini.activity.phase == .working)
+        let done = try #require(AgentSession.parse(data(["session": "g1", "agent": "gemini", "event": "AfterAgent"])))
+        #expect(done.activity.phase == .finished)
+
+        let patch = "*** Begin Patch\n*** Update File: Sources/App/Main.swift\n@@\n-a\n+b"
+        let codex = try #require(AgentSession.parse(data([
+            "session": "c1", "agent": "codex", "event": "PreToolUse", "tool": "apply_patch", "target": patch,
+        ])))
+        #expect(codex.agent == .codex)
+        #expect(codex.activity.text == "Modifie Main.swift")
+        // Sessions d'avant : sans agent, c'est Claude.
+        #expect(session("x", event: "Stop", ago: 0).agent == .claude)
+        #expect(AgentKind(stored: "inconnu") == .claude)
+    }
+
     @Test func rejectsFileWithoutSession() {
         #expect(AgentSession.parse(data(["event": "Stop", "at": 1_800_000_000])) == nil)
     }

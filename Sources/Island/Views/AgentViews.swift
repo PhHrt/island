@@ -1,9 +1,44 @@
 import IslandCore
 import SwiftUI
 
-/// Demande d'autorisation de Claude Code : Autoriser ou Refuser sans changer de fenêtre.
-/// Sans réponse, la demande expire et Claude Code demande dans le terminal.
+/// Couleur de chaque agent : la pastille devant son nom.
+extension AgentKind {
+    var tint: Color {
+        switch self {
+        case .claude: Color(red: 0.85, green: 0.47, blue: 0.34)
+        case .codex: Color(red: 0.30, green: 0.78, blue: 0.55)
+        case .gemini: Color(red: 0.36, green: 0.56, blue: 0.98)
+        }
+    }
+}
+
+/// Pastille de couleur d'un agent.
+struct AgentDot: View {
+    let kind: AgentKind
+    var size: CGFloat = 7
+
+    var body: some View {
+        Circle().fill(kind.tint).frame(width: size, height: size)
+    }
+}
+
+/// Pastille et nom de l'agent, en petit (à côté d'une session ou en tête d'une carte).
+struct AgentBadge: View {
+    let kind: AgentKind
+
+    var body: some View {
+        HStack(spacing: 4) {
+            AgentDot(kind: kind, size: 6)
+            Text(kind.name)
+        }
+    }
+}
+
+/// Demande d'autorisation d'un agent : Autoriser ou Refuser sans changer de fenêtre (Claude Code, Codex).
+/// Sans réponse, la demande expire et l'agent demande dans le terminal.
+/// Gemini CLI ne laisse pas répondre : la carte prévient et propose de revenir au terminal.
 struct PermissionCard: View {
+    @Environment(IslandModel.self) private var model
     let request: PermissionRequest
     let decide: (PermissionDecision) -> Void
 
@@ -11,7 +46,11 @@ struct PermissionCard: View {
         HStack(spacing: 12) {
             AgentCharacterView(mood: .curious)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Claude Code demande l'autorisation")
+                HStack(spacing: 5) {
+                    AgentDot(kind: request.agent, size: 6)
+                    Text(request.isNotice ? String(localized: "\(request.agent.name) attend ton accord")
+                                          : String(localized: "\(request.agent.productName) demande l'autorisation"))
+                }
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.secondary)
                 Text(request.summary)
@@ -23,11 +62,19 @@ struct PermissionCard: View {
                 }
             }
             Spacer(minLength: 8)
-            Button("Refuser") { decide(.deny) }
-                .buttonStyle(.bordered)
-            Button("Autoriser") { decide(.allow) }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
+            if request.isNotice {
+                Button("Ignorer") { model.dismissNotice(request) }
+                    .buttonStyle(.bordered)
+                Button("Ouvrir le terminal") { model.openNotice(request) }
+                    .buttonStyle(.borderedProminent)
+                    .tint(request.agent.tint)
+            } else {
+                Button("Refuser") { decide(.deny) }
+                    .buttonStyle(.bordered)
+                Button("Autoriser") { decide(.allow) }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.green)
+            }
         }
         .controlSize(.small)
     }
@@ -36,6 +83,9 @@ struct PermissionCard: View {
 /// Ce que fait Claude Code en ce moment (fichier lu, commande lancée, décision attendue…).
 struct AgentActivityRow: View {
     let activity: AgentActivity
+    var agent: AgentKind = .claude
+    /// Colonne étroite (Général) : la pastille seule devant le projet, le nom de l'agent passe dans l'infobulle.
+    var compact = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -52,12 +102,20 @@ struct AgentActivityRow: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 8)
-            if let project = activity.project {
-                Text(project)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(1)
+            HStack(spacing: compact ? 4 : 6) {
+                if compact {
+                    AgentDot(kind: agent, size: 6)
+                } else {
+                    AgentBadge(kind: agent)
+                        .foregroundStyle(.secondary)
+                }
+                if let project = activity.project {
+                    Text(project)
+                        .foregroundStyle(.tertiary)
+                }
             }
+            .font(.system(size: 11))
+            .lineLimit(1)
         }
     }
 
