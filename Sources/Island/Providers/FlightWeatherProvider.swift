@@ -86,7 +86,7 @@ final class FlightWeatherProvider {
             var next: (String, Date, Date)?
             if !calendars.isEmpty {
                 let predicate = store.predicateForEvents(withStart: now.addingTimeInterval(-12 * 3600),
-                                                         end: now.addingTimeInterval(FlightWeather.lookahead), calendars: calendars)
+                                                         end: now.addingTimeInterval(FlightWeather.displayHorizon), calendars: calendars)
                 next = store.events(matching: predicate)
                     .filter { !$0.isAllDay && $0.status != .canceled && $0.endDate > now }
                     .filter { FlightWeather.isFlight(calendar: $0.calendar?.title ?? "", texts: [$0.title, $0.location, $0.notes], config: config) }
@@ -113,6 +113,12 @@ final class FlightWeatherProvider {
         // Données déjà lues : on réévalue tout de suite (vol déplacé), la lecture réseau suit si besoin.
         if let cached {
             flight.briefing = FlightWeather.evaluate(metars: cached.metars, taf: cached.taf, start: start, end: end, config: config)
+        }
+        // Vol lointain : affiché, mais sans météo (pas encore publiée) et sans rien lire sur le réseau.
+        if start.timeIntervalSinceNow > FlightWeather.lookahead {
+            flight.briefing = FlightWeather.notYetForecast
+            if model.flight != flight { model.flight = flight }
+            return
         }
         if model.flight != flight { model.flight = flight }
         let stale = lastFetch.map { Date().timeIntervalSince($0) > Self.refreshInterval } ?? true

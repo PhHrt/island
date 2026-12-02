@@ -3781,26 +3781,6 @@
         }
       }
     },
-    "colonne %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "column %@"
-          }
-        }
-      }
-    },
-    "colonne Claude Code, page au-delà de 3": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code column, a page beyond 3"
-          }
-        }
-      }
-    },
     "cumulonimbus": {},
     "dans %lld h": {
       "localizations": {
@@ -4023,16 +4003,6 @@
         }
       }
     },
-    "page Fichiers": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Files page"
-          }
-        }
-      }
-    },
     "pas de TAF": {
       "localizations": {
         "en": {
@@ -4090,6 +4060,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "forecast not yet published for the whole flight"
+          }
+        }
+      }
+    },
+    "prévision publiée environ 30 h avant le vol": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "forecast published about 30 h before the flight"
           }
         }
       }
@@ -4180,6 +4160,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” · due %@"
+          }
+        }
+      }
+    },
+    "À venir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upcoming"
           }
         }
       }

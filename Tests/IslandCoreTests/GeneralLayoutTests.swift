@@ -41,4 +41,17 @@ struct GeneralLayoutTests {
         #expect(back?.columns[1].shows(.cpu) == true)
         #expect(back?.columns[1].shows(.quota) == false)
     }
+
+    @Test func pageOneFillsWithPageTwoWhenThereIsRoom() {
+        let l = GeneralLayout.standard
+        // Sans musique : Aujourd'hui et Rappels laissent de la place, les sessions remontent puis Mac (165 + 20 chacun).
+        let noMusic = l.pages(where: { $0.kind != .music }, available: 780)
+        #expect(noMusic[0].map(\.kind) == [.today, .reminders, .sessions, .mac])
+        #expect(noMusic[1].map(\.kind) == [.shortcuts])
+        // Tout visible : la page 1 est déjà pleine (250 + 2 × 165 + 40 = 620, +185 > 780).
+        let full = l.pages(available: 780)
+        #expect(full[0].map(\.kind) == [.music, .today, .reminders])
+        // Sans largeur donnée : les pages telles que réglées.
+        #expect(l.pages(where: { $0.kind != .music }).first?.count == 2)
+    }
 }

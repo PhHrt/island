@@ -354,7 +354,7 @@ final class IslandModel {
 
     /// Pages du Général : celles choisies par l'utilisateur, sans les colonnes qui n'ont rien à montrer.
     var generalColumnPages: [[GeneralLayout.Column]] {
-        generalLayout.pages(where: isColumnShown)
+        generalLayout.pages(where: isColumnShown, available: Double(wideWidth - 2 * Layout.wideInset))
     }
 
     var portalRecent: Bool {

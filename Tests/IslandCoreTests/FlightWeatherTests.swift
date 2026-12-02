@@ -138,5 +138,7 @@ struct FlightWeatherTests {
         #expect(FW.whenLabel(start: at(2, 11), end: at(2, 12), now: now, calendar: cal, locale: Locale(identifier: "fr_FR")) == "demain 11:00")
         #expect(FW.whenLabel(start: at(3, 9), end: at(3, 10), now: now, calendar: cal, locale: Locale(identifier: "fr_FR")) == "jeu. 09:00")
         #expect(FW.whenLabel(start: at(1, 19), end: at(1, 21), now: now, calendar: cal, locale: Locale(identifier: "fr_FR")) == "en cours")
+        // Dans plus d'une semaine : la date en plus du jour.
+        #expect(FW.whenLabel(start: at(12, 10), end: at(12, 11), now: now, calendar: cal, locale: Locale(identifier: "fr_FR")) == "sam. 12 déc. 10:00")
     }
 }

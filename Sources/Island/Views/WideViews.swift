@@ -290,7 +290,7 @@ struct TodayColumn: View {
                         }
                         HStack(alignment: .firstTextBaseline, spacing: 5) {
                             Circle().fill(FlightWeatherRow.tint(flight.briefing?.verdict)).frame(width: 6, height: 6)
-                            Text((flight.briefing?.verdict.label ?? String(localized: "Lecture…")) + " · " + FlightWeatherRow.detail(flight))
+                            Text(FlightWeatherRow.verdictLabel(flight) + " · " + FlightWeatherRow.detail(flight))
                                 .font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(2)
                         }
                     }

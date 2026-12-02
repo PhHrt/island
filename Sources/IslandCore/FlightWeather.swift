@@ -388,6 +388,14 @@ public enum FlightWeather {
 
     /// Le prochain vol à montrer : en cours ou qui commence dans les 48 heures.
     public static let lookahead: TimeInterval = 48 * 3600
+    /// Le prochain vol reste affiché jusqu'à 30 jours à l'avance, sans météo tant qu'elle n'est pas publiée.
+    public static let displayHorizon: TimeInterval = 30 * 24 * 3600
+
+    /// Avis d'un vol trop lointain pour avoir une prévision (le TAF couvre environ 30 heures) : rien n'est lu sur le réseau.
+    public static var notYetForecast: Briefing {
+        Briefing(verdict: .unknown, reason: String(localized: "prévision publiée environ 30 h avant le vol"),
+                 periods: [], metars: [], rawTAF: nil)
+    }
 
     /// « aujourd'hui 14:00 », « demain 11:00 », « jeu. 11:00 », « en cours ».
     public static func whenLabel(start: Date, end: Date, now: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
@@ -402,8 +410,10 @@ public enum FlightWeather {
         if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now), calendar.isDate(start, inSameDayAs: tomorrow) {
             return String(localized: "demain \(time)")
         }
-        let day = start.formatted(Date.FormatStyle(locale: locale, calendar: calendar,
-                                                   timeZone: calendar.timeZone).weekday(.abbreviated))
+        let style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+        // Au-delà d'une semaine, le jour seul est ambigu : on ajoute la date (« sam. 13 déc. »).
+        let farAway = start.timeIntervalSince(now) > 6 * 24 * 3600
+        let day = start.formatted(farAway ? style.weekday(.abbreviated).day().month(.abbreviated) : style.weekday(.abbreviated))
         return "\(day) \(time)"
     }
 }

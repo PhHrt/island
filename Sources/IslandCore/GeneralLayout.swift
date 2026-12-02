@@ -106,9 +106,26 @@ public struct GeneralLayout: Codable, Equatable, Sendable {
     }
 
     /// Pages dans l'ordre (les pages vides sont sautées), chacune avec ses colonnes dans l'ordre choisi.
-    public func pages(where include: (Column) -> Bool = { _ in true }) -> [[Column]] {
+    /// Avec `available` : quand des colonnes de la première page n'ont rien à montrer, celles de la page suivante
+    /// remontent dans la place libre, dans leur ordre, tant qu'elles tiennent.
+    public func pages(where include: (Column) -> Bool = { _ in true }, available: Double? = nil,
+                      spacing: Double = IslandPages.columnSpacing) -> [[Column]] {
         let pageNumbers = Set(columns.map(\.page)).sorted()
-        return pageNumbers.map { n in columns.filter { $0.page == n && include($0) } }.filter { !$0.isEmpty }
+        var pages = pageNumbers.map { n in columns.filter { $0.page == n && include($0) } }.filter { !$0.isEmpty }
+        guard let available, pages.count >= 2 else { return pages }
+        var used = pages[0].reduce(0) { $0 + $1.points } + spacing * Double(max(pages[0].count - 1, 0))
+        var rest: [Column] = []
+        for column in pages[1] {
+            let needed = (pages[0].isEmpty ? 0 : spacing) + column.points
+            if rest.isEmpty, used + needed <= available {
+                pages[0].append(column)
+                used += needed
+            } else {
+                rest.append(column)
+            }
+        }
+        pages[1] = rest
+        return pages.filter { !$0.isEmpty }
     }
 
     // MARK: Édition
