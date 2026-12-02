@@ -17,7 +17,9 @@ final class EQEngine {
     private var failedAt: [String: Date] = [:]
     /// Échecs d'affilée par app : l'attente double à chaque fois (30 s, 1 min, 2 min… jusqu'à 15 min).
     private var failures: [String: Int] = [:]
-    private var lastScan = Date.distantPast
+    private var lastFullScan = Date.distantPast
+    /// Derniers processus lus (pour reconstruire sans relire, par exemple quand un profil change).
+    private var lastProcesses: [AudioProcessEntry] = []
     /// Lecture de la liste des processus audio hors du fil principal (plusieurs dizaines de ms).
     private let scanQueue = DispatchQueue(label: "dev.island.eq.scan", qos: .utility)
     private var building: Set<String> = []
@@ -32,20 +34,25 @@ final class EQEngine {
         for selector in [kAudioHardwarePropertyProcessObjectList, kAudioHardwarePropertyDefaultOutputDevice] {
             var addr = AudioOutputProvider.address(selector)
             AudioObjectAddPropertyListenerBlock(system, &addr, .main) { [weak self] _, _ in
-                MainActor.assumeIsolated { self?.scheduleRebuild() }
+                MainActor.assumeIsolated { self?.scheduleRebuild(full: false) }
             }
         }
-        // La liste des apps qui jouent change sans notification fiable : on la relit toutes les 3 s quand un EQ est
-        // actif, toutes les 30 s sinon (elle ne sert alors qu'aux réglages).
+        // Les processus d'une app changent sans notification fiable : quand un EQ est actif, on relit leur liste
+        // toutes les 3 s, sans demander lesquels jouent (la seule question coûteuse, environ 2 ms par processus,
+        // et inutile aux taps). Toutes les 30 s, lecture complète pour la liste des apps des réglages.
         let timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
                 let active = self.store.profiles.values.contains(where: \.enabled)
-                if active || Date().timeIntervalSince(self.lastScan) >= 30 { self.scheduleRebuild() }
+                if Date().timeIntervalSince(self.lastFullScan) >= 30 {
+                    self.scheduleRebuild(full: true)
+                } else if active {
+                    self.scheduleRebuild(full: false)
+                }
             }
         }
         timer.tolerance = 1
-        rebuild()
+        scheduleRebuild(full: true)
     }
 
     func stop() {
@@ -60,7 +67,7 @@ final class EQEngine {
         if let chain = chains[app], p.enabled {
             chain.processor.update(gains: p.gains) // changement de gains : pas de reconstruction
         } else {
-            rebuild()
+            rebuild(processes: lastProcesses, full: false)
         }
     }
 
@@ -69,26 +76,34 @@ final class EQEngine {
         min(30 * pow(2, Double(max(failures, 1) - 1)), 15 * 60)
     }
 
-    private func scheduleRebuild() {
+    private var fullScanWanted = false
+
+    private func scheduleRebuild(full: Bool) {
+        if full { fullScanWanted = true }
         guard !rebuildScheduled else { return }
         rebuildScheduled = true
+        // Une demande complète arrivée pendant l'attente reste notée et passe au tour suivant.
+        let full = fullScanWanted
         scanQueue.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-            let processes = AudioProcesses.list()
+            let processes = AudioProcesses.list(runningState: full)
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.rebuildScheduled = false
-                self.rebuild(processes: processes)
+                if full { self.fullScanWanted = false }
+                self.rebuild(processes: processes, full: full)
             }
         }
     }
 
     /// Recalcule les taps nécessaires à partir des processus audio, des profils et de la sortie courante.
-    private func rebuild(processes: [AudioProcessEntry]? = nil) {
-        lastScan = Date()
-        let processes = processes ?? AudioProcesses.list()
-        var apps: [String: String] = [:]
-        for p in processes where p.isRunningOutput { apps[p.app] = p.displayName }
-        if apps != store.audioApps { store.audioApps = apps }
+    private func rebuild(processes: [AudioProcessEntry], full: Bool) {
+        lastProcesses = processes
+        if full {
+            lastFullScan = Date()
+            var apps: [String: String] = [:]
+            for p in processes where p.isRunningOutput == true { apps[p.app] = p.displayName }
+            if apps != store.audioApps { store.audioApps = apps }
+        }
 
         let output = AudioOutputProvider.defaultOutput()
         var wanted: [String: [AudioObjectID]] = [:]
@@ -172,7 +187,8 @@ struct AudioProcessEntry: Sendable {
     let object: AudioObjectID
     let pid: pid_t
     let bundleID: String
-    let isRunningOutput: Bool
+    /// nil quand la lecture rapide ne l'a pas demandé.
+    let isRunningOutput: Bool?
 
     /// Identifiant d'app normalisé : les processus auxiliaires sont rattachés à leur app.
     var app: String { AudioProcesses.normalize(bundleID) }
@@ -198,7 +214,12 @@ enum AudioProcesses {
         return bundleID
     }
 
-    nonisolated static func list() -> [AudioProcessEntry] {
+    /// PID et identifiant d'app ne changent jamais pour un même objet Core Audio : on les garde.
+    nonisolated(unsafe) private static var identities: [AudioObjectID: (pid: pid_t, bundle: String)] = [:]
+    private static let identitiesLock = NSLock()
+
+    /// Processus audio. `runningState` : demander aussi lesquels jouent du son (coûteux : environ 2 ms par processus).
+    nonisolated static func list(runningState: Bool = true) -> [AudioProcessEntry] {
         let system = AudioObjectID(kAudioObjectSystemObject)
         var addr = AudioOutputProvider.address(kAudioHardwarePropertyProcessObjectList)
         var size: UInt32 = 0
@@ -207,25 +228,46 @@ enum AudioProcesses {
         guard AudioObjectGetPropertyData(system, &addr, 0, nil, &size, &ids) == noErr else { return [] }
         let me = ProcessInfo.processInfo.processIdentifier
 
-        return ids.compactMap { obj in
-            var pidAddr = AudioOutputProvider.address(kAudioProcessPropertyPID)
-            var pid: pid_t = 0
-            var pidSize = UInt32(MemoryLayout<pid_t>.size)
-            AudioObjectGetPropertyData(obj, &pidAddr, 0, nil, &pidSize, &pid)
-            guard pid != me else { return nil }
+        identitiesLock.lock()
+        var known = identities
+        identitiesLock.unlock()
+        // Objets disparus : on les oublie.
+        known = known.filter { ids.contains($0.key) }
 
-            var bAddr = AudioOutputProvider.address(kAudioProcessPropertyBundleID)
-            var bundle: Unmanaged<CFString>?
-            var bSize = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
-            guard AudioObjectGetPropertyData(obj, &bAddr, 0, nil, &bSize, &bundle) == noErr,
-                  let id = bundle?.takeRetainedValue() as String?, !id.isEmpty else { return nil }
+        let entries: [AudioProcessEntry] = ids.compactMap { obj in
+            let identity: (pid: pid_t, bundle: String)
+            if let cached = known[obj] {
+                identity = cached
+            } else {
+                var pidAddr = AudioOutputProvider.address(kAudioProcessPropertyPID)
+                var pid: pid_t = 0
+                var pidSize = UInt32(MemoryLayout<pid_t>.size)
+                AudioObjectGetPropertyData(obj, &pidAddr, 0, nil, &pidSize, &pid)
 
-            var rAddr = AudioOutputProvider.address(kAudioProcessPropertyIsRunningOutput)
-            var running: UInt32 = 0
-            var rSize = UInt32(MemoryLayout<UInt32>.size)
-            AudioObjectGetPropertyData(obj, &rAddr, 0, nil, &rSize, &running)
-            return AudioProcessEntry(object: obj, pid: pid, bundleID: id, isRunningOutput: running != 0)
+                var bAddr = AudioOutputProvider.address(kAudioProcessPropertyBundleID)
+                var bundle: Unmanaged<CFString>?
+                var bSize = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+                let id = AudioObjectGetPropertyData(obj, &bAddr, 0, nil, &bSize, &bundle) == noErr
+                    ? (bundle?.takeRetainedValue() as String?) ?? "" : ""
+                identity = (pid, id)
+                known[obj] = identity
+            }
+            guard identity.pid != me, !identity.bundle.isEmpty else { return nil }
+
+            var running: Bool?
+            if runningState {
+                var rAddr = AudioOutputProvider.address(kAudioProcessPropertyIsRunningOutput)
+                var value: UInt32 = 0
+                var rSize = UInt32(MemoryLayout<UInt32>.size)
+                AudioObjectGetPropertyData(obj, &rAddr, 0, nil, &rSize, &value)
+                running = value != 0
+            }
+            return AudioProcessEntry(object: obj, pid: identity.pid, bundleID: identity.bundle, isRunningOutput: running)
         }
+        identitiesLock.lock()
+        identities = known
+        identitiesLock.unlock()
+        return entries
     }
 }
 
@@ -317,9 +359,10 @@ final class TapChain: @unchecked Sendable {
         chain.aggregateID = agg
 
         // 3. IOProc temps réel : entrée (tap) -> EQ -> sortie.
+        // Sans file : le bloc tourne directement sur le fil temps réel de Core Audio, sans changement de fil à chaque
+        // tampon (une centaine par seconde). `render` n'alloue rien et ne prend aucun verrou bloquant.
         var proc: AudioDeviceIOProcID?
-        let queue = DispatchQueue(label: "dev.island.eq.io", qos: .userInteractive)
-        err = AudioDeviceCreateIOProcIDWithBlock(&proc, agg, queue) { [unowned chain] _, input, _, output, _ in
+        err = AudioDeviceCreateIOProcIDWithBlock(&proc, agg, nil) { [unowned chain] _, input, _, output, _ in
             chain.render(input: input, output: output)
         }
         guard err == noErr, let proc else {
