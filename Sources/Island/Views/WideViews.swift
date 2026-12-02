@@ -155,20 +155,31 @@ struct GeneralPageView: View {
     let columns: [GeneralLayout.Column]
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            ForEach(Array(columns.enumerated()), id: \.element.id) { index, column in
-                if index > 0 {
-                    Rectangle().fill(.primary.opacity(0.08)).frame(width: 0.5)
-                        .padding(.horizontal, IslandPages.columnSpacing / 2)
+        GeometryReader { geo in
+            let scale = Self.scale(for: columns, available: geo.size.width)
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Array(columns.enumerated()), id: \.element.id) { index, column in
+                    if index > 0 {
+                        Rectangle().fill(.primary.opacity(0.08)).frame(width: 0.5)
+                            .padding(.horizontal, IslandPages.columnSpacing / 2)
+                    }
+                    GeneralColumnView(column: column)
+                        .frame(width: column.points * scale, alignment: .topLeading)
                 }
-                // Largeur choisie ; si la page est trop pleine, les colonnes se resserrent ensemble.
-                GeneralColumnView(column: column)
-                    .frame(minWidth: column.points * 0.7, idealWidth: column.points, maxWidth: column.points * 1.25,
-                           alignment: .topLeading)
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
         }
         .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    /// Largeurs calculées ici plutôt que laissées à SwiftUI, qui laissait déborder la dernière colonne :
+    /// les colonnes s'élargissent jusqu'à 25 % pour remplir la page, et se resserrent toutes ensemble autant
+    /// qu'il le faut pour tenir dans l'île (une page réglée trop pleine reste entière).
+    static func scale(for columns: [GeneralLayout.Column], available: CGFloat) -> CGFloat {
+        let total = columns.reduce(0) { $0 + $1.points }
+        guard total > 0 else { return 1 }
+        let gaps = CGFloat(max(0, columns.count - 1)) * (IslandPages.columnSpacing + 0.5)
+        return min(1.25, max(0, available - gaps) / total)
     }
 }
 
@@ -196,8 +207,7 @@ struct GeneralColumnView: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .help(session.jump.placeLabel.isEmpty ? String(localized: "Session \(session.agent.productName)")
-                              : String(localized: "\(session.agent.productName) · revenir à la session (\(session.jump.placeLabel))"))
+                        .help(AgentActivityRow.help(for: session))
                     }
                 }
             }
@@ -322,6 +332,7 @@ struct MacColumn: View {
                         Text("↓ " + (s.map { SystemStats.rateLabel($0.download) } ?? "–"))
                         Text("↑ " + (s.map { SystemStats.rateLabel($0.upload) } ?? "–"))
                     }
+                    .minimumScaleFactor(0.8)
                     .foregroundStyle(.secondary)
                 }
             }
