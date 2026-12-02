@@ -14,7 +14,7 @@ struct IslandApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("Phare", systemImage: "capsule.fill", isInserted: $showMenuBarIcon) {
+        MenuBarExtra(isInserted: $showMenuBarIcon) {
             Button(delegate.model.prompterOn ? "Fermer le prompteur" : "Prompteur") {
                 delegate.model.prompterOn ? delegate.model.stopPrompter() : delegate.model.startPrompter()
             }
@@ -35,6 +35,9 @@ struct IslandApp: App {
             Divider()
             Button("Quitter Phare") { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
+        } label: {
+            Image(nsImage: PhareGlyph.image(height: 18))
+                .accessibilityLabel("Phare")
         }
         Settings {
             SettingsView().environment(delegate.model)

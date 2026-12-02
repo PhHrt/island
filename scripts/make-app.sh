@@ -22,6 +22,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/nowplaying"
 cp "$BIN" "$APP/Contents/MacOS/Phare"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # Version, numéro de build, clé publique et flux de mises à jour : fixés au moment de publier (publish-release.sh),
 # ou pour un test local ; sinon ceux de Resources/Info.plist.
 PLIST="$APP/Contents/Info.plist"

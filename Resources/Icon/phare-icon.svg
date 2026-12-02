@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <clipPath id="carre"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+  <filter id="ombre" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity="0.22"/></filter>
+</defs>
+<g filter="url(#ombre)"><rect x="100" y="100" width="824" height="824" rx="185" fill="#ffffff"/></g>
+<g clip-path="url(#carre)" fill="#0b2150">
+  <!-- aiguille, toit, lanterne (fenêtre en découpe), galerie : angles vifs -->
+  <rect x="508" y="150" width="8" height="70"/>
+  <polygon points="462,268 512,212 562,268"/>
+  <path d="M480 266 H544 V332 H480 Z M500 278 V320 H524 V278 Z" fill-rule="evenodd"/>
+  <rect x="452" y="332" width="120" height="26"/>
+  <!-- haut de la tour : s'arrête sur la courbe de la découpe -->
+  <path d="M474 358 L 550 358 L 575.5 540 C 540 574, 492 608, 442.8 632 Z"/>
+  <!-- bas de la tour : commence sous la découpe -->
+  <path d="M589.5 640 L 606 760 C 560 816, 500 846, 424 852 C 470 830, 520 790, 589.5 640 Z"/>
+</g>
+<rect x="101.5" y="101.5" width="821" height="821" rx="184" fill="none" stroke="#00000014" stroke-width="3"/>
+</svg>
