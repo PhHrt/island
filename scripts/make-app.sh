@@ -30,6 +30,9 @@ cp Resources/en.lproj/InfoPlist.strings "$APP/Contents/Resources/en.lproj/InfoPl
 clang -dynamiclib -fblocks -O2 "${CLANG_ARCH[@]}" -framework CoreFoundation \
   Helpers/nowplaying/mr_helper.c -o "$APP/Contents/Resources/nowplaying/mr_helper.dylib"
 cp Helpers/nowplaying/run.pl "$APP/Contents/Resources/nowplaying/run.pl"
+# Scripts des hooks de Claude Code, recopiés par « Connecter Claude Code » dans Application Support/Phare/hooks.
+mkdir -p "$APP/Contents/Resources/hooks"
+cp scripts/agent-hook.sh scripts/agent-activity.pl scripts/agent-permission.pl scripts/agent-statusline.pl "$APP/Contents/Resources/hooks/"
 
 # Signature stable (identité « Apple Development » du trousseau) : macOS garde alors les autorisations
 # (audio système, Bluetooth…) d'un build à l'autre. Repli en ad hoc si aucune identité n'est trouvée.

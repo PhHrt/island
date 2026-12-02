@@ -92,10 +92,11 @@ public enum Onboarding {
     }
 
     public enum Step: Hashable, Sendable {
-        case welcome, features, permission(Permission), done
+        case welcome, features, permission(Permission), claudeCode, done
     }
 
     public static func steps(for features: Set<Feature>) -> [Step] {
-        [.welcome, .features] + permissions(for: features).map { .permission($0) } + [.done]
+        [.welcome, .features] + permissions(for: features).map { .permission($0) }
+            + (features.contains(.claude) ? [.claudeCode] : []) + [.done]
     }
 }
