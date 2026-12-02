@@ -382,9 +382,10 @@ final class IslandModel {
             let body = columns.indices.contains(i) ? generalHeight(columns[i]) : (banner > 0 ? 0 : Layout.musicPlaceholder)
             return extra + banner + body
         case .claude:
+            if pendingPermission?.isPlan == true { return extra + Layout.widePlan }
             return extra + max(permissionCardHeight - 8, Layout.permissionCard)
         case .files:
-            return extra + (shelfVisible ? Layout.fileShelf : 0) + (portalRecent ? Layout.portalShelf : 0)
+            return extra + Layout.filesPage
         case .agents:
             return extra + CGFloat(agentSessions.count) * Layout.agentLine
         }
@@ -499,6 +500,9 @@ enum Layout {
     /// Demande de Claude en haut du Général : autorisation sur une ligne, ou question et ses choix côte à côte.
     static let inlinePermission: CGFloat = 50
     static let inlineQuestion: CGFloat = 86
+    /// Page Fichiers (titre et vignettes) et plan de Claude en pleine largeur.
+    static let filesPage: CGFloat = 112
+    static let widePlan: CGFloat = 250
     /// Taille fixe de la fenêtre transparente qui héberge l'île.
     static let panelSize = CGSize(width: 1100, height: 720)
 }

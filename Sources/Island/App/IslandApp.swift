@@ -247,6 +247,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     self.model.debugHold.toggle()
                     if self.model.debugHold { self.model.isExpanded = true }
                     DebugLog.write("hold=\(self.model.debugHold) fenêtre=\(self.panel?.windowNumber ?? 0)")
+                case "shelf-clear": self.model.clearShelf()
                 case "page-next": self.model.showPage(step: 1)
                 case "page-prev": self.model.showPage(step: -1)
                 case "toggle":

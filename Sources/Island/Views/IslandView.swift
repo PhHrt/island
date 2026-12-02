@@ -9,8 +9,9 @@ struct IslandView: View {
     @AppStorage(Prefs.Key.wideLayout) private var wideLayout = true
 
     /// Ouverture : ressort souple, à peine élastique. Fermeture : plus courte et sans rebond, l'île rentre dans l'encoche.
-    private static let openSpring = Animation.spring(response: 0.4, dampingFraction: 0.8)
-    private static let closeSpring = Animation.spring(response: 0.3, dampingFraction: 0.95)
+    /// Façon Dynamic Island : l'île jaillit de l'encoche avec un léger rebond, et y rentre vite, à peine élastique.
+    private static let openSpring = Animation.spring(duration: 0.5, bounce: 0.26)
+    private static let closeSpring = Animation.spring(duration: 0.36, bounce: 0.1)
     /// Changement de taille sans changer de mode (un bloc apparaît, une ligne de paroles) : doux et sans rebond.
     private static let resizeSpring = Animation.spring(response: 0.35, dampingFraction: 0.9)
     /// Apparition du contenu, une fois la forme lancée.
@@ -142,10 +143,13 @@ struct IslandView: View {
 
     /// Le contenu de l'île ouverte arrive un peu après la forme, en fondu avec un léger zoom (transformation
     /// sur la carte graphique, sans nouvelle mise en page), et repart vite pour ne pas déborder pendant la fermeture.
+    /// Le contenu sort du flou en grandissant depuis l'encoche, juste derrière la forme ; à la fermeture,
+    /// il rétrécit et se brouille plus vite que la forme, qui l'avale.
     private static let openTransition = AnyTransition.asymmetric(
-        insertion: .opacity.combined(with: .scale(scale: 0.97, anchor: .top))
-            .animation(.easeOut(duration: 0.24).delay(0.05)),
-        removal: .opacity.animation(.easeIn(duration: 0.1)))
+        insertion: AnyTransition(.blurReplace).combined(with: .scale(scale: 0.9, anchor: .top))
+            .animation(.spring(duration: 0.42, bounce: 0.18).delay(0.06)),
+        removal: AnyTransition(.blurReplace).combined(with: .scale(scale: 0.94, anchor: .top))
+            .animation(.easeIn(duration: 0.14)))
 
     @ViewBuilder
     private var content: some View {

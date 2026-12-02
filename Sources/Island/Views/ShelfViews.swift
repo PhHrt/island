@@ -65,6 +65,8 @@ struct ShelfRow: View {
 struct ShelfTile: View {
     @Environment(IslandModel.self) private var model
     let item: ShelfItem
+    /// Taille de la vignette (36 dans l'ancienne île, plus grande dans l'île large).
+    var size: CGFloat = 36
     @State private var thumbnail: NSImage?
 
     var body: some View {
@@ -72,15 +74,15 @@ struct ShelfTile: View {
             Image(nsImage: thumbnail ?? NSWorkspace.shared.icon(forFile: item.path))
                 .resizable()
                 .aspectRatio(contentMode: .fit)
-                .frame(width: 36, height: 36)
-                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: size * 0.16, style: .continuous))
             Text(item.name)
-                .font(.system(size: 9.5))
+                .font(.system(size: size > 40 ? 10.5 : 9.5))
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .foregroundStyle(.secondary)
         }
-        .frame(width: 62)
+        .frame(width: size + 26)
         .contentShape(Rectangle())
         .onTapGesture { NSWorkspace.shared.open(item.url) }
         .onDrag { NSItemProvider(contentsOf: item.url) ?? NSItemProvider() }
@@ -99,7 +101,7 @@ struct ShelfTile: View {
 
     /// Aperçu Quick Look (image, PDF…) ; à défaut, l'icône du Finder reste affichée.
     static func thumbnail(for url: URL) async -> NSImage? {
-        let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 72, height: 72),
+        let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 112, height: 112),
                                                    scale: NSScreen.main?.backingScaleFactor ?? 2,
                                                    representationTypes: .thumbnail)
         return try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request).nsImage

@@ -78,10 +78,7 @@ struct WideExpandedView: View {
                     ClaudePageView(request: request)
                 }
             case .files:
-                VStack(spacing: 10) {
-                    if model.shelfVisible { ShelfRow().frame(height: Layout.fileShelf - 10) }
-                    if model.portalRecent, let item = PortalService.shared.recent { PortalShelf(item: item) }
-                }
+                FilesPageView()
             case .agents:
                 VStack(spacing: 0) {
                     ForEach(model.agentSessions) { session in
@@ -330,7 +327,7 @@ struct ClaudePageView: View {
     var body: some View {
         Group {
             if request.isPlan {
-                PlanCard(request: request)
+                WidePlanView(request: request)
             } else if request.isQuestion {
                 QuestionCard(request: request)
             } else {
@@ -338,7 +335,8 @@ struct ClaudePageView: View {
             }
         }
         .id(request.id)
-        .frame(height: max(model.permissionCardHeight - 8, Layout.permissionCard), alignment: .top)
+        .frame(height: request.isPlan ? Layout.widePlan : max(model.permissionCardHeight - 8, Layout.permissionCard),
+               alignment: .top)
     }
 }
 
@@ -408,8 +406,7 @@ struct InlineClaudeCard: View {
                     Button { model.respondToPermission(request, .deny) } label: { Text("Refuser").foregroundStyle(.primary) }
                         .buttonStyle(.glass)
                     Button("Autoriser") { model.respondToPermission(request, .allow) }
-                        .buttonStyle(.glassProminent)
-                        .tint(.green)
+                        .buttonStyle(TintedGlassButtonStyle(tint: .green))
                 }
                 .frame(height: Layout.inlinePermission)
             }
@@ -431,5 +428,214 @@ struct InlineClaudeCard: View {
         if !q.header.isEmpty { parts.append(q.header) }
         if let project = request.project { parts.append(project) }
         return parts.joined(separator: " · ")
+    }
+}
+
+/// Page Fichiers : l'étagère en grandes vignettes, ce qui vient d'arriver de l'iPhone, et les actions en verre.
+struct FilesPageView: View {
+    @Environment(IslandModel.self) private var model
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 20) {
+            VStack(alignment: .leading, spacing: 7) {
+                Text(model.shelfItems.isEmpty ? "Étagère" : "Étagère · \(model.shelfItems.count) fichier\(model.shelfItems.count > 1 ? "s" : "")")
+                    .font(.system(size: 10.5, weight: .semibold)).foregroundStyle(.tertiary)
+                Group {
+                    if model.shelfItems.isEmpty {
+                        HStack(spacing: 8) {
+                            Image(systemName: "tray.and.arrow.down").foregroundStyle(.cyan)
+                            Text("Dépose tes fichiers ici").font(.system(size: 12.5, weight: .medium))
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 4) {
+                                ForEach(model.shelfItems) { ShelfTile(item: $0, size: 52) }
+                            }
+                            .padding(.horizontal, 6)
+                        }
+                    }
+                }
+                .frame(height: 80)
+                .frame(maxWidth: .infinity)
+                .background(.primary.opacity(model.shelfTargeted ? 0.12 : 0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                        .foregroundStyle(.cyan.opacity(model.shelfTargeted ? 0.9 : 0))
+                )
+                .animation(.easeOut(duration: 0.15), value: model.shelfTargeted)
+            }
+            if model.portalRecent, let item = PortalService.shared.recent {
+                VStack(alignment: .leading, spacing: 7) {
+                    Text("Reçu de l'iPhone").font(.system(size: 10.5, weight: .semibold)).foregroundStyle(.tertiary)
+                    PortalReceivedTile(item: item)
+                }
+                .frame(width: 190)
+            }
+            if !model.shelfItems.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Envoyer").font(.system(size: 10.5, weight: .semibold)).foregroundStyle(.tertiary)
+                    action("AirDrop", "dot.radiowaves.up.forward") { model.airDropShelf() }
+                    if Prefs.portal {
+                        action("iPhone", "iphone.and.arrow.forward") { model.sendShelfToPhone() }
+                            .help("Envoyer à l'iPhone avec Portal (récupéré à l'ouverture de l'app)")
+                    }
+                    action("Vider", "xmark") { model.clearShelf() }
+                        .help("Vider l'étagère (les fichiers ne sont pas supprimés)")
+                }
+                .frame(width: 120)
+            }
+        }
+    }
+
+    private func action(_ title: String, _ symbol: String, run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            Label { Text(title).foregroundStyle(.primary) } icon: { Image(systemName: symbol) }
+                .font(.system(size: 12, weight: .medium))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(.glass)
+        .controlSize(.small)
+    }
+}
+
+/// Dernier fichier reçu de l'iPhone : aperçu, nom, glisser pour le déplacer, bouton Finder.
+struct PortalReceivedTile: View {
+    let item: PortalItem
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Group {
+                if let t = item.thumbnail {
+                    Image(nsImage: t).resizable().aspectRatio(contentMode: .fill)
+                } else {
+                    Image(systemName: PortalService.symbol(for: item)).font(.system(size: 20))
+                }
+            }
+            .frame(width: 52, height: 52)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.name).font(.system(size: 12, weight: .semibold)).lineLimit(2)
+                if let url = item.url {
+                    Button { NSWorkspace.shared.activateFileViewerSelecting([url]) } label: {
+                        Text("Finder").foregroundStyle(.primary)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.mini)
+                }
+            }
+        }
+        .frame(height: 80, alignment: .center)
+        .onDrag {
+            if let url = item.url { return NSItemProvider(contentsOf: url) ?? NSItemProvider() }
+            return NSItemProvider()
+        }
+        .help("Reçu via Portal · glisser pour déplacer")
+    }
+}
+
+/// Plan de Claude Code en pleine largeur : à gauche le titre et les décisions, à droite le plan à lire.
+struct WidePlanView: View {
+    @Environment(IslandModel.self) private var model
+    let request: PermissionRequest
+    @State private var revising = false
+    @State private var feedback = ""
+    @FocusState private var feedbackFocused: Bool
+
+    private var plan: String { request.plan ?? "" }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 18) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    AgentCharacterView(mood: .curious)
+                    Text(["Plan de Claude Code", request.project].compactMap { $0 }.joined(separator: " · "))
+                        .font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).lineLimit(2)
+                }
+                Text(PlanMarkdown.title(plan))
+                    .font(.system(size: 15, weight: .semibold))
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if revising {
+                    TextField("Que faut-il changer ? (facultatif)", text: $feedback, axis: .vertical)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 12.5))
+                        .lineLimit(2...3)
+                        .focused($feedbackFocused)
+                        .onSubmit(sendRevision)
+                        .onExitCommand { revising = false; model.endTextEntry() }
+                        .padding(8)
+                        .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    button("Envoyer la remarque", prominent: true, tint: .orange, run: sendRevision)
+                } else {
+                    button("Accepter le plan", prominent: true, tint: .green) { model.approvePlan(request) }
+                    button("Continuer à planifier", prominent: false) {
+                        revising = true
+                        model.beginTextEntry(.planFeedback)
+                        DispatchQueue.main.async { feedbackFocused = true }
+                    }
+                }
+                HStack(spacing: 8) {
+                    Button { model.answerInTerminal(request) } label: { Text("Terminal").foregroundStyle(.secondary) }
+                        .buttonStyle(.glass)
+                        .controlSize(.small)
+                        .help("Répondre dans Claude Code")
+                    TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                        Text("\(request.remaining(at: ctx.date)) s")
+                            .font(.system(size: 11, design: .rounded)).monospacedDigit().foregroundStyle(.tertiary)
+                            .help("Ensuite, Claude Code demande lui-même")
+                    }
+                }
+            }
+            .frame(width: 220)
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(PlanMarkdown.blocks(plan).enumerated()), id: \.offset) { _, block in
+                        PlanBlockView(block: block)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
+            }
+            .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+    }
+
+    private func button(_ title: String, prominent: Bool, tint: Color? = nil, run: @escaping () -> Void) -> some View {
+        Group {
+            if prominent {
+                Button(action: run) { Text(title).frame(maxWidth: .infinity) }
+                    .buttonStyle(TintedGlassButtonStyle(tint: tint ?? .accentColor))
+            } else {
+                Button(action: run) { Text(title).foregroundStyle(.primary).frame(maxWidth: .infinity) }
+                    .buttonStyle(.glass)
+            }
+        }
+        .controlSize(.regular)
+    }
+
+    private func sendRevision() {
+        model.revisePlan(request, feedback.trimmingCharacters(in: .whitespacesAndNewlines))
+        model.endTextEntry()
+    }
+}
+
+/// Bouton de verre teinté (Autoriser, Accepter) dessiné à la main : l'île ne prend jamais le focus, et macOS
+/// éteint alors la teinte des boutons « prominent » standard.
+struct TintedGlassButtonStyle: ButtonStyle {
+    let tint: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 28)
+            .glassEffect(.regular.tint(tint.opacity(configuration.isPressed ? 0.55 : 0.75)).interactive(), in: Capsule())
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.spring(duration: 0.2, bounce: 0.3), value: configuration.isPressed)
+            .contentShape(Capsule())
     }
 }
