@@ -73,17 +73,18 @@ struct GeneralLayoutTests {
     }
 
     @Test func crowdedPageStacksTheTwoLightestColumns() {
-        // Musique large (300) + 3 × 165 + 3 × 20 = 855 > 760 : Aujourd'hui et Agents (55 + 12 + 47 = 114) s'empilent.
-        let pages = paulLayout.slots(available: 760, height: paulHeight)
+        // Aujourd'hui et Agents (55 + 12 + 47 = 114) s'empilent.
+        let pages = paulLayout.slots(available: 740, height: paulHeight)
         #expect(pages[0].map { $0.columns.map(\.kind) } == [[.music], [.today, .sessions], [.mac]])
         #expect(pages[0][1].isStacked)
-        // Raccourcis (165 + 20) ne tient pas à côté (670 + 185 > 760) et est trop haut pour s'empiler : page 2.
+        // Raccourcis (165 + 20) ne tient pas à côté (musique 250 + 165 + Mac 120 + 40 = 575, + 185 > 740)
+        // et est trop haut pour s'empiler : page 2.
         #expect(pages[1].map { $0.columns.map(\.kind) } == [[.shortcuts]])
     }
 
     @Test func lightColumnsStackEvenWithRoom() {
         // Île la plus petite possible : même avec de la place, Aujourd'hui et Agents s'empilent ;
-        // Raccourcis (108) est trop haut pour s'empiler et remonte à côté (670 + 185 ≤ 1060).
+        // Raccourcis (108) est trop haut pour s'empiler et remonte à côté (575 + 185 ≤ 1060).
         let pages = paulLayout.slots(available: 1060, height: paulHeight)
         #expect(pages[0].map { $0.columns.map(\.kind) } == [[.music], [.today, .sessions], [.mac], [.shortcuts]])
         #expect(pages.count == 1)
@@ -91,14 +92,13 @@ struct GeneralLayoutTests {
 
     @Test func musicNeverStacksAndTallPairsDont() {
         let tall = GeneralLayout(columns: [.init(kind: .music), .init(kind: .shortcuts), .init(kind: .mac), .init(kind: .reminders)])
-        // 300 + 3 × 165 + 60 = 855 > 700, mais toute paire dépasse 120 (69 + 12 + 81 = 162) : rien ne s'empile.
+        // Toute paire dépasse 120 (69 + 12 + 81 = 162) : rien ne s'empile.
         let pages = tall.slots(available: 700, height: paulHeight)
         #expect(pages[0].allSatisfy { !$0.isStacked })
     }
 
     @Test func pageTwoColumnCanStackOntoALightOne() {
-        // Page 1 tient (300 + 165 + 165 + 40 = 670), Agents en page 2 ne tient pas à côté (670 + 185 > 700)
-        // mais s'empile sous Aujourd'hui (55 + 12 + 47 ≤ 120).
+        // Agents, en page 2, s'empile sous Aujourd'hui (55 + 12 + 47 ≤ 120) plutôt que d'élargir l'île.
         let l = GeneralLayout(columns: [.init(kind: .music), .init(kind: .today), .init(kind: .mac),
                                         .init(kind: .sessions, page: 1), .init(kind: .shortcuts, page: 1)])
         let pages = l.slots(available: 700, height: paulHeight)

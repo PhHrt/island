@@ -51,9 +51,10 @@ public struct GeneralLayout: Codable, Equatable, Sendable {
         public var points: Double {
             switch width {
             // Mac n'a plus qu'une rangée de petites jauges rondes : il lui faut moins de place.
-            case .narrow: kind == .music ? 210 : kind == .mac ? 96 : 130
-            case .normal: kind == .music ? 250 : kind == .mac ? 120 : 165
-            case .wide: kind == .music ? 300 : kind == .mac ? 160 : 230
+            // Musique plus compacte (3 décembre 2026) : l'île garde une taille raisonnable.
+            case .narrow: kind == .music ? 190 : kind == .mac ? 96 : 130
+            case .normal: kind == .music ? 220 : kind == .mac ? 120 : 165
+            case .wide: kind == .music ? 250 : kind == .mac ? 160 : 230
             }
         }
 

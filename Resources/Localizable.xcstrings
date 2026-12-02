@@ -6,16 +6,16 @@
     " · min %lld°": {},
     "%@ : %lld %%": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ : %2$lld %%"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: %2$lld%%"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ : %2$lld %%"
           }
         }
       }
@@ -2716,6 +2716,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Freezing rain"
+          }
+        }
+      }
+    },
+    "Plus d'actions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More actions"
           }
         }
       }
