@@ -38,7 +38,7 @@ public struct LevelHUD: Equatable, Sendable {
 }
 
 /// Décide quand montrer l'affichage : seulement sur un vrai changement, jamais à la première lecture
-/// (lancement d'Island, changement de sortie audio, branchement d'un écran).
+/// (lancement de Phare, changement de sortie audio, branchement d'un écran).
 public struct LevelWatcher: Equatable, Sendable {
     private var last: Double?
     private var lastMuted: Bool?

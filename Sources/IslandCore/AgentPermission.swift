@@ -100,7 +100,7 @@ public struct PermissionRequest: Equatable, Identifiable, Sendable {
     /// Dossier partagé avec le hook : `requests/<id>.json` et `responses/<id>.json`.
     public static var baseURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/Island/agent/permissions")
+            .appendingPathComponent("Library/Application Support/Phare/agent/permissions")
     }
 
     public static func parse(_ data: Data) -> PermissionRequest? {

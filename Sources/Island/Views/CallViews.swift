@@ -3,7 +3,7 @@ import AppKit
 import IslandCore
 import SwiftUI
 
-/// Boutons micro et caméra de la ligne d'état. Micro orange : une app l'écoute ; barré rouge : coupé par Island.
+/// Boutons micro et caméra de la ligne d'état. Micro orange : une app l'écoute ; barré rouge : coupé par Phare.
 /// Caméra verte : une app l'utilise ; un clic ouvre ou ferme l'aperçu.
 struct CallButtons: View {
     @Environment(IslandModel.self) private var model
@@ -63,7 +63,7 @@ struct CameraPreviewBlock: View {
                         access = AVCaptureDevice.authorizationStatus(for: .video)
                     }
             default:
-                Button("Island n'a pas accès à la caméra : ouvrir les Réglages") {
+                Button("Phare n'a pas accès à la caméra : ouvrir les Réglages") {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") {
                         NSWorkspace.shared.open(url)
                     }
@@ -86,7 +86,7 @@ struct CameraPreviewView: NSViewRepresentable {
 
     final class PreviewNSView: NSView {
         private let session = AVCaptureSession()
-        private let queue = DispatchQueue(label: "dev.island.camera")
+        private let queue = DispatchQueue(label: "io.github.phhrt.phare.camera")
 
         override init(frame: NSRect) {
             super.init(frame: frame)

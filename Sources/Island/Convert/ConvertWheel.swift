@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Roue de conversion : pendant qu'on fait glisser des fichiers (Finder, bureau…), un appui sur ⇧ ouvre une roue
 /// de formats sous le pointeur ; lâcher sur une part convertit, lâcher au centre annule.
-/// Sans autorisation d'accessibilité : Island voit les clics (pas les touches tapées), le compteur et les types
+/// Sans autorisation d'accessibilité : Phare voit les clics (pas les touches tapées), le compteur et les types
 /// du presse-papiers de glisser, et l'état des touches de modification, comme Swivel le décrit.
 @MainActor
 final class ConvertWheelController {

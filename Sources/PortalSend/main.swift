@@ -1,4 +1,4 @@
-// portal-send : envoie un fichier ou du texte à Island comme le ferait l'iPhone (tests en local).
+// portal-send : envoie un fichier ou du texte à Phare comme le ferait l'iPhone (tests en local).
 // Usage : portal-send <lien islandportal://pair?...> <port> (--text "…" | <fichier>) [transition]
 import Foundation
 import PortalKit

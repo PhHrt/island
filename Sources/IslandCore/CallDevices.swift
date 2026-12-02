@@ -4,11 +4,11 @@ import Foundation
 public struct CallDevices: Equatable, Sendable {
     /// Une app utilise le micro (entrée par défaut).
     public var micInUse = false
-    /// Island a coupé le micro.
+    /// Phare a coupé le micro.
     public var micMuted = false
-    /// Une caméra est utilisée, par une app ou par l'aperçu d'Island.
+    /// Une caméra est utilisée, par une app ou par l'aperçu de Phare.
     public var cameraRunning = false
-    /// L'aperçu caméra d'Island est ouvert.
+    /// L'aperçu caméra de Phare est ouvert.
     public var ownPreview = false
 
     public init(micInUse: Bool = false, micMuted: Bool = false, cameraRunning: Bool = false, ownPreview: Bool = false) {
@@ -18,7 +18,7 @@ public struct CallDevices: Equatable, Sendable {
         self.ownPreview = ownPreview
     }
 
-    /// Caméra utilisée par une autre app que l'aperçu d'Island.
+    /// Caméra utilisée par une autre app que l'aperçu de Phare.
     public var cameraInUseByOthers: Bool { cameraRunning && !ownPreview }
 
     /// Rappel « micro coupé » sous l'encoche : seulement quand une app écoute, sinon c'est inutile.

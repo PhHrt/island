@@ -170,7 +170,7 @@ final class IslandPanelController {
         }
         if entry != nil {
             guard !panel.acceptsKeyboard else { return }
-            // Le clavier va à l'app active : Island passe au premier plan le temps de la saisie (comme Spotlight),
+            // Le clavier va à l'app active : Phare passe au premier plan le temps de la saisie (comme Spotlight),
             // puis rend la main à l'app d'avant.
             let front = NSWorkspace.shared.frontmostApplication
             previousApp = front?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? nil : front

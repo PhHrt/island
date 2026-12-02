@@ -28,7 +28,7 @@ public struct ClaudeUsage: Equatable, Sendable {
     /// Fichier écrit par le script de ligne d'état : `{"at": <s>, "rate_limits": {...}}`.
     public static var fileURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/Island/agent/usage.json")
+            .appendingPathComponent("Library/Application Support/Phare/agent/usage.json")
     }
 
     public static func parse(_ data: Data) -> ClaudeUsage? {

@@ -41,7 +41,7 @@ struct PortalSettings: View {
             } header: {
                 Text("Du Mac vers l'iPhone")
             } footer: {
-                Text("Fichiers : bouton iPhone de l'étagère, ou clic droit sur un fichier de l'étagère. Presse-papiers : menu Island. L'iPhone récupère les envois en ouvrant l'app Portal (même réseau Wi-Fi) ; un envoi non récupéré est retiré au bout d'une semaine.")
+                Text("Fichiers : bouton iPhone de l'étagère, ou clic droit sur un fichier de l'étagère. Presse-papiers : menu Phare. L'iPhone récupère les envois en ouvrant l'app Portal (même réseau Wi-Fi) ; un envoi non récupéré est retiré au bout d'une semaine.")
             }
 
             Section("Appairer l'iPhone") {
@@ -49,7 +49,7 @@ struct PortalSettings: View {
                     QRCodeView(text: portal.pairing.url.absoluteString)
                         .frame(width: 150, height: 150)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Scanne ce code avec l'app Island Portal sur ton iPhone.")
+                        Text("Scanne ce code avec l'app Phare Portal sur ton iPhone.")
                         LabeledContent("Mac", value: portal.pairing.macName)
                         LabeledContent("Empreinte", value: portal.pairing.fingerprint).monospaced()
                         Text("Vérifie que la même empreinte s'affiche sur l'iPhone.")

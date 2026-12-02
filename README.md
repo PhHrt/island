@@ -1,6 +1,6 @@
-# Island
+# Phare
 
-Island fait de l'encoche du MacBook une zone vivante : musique en cours, paroles synchronisées,
+Phare fait de l'encoche du MacBook une zone vivante : musique en cours, paroles synchronisées,
 égaliseur par application, écouteurs, batterie, météo, prochaine réunion et rappels, étagère de fichiers
 avec AirDrop, envoi de fichiers depuis l'iPhone, et suivi des sessions Claude Code.
 Sur un écran sans encoche (écran externe, MacBook fermé), l'île apparaît en haut au centre quand il se passe
@@ -8,7 +8,7 @@ quelque chose.
 
 App macOS native (Swift / SwiftUI), sans compte, sans publicité, sans télémétrie.
 
-*English summary: Island turns the MacBook notch into a live area for now playing, synced lyrics, a per-app
+*English summary: Phare turns the MacBook notch into a live area for now playing, synced lyrics, a per-app
 equalizer, headphones, battery, weather and iPhone-to-Mac file transfer. Native macOS app (Swift/SwiftUI),
 French UI, macOS 26+. Several features rely on private macOS APIs and may break with system updates.*
 
@@ -41,7 +41,7 @@ Il n'existe pas encore de version notarisée par Apple. Deux possibilités :
 - **Construire l'app** (recommandé) : Xcode 27, puis
 
   ```bash
-  git clone https://github.com/PhHrt/island.git && cd island
+  git clone https://github.com/PhHrt/phare.git && cd island
   scripts/make-app.sh --install
   ```
 
@@ -69,7 +69,7 @@ L'app iPhone Portal se construit avec Xcode depuis `PortalApp/` ; voir le
 
 ## Confidentialité
 
-Island ne collecte rien et n'a pas de serveur. Les seules connexions réseau :
+Phare ne collecte rien et n'a pas de serveur. Les seules connexions réseau :
 
 | Vers | Quoi | Quand |
 | --- | --- | --- |

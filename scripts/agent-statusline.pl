@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 # Ligne d'état de Claude Code (réglage `statusLine`) : relaie le quota d'abonnement (`rate_limits` : fenêtres
-# de 5 heures et de 7 jours) à Island, puis affiche une ligne courte dans Claude Code.
+# de 5 heures et de 7 jours) à Phare, puis affiche une ligne courte dans Claude Code.
 # Claude Code n'envoie `rate_limits` qu'aux abonnés Pro / Max, après la première réponse de la session.
 # Ce script doit rester rapide : il est relancé après chaque message.
 use strict;
@@ -17,7 +17,7 @@ $in = {} unless ref $in eq 'HASH';
 
 my $limits = ref $in->{rate_limits} eq 'HASH' ? $in->{rate_limits} : undef;
 if ($limits && (ref $limits->{five_hour} eq 'HASH' || ref $limits->{seven_day} eq 'HASH')) {
-    my $dir = "$ENV{HOME}/Library/Application Support/Island/agent";
+    my $dir = "$ENV{HOME}/Library/Application Support/Phare/agent";
     make_path($dir);
     my %keep;
     for my $k (qw(five_hour seven_day)) {
@@ -29,7 +29,7 @@ if ($limits && (ref $limits->{five_hour} eq 'HASH' || ref $limits->{seven_day} e
         print {$fh} JSON::PP->new->utf8->canonical->encode({ at => time, rate_limits => \%keep });
         close $fh;
         rename "$file.tmp", $file;
-        system('/usr/bin/notifyutil', '-p', 'dev.island.agent.usage');
+        system('/usr/bin/notifyutil', '-p', 'io.github.phhrt.phare.agent.usage');
     }
 }
 

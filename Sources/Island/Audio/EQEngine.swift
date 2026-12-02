@@ -21,9 +21,9 @@ final class EQEngine {
     /// Derniers processus lus (pour reconstruire sans relire, par exemple quand un profil change).
     private var lastProcesses: [AudioProcessEntry] = []
     /// Lecture de la liste des processus audio hors du fil principal (plusieurs dizaines de ms).
-    private let scanQueue = DispatchQueue(label: "dev.island.eq.scan", qos: .utility)
+    private let scanQueue = DispatchQueue(label: "io.github.phhrt.phare.eq.scan", qos: .utility)
     private var building: Set<String> = []
-    private let buildQueue = DispatchQueue(label: "dev.island.eq.build", qos: .userInitiated)
+    private let buildQueue = DispatchQueue(label: "io.github.phhrt.phare.eq.build", qos: .userInitiated)
 
     init() {
         store = EQStore.shared
@@ -311,7 +311,7 @@ final class TapChain: @unchecked Sendable {
         desc.uuid = UUID()
         desc.muteBehavior = .mutedWhenTapped
         desc.isPrivate = true
-        desc.name = "Island EQ"
+        desc.name = "Phare EQ"
         var tap = AudioObjectID(kAudioObjectUnknown)
         var err = AudioHardwareCreateProcessTap(desc, &tap)
         guard err == noErr else {
@@ -335,8 +335,8 @@ final class TapChain: @unchecked Sendable {
             return .failure(TapError(message: "sortie introuvable", status: .failed("sortie introuvable")))
         }
         let aggDesc: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "Island EQ",
-            kAudioAggregateDeviceUIDKey: "dev.island.eq.\(UUID().uuidString)",
+            kAudioAggregateDeviceNameKey: "Phare EQ",
+            kAudioAggregateDeviceUIDKey: "io.github.phhrt.phare.eq.\(UUID().uuidString)",
             kAudioAggregateDeviceMainSubDeviceKey: outputUID,
             kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceIsStackedKey: false,

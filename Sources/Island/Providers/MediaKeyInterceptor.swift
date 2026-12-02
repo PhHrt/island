@@ -4,10 +4,10 @@ import AudioToolbox
 import CoreAudio
 import IslandCore
 
-/// Remplace l'affichage de macOS pour les touches de volume, de muet et de luminosité : Island intercepte la touche,
+/// Remplace l'affichage de macOS pour les touches de volume, de muet et de luminosité : Phare intercepte la touche,
 /// applique le changement lui-même et la garde pour lui, si bien que seule sa barre s'affiche sous l'encoche.
 /// Demande l'autorisation « Accessibilité ». Sans elle, ou pour une sortie sans volume réglable, un écran externe,
-/// ⌥ seul (ouvre les réglages) : la touche repart vers macOS comme d'habitude. Island quitté : rien n'est intercepté.
+/// ⌥ seul (ouvre les réglages) : la touche repart vers macOS comme d'habitude. Phare quitté : rien n'est intercepté.
 @MainActor
 final class MediaKeyInterceptor {
     private weak var model: IslandModel?
@@ -115,7 +115,7 @@ final class MediaKeyInterceptor {
         _ = handle(MediaKey.Press(key: key, isDown: true, isRepeat: false), fine: false)
     }
 
-    /// Vrai si Island s'occupe de la touche (elle ne va alors pas à macOS, ni son affichage).
+    /// Vrai si Phare s'occupe de la touche (elle ne va alors pas à macOS, ni son affichage).
     fileprivate func handle(_ press: MediaKey.Press, fine: Bool) -> Bool {
         if press.key.isVolume {
             guard let device = Self.defaultOutput(), Self.volumeSettable(device) else { return false }
@@ -128,7 +128,7 @@ final class MediaKeyInterceptor {
             guard getBrightness(display, &current) == 0 else { return false }
             let from = brightnessTarget ?? Double(current)
             let next = LevelStep.next(from, up: press.key == .brightnessUp, fine: fine)
-            // La barre d'Island suit l'appui tout de suite ; la relecture périodique se tait pendant le glissement.
+            // La barre de Phare suit l'appui tout de suite ; la relecture périodique se tait pendant le glissement.
             model?.brightnessDrivenUntil = Date().addingTimeInterval(Self.glideDuration + 0.5)
             model?.showLevel(LevelHUD(kind: .brightness, level: next))
             glide(display: display, from: Double(current), to: next, setter: setBrightness)

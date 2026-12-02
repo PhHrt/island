@@ -521,7 +521,7 @@ struct NotchMetrics: Equatable {
     /// Lit la géométrie réelle de l'encoche ; sans encoche, simule une petite pilule.
     static func of(_ screen: NSScreen) -> NotchMetrics {
         let top = screen.safeAreaInsets.top
-        // `defaults write dev.island.app simulateNoNotch -bool YES` : teste le mode sans encoche sur un MacBook.
+        // `defaults write io.github.phhrt.phare simulateNoNotch -bool YES` : teste le mode sans encoche sur un MacBook.
         if top > 0, !UserDefaults.standard.bool(forKey: "simulateNoNotch"), let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea {
             let width = screen.frame.width - left.width - right.width
             return NotchMetrics(width: width, height: top, hasNotch: true)
@@ -564,9 +564,9 @@ enum Haptics {
     }
 }
 
-/// Journal de debug dans ~/Library/Logs/Island.log (activé seulement si ISLAND_DEBUG=1 ou le fichier existe déjà).
+/// Journal de debug dans ~/Library/Logs/Phare.log (activé seulement si ISLAND_DEBUG=1 ou le fichier existe déjà).
 enum DebugLog {
-    static let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Island.log")
+    static let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Phare.log")
 
     static func write(_ message: String) {
         guard FileManager.default.fileExists(atPath: url.path) else { return }

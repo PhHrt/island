@@ -11,15 +11,15 @@
 setopt pipefail
 REPO="${0:A:h:h}"
 CONFIG="$REPO/scripts/refresh-iphone.local.env"
-STATE_DIR="$HOME/Library/Application Support/Island"
+STATE_DIR="$HOME/Library/Application Support/Phare"
 STATE="$STATE_DIR/iphone-profile-expiry"
-LOG="$HOME/Library/Logs/Island-refresh.log"
+LOG="$HOME/Library/Logs/Phare-refresh.log"
 REFRESH_DAYS=${REFRESH_DAYS:-3}
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 mkdir -p "$STATE_DIR"
 log() { print -r -- "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"; }
-notify() { osascript -e "display notification \"$1\" with title \"Island Portal\"" >/dev/null 2>&1; }
+notify() { osascript -e "display notification \"$1\" with title \"Phare Portal\"" >/dev/null 2>&1; }
 
 [[ -f "$CONFIG" ]] || { log "config manquante : $CONFIG"; exit 1; }
 source "$CONFIG"
@@ -52,10 +52,10 @@ build_and_install() {
        -derivedDataPath "$REPO/.build/ios-device" -allowProvisioningUpdates DEVELOPMENT_TEAM="$TEAM_ID" \
        build >> "$LOG.build" 2>&1; then
     log "échec du build (détails : $LOG.build)"
-    notify "Renouvellement de Portal en échec (build). Voir ~/Library/Logs/Island-refresh.log"
+    notify "Renouvellement de Portal en échec (build). Voir ~/Library/Logs/Phare-refresh.log"
     return 1
   fi
-  APP=$(find "$REPO/.build/ios-device" -name "Island Portal.app" -path "*iphoneos*" | head -1)
+  APP=$(find "$REPO/.build/ios-device" -name "Phare Portal.app" -path "*iphoneos*" | head -1)
   if ! xcrun devicectl device install app --device "$DEVICE_ID" "$APP" >> "$LOG" 2>&1; then
     log "échec de l'installation (iPhone verrouillé ?), nouvel essai au prochain passage"
     (( days_left >= 0 && days_left <= 1 )) && notify "Portal n'a pas pu être réinstallé : déverrouille l'iPhone."

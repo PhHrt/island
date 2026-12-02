@@ -17,7 +17,7 @@ public struct AgentActivity: Equatable, Sendable {
     /// Fichier écrit par scripts/agent-activity.pl.
     public static var storeURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/Island/agent/last-activity.json")
+            .appendingPathComponent("Library/Application Support/Phare/agent/last-activity.json")
     }
 
     public static func parse(_ data: Data) -> AgentActivity? {

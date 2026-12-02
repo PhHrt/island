@@ -2,28 +2,28 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleIdentifier</key><string>dev.island.app</string>
-    <key>CFBundleName</key><string>Island</string>
+    <key>CFBundleIdentifier</key><string>io.github.phhrt.phare</string>
+    <key>CFBundleName</key><string>Phare</string>
     <key>CFBundleDevelopmentRegion</key><string>fr</string>
     <key>CFBundleLocalizations</key><array><string>fr</string></array>
-    <key>CFBundleDisplayName</key><string>Island</string>
-    <key>CFBundleExecutable</key><string>Island</string>
+    <key>CFBundleDisplayName</key><string>Phare</string>
+    <key>CFBundleExecutable</key><string>Phare</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>0.3.0</string>
     <key>CFBundleVersion</key><string>3</string>
     <key>LSMinimumSystemVersion</key><string>26.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSBluetoothAlwaysUsageDescription</key><string>Island lit le niveau de batterie de tes écouteurs Bluetooth pour l'afficher dans l'île.</string>
-    <key>NSAudioCaptureUsageDescription</key><string>Island capte le son de l'app choisie pour lui appliquer ton égaliseur. Rien n'est enregistré ni envoyé.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key><string>Phare lit le niveau de batterie de tes écouteurs Bluetooth pour l'afficher dans l'île.</string>
+    <key>NSAudioCaptureUsageDescription</key><string>Phare capte le son de l'app choisie pour lui appliquer ton égaliseur. Rien n'est enregistré ni envoyé.</string>
     <key>NSLocalNetworkUsageDescription</key><string>Portal reçoit les fichiers envoyés depuis ton iPhone sur le réseau local.</string>
     <key>NSBonjourServices</key><array><string>_islandportal._tcp</string></array>
-    <key>NSCalendarsFullAccessUsageDescription</key><string>Island affiche ta prochaine réunion et te prévient 5 minutes avant. Ton agenda reste sur le Mac.</string>
-    <key>NSCalendarsUsageDescription</key><string>Island affiche ta prochaine réunion et te prévient 5 minutes avant. Ton agenda reste sur le Mac.</string>
-    <key>NSRemindersFullAccessUsageDescription</key><string>Island affiche tes rappels du jour et te laisse les cocher. Tes rappels restent sur le Mac.</string>
-    <key>NSRemindersUsageDescription</key><string>Island affiche tes rappels du jour et te laisse les cocher. Tes rappels restent sur le Mac.</string>
-    <key>NSAppleEventsUsageDescription</key><string>Island sélectionne l'onglet de Terminal ou d'iTerm2 où tourne la session Claude Code sur laquelle tu cliques.</string>
-    <key>NSCameraUsageDescription</key><string>Island affiche un aperçu de ta caméra, à ta demande, pour vérifier ton cadrage avant une visio. Rien n'est enregistré.</string>
-    <key>NSFocusStatusUsageDescription</key><string>Island affiche un indicateur quand un mode Concentration est actif.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key><string>Phare affiche ta prochaine réunion et te prévient 5 minutes avant. Ton agenda reste sur le Mac.</string>
+    <key>NSCalendarsUsageDescription</key><string>Phare affiche ta prochaine réunion et te prévient 5 minutes avant. Ton agenda reste sur le Mac.</string>
+    <key>NSRemindersFullAccessUsageDescription</key><string>Phare affiche tes rappels du jour et te laisse les cocher. Tes rappels restent sur le Mac.</string>
+    <key>NSRemindersUsageDescription</key><string>Phare affiche tes rappels du jour et te laisse les cocher. Tes rappels restent sur le Mac.</string>
+    <key>NSAppleEventsUsageDescription</key><string>Phare sélectionne l'onglet de Terminal ou d'iTerm2 où tourne la session Claude Code sur laquelle tu cliques.</string>
+    <key>NSCameraUsageDescription</key><string>Phare affiche un aperçu de ta caméra, à ta demande, pour vérifier ton cadrage avant une visio. Rien n'est enregistré.</string>
+    <key>NSFocusStatusUsageDescription</key><string>Phare affiche un indicateur quand un mode Concentration est actif.</string>
 </dict>
 </plist>

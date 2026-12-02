@@ -5,7 +5,7 @@ import IslandCore
 
 /// Micro et caméra pendant une visio : qui les utilise, et couper le micro d'un clic.
 /// Le micro est coupé sur l'entrée par défaut (propriété « muet » si l'appareil l'a, sinon volume à zéro).
-/// Il est toujours rétabli quand Island quitte, et au lancement suivant si Island s'est arrêtée en le laissant coupé.
+/// Il est toujours rétabli quand Phare quitte, et au lancement suivant si Phare s'est arrêtée en le laissant coupé.
 @MainActor
 final class CallDevicesProvider {
     private let model: IslandModel
@@ -36,7 +36,7 @@ final class CallDevicesProvider {
         timer?.tolerance = 0.5
     }
 
-    /// À l'arrêt d'Island : le micro ne doit jamais rester coupé.
+    /// À l'arrêt de Phare : le micro ne doit jamais rester coupé.
     func stop() {
         if model.callDevices.micMuted { unmute() }
     }
@@ -98,7 +98,7 @@ final class CallDevicesProvider {
         DebugLog.write("micro: rétabli")
     }
 
-    /// Island s'est arrêtée en laissant le micro coupé : on le rétablit.
+    /// Phare s'est arrêtée en laissant le micro coupé : on le rétablit.
     private func restoreLeftoverMute() {
         let d = UserDefaults.standard
         guard let uid = d.string(forKey: Key.mutedDeviceUID) else { return }
