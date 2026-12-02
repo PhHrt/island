@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phare — l'encoche de ton Mac, enfin utile</title>
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icone.png">
 <meta name="description" content="Phare fait de l'encoche du MacBook une île vivante : musique, agenda, Claude Code, fichiers. Gratuit, open source, sans compte.">
 <style>
   :root {
@@ -23,7 +25,7 @@
 
   nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 19px; }
-  .brand svg { width: 26px; height: 26px; }
+  .brand img { width: 30px; height: 30px; }
   .langs button { border: 0; background: none; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; padding: 4px 6px; }
   .langs button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
 
@@ -102,9 +104,7 @@
 <div class="wrap">
   <nav>
     <div class="brand">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-        <path d="M9 21h6M10 21l1-12h2l1 12M9 9h6M10.5 9l.5-3h2l.5 3M12 3v3"/><path d="M5 6.5 8 7.5M19 6.5 16 7.5M4 10h3M20 10h-3" stroke="#ff9f0a"/>
-      </svg>
+      <img src="icone.png" alt="" width="30" height="30">
       Phare
     </div>
     <div class="langs" role="group" aria-label="Langue / Language">
