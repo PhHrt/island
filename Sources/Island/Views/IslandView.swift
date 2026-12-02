@@ -186,7 +186,7 @@ struct IslandView: View {
                 .padding(.top, model.notch.height + 2)
                 .transition(Self.openTransition)
         case .expanded:
-            if wideLayout {
+            if wideLayout || model.onboarding != nil {
                 WideExpandedView()
                     .transition(Self.openTransition)
             } else {

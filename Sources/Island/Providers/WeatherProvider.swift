@@ -70,6 +70,15 @@ final class FocusProvider {
     init(model: IslandModel) { self.model = model }
 
     func start() {
+        // Avant la fin de l'accueil, rien n'est demandé : on démarre à sa fin si l'accès a été accordé.
+        guard Prefs.onboardingDone else {
+            NotificationCenter.default.addObserver(forName: .phareOnboardingFinished, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    if INFocusStatusCenter.default.authorizationStatus == .authorized { self?.start() }
+                }
+            }
+            return
+        }
         let center = INFocusStatusCenter.default
         center.requestAuthorization { [weak self] status in
             DispatchQueue.main.async {

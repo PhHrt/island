@@ -60,7 +60,7 @@ final class MediaKeyInterceptor {
     private func install() {
         guard AXIsProcessTrusted() else {
             // Une seule demande par lancement ; ensuite on regarde toutes les 3 s si l'autorisation est arrivée.
-            if !askedThisLaunch {
+            if !askedThisLaunch, Prefs.onboardingDone {
                 askedThisLaunch = true
                 let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
                 _ = AXIsProcessTrustedWithOptions(options)

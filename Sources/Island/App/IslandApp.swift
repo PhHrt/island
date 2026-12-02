@@ -186,6 +186,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         agentActivity = activity
         agentPermissions = permissions
 
+        // Premier lancement : l'accueil sort de l'encoche, après un court instant.
+        if !Prefs.onboardingDone {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in self?.model.startOnboarding() }
+        }
+
         // Commandes de debug (`scripts/island-debug.sh …`). N'importe quel programme du Mac peut poster une
         // notification distribuée : elles ne sont donc actives que si on l'a demandé explicitement avec
         // `defaults write io.github.phhrt.phare debugCommands -bool YES` (jamais dans une version distribuée).
@@ -256,6 +261,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     if self.model.debugHold { self.model.isExpanded = true }
                     DebugLog.write("hold=\(self.model.debugHold) fenêtre=\(self.panel?.windowNumber ?? 0)")
                 case "shelf-clear": self.model.clearShelf()
+                case "onboarding": self.model.startOnboarding()
+                // `onboarding-preview:<n>` : montre l'étape n sans rien appliquer ; `onboarding-cancel` ferme sans rien changer.
+                case _ where command.hasPrefix("onboarding-preview:"):
+                    var state = self.model.onboarding ?? OnboardingState()
+                    state.index = Int(command.dropFirst("onboarding-preview:".count)) ?? 0
+                    self.model.onboarding = state
+                case "onboarding-cancel":
+                    self.model.onboarding = nil
+                    self.model.isExpanded = false
                 case "brightness-down": self.mediaKeys?.simulate(.brightnessDown)
                 case "brightness-up": self.mediaKeys?.simulate(.brightnessUp)
                 case "page-next": self.model.showPage(step: 1)

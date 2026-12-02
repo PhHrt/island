@@ -8,6 +8,11 @@ enum LegacyMigration {
 
     static func run() {
         let defaults = UserDefaults.standard
+        // Déjà utilisateur (Island ou Phare avant l'accueil) : pas d'accueil.
+        if defaults.object(forKey: Prefs.Key.onboardingDone) == nil,
+           defaults.bool(forKey: doneKey) || defaults.persistentDomain(forName: oldDomain) != nil {
+            defaults.set(true, forKey: Prefs.Key.onboardingDone)
+        }
         guard !defaults.bool(forKey: doneKey) else { return }
         // Réglages : seulement ceux que Phare n'a pas déjà (avant l'enregistrement des valeurs par défaut).
         let current = defaults.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:]

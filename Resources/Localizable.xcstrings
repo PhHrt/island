@@ -129,6 +129,16 @@
         }
       }
     },
+    "Accessibilité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessibility"
+          }
+        }
+      }
+    },
     "Acoustique": {
       "extractionState": "manual",
       "localizations": {
@@ -210,6 +220,16 @@
         }
       }
     },
+    "Agenda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendar"
+          }
+        }
+      }
+    },
     "Agenda et Rappels": {
       "localizations": {
         "en": {
@@ -242,6 +262,16 @@
       }
     },
     "AirPlay": {},
+    "Ajout rapide": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick add"
+          }
+        }
+      }
+    },
     "Ajout rapide dans l'Inbox (bouton + et ⌥⌘I)": {
       "localizations": {
         "en": {
@@ -493,6 +523,16 @@
         }
       }
     },
+    "Autorisé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allowed"
+          }
+        }
+      }
+    },
     "Autres": {
       "localizations": {
         "en": {
@@ -584,6 +624,16 @@
         }
       }
     },
+    "Bienvenue dans Phare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Phare"
+          }
+        }
+      }
+    },
     "Bouton prompteur dans l'île ouverte": {
       "localizations": {
         "en": {
@@ -644,7 +694,27 @@
         }
       }
     },
+    "C'est prêt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're all set"
+          }
+        }
+      }
+    },
     "CPU": {},
+    "Calendrier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendar"
+          }
+        }
+      }
+    },
     "Caméra utilisée par une app": {
       "localizations": {
         "en": {
@@ -675,6 +745,16 @@
         }
       }
     },
+    "Choisis tes fonctions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your features"
+          }
+        }
+      }
+    },
     "Ciel dégagé": {
       "localizations": {
         "en": {
@@ -695,6 +775,7 @@
         }
       }
     },
+    "Claude Code": {},
     "Claude Code demande": {
       "localizations": {
         "en": {
@@ -765,6 +846,16 @@
         }
       }
     },
+    "Commencer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get started"
+          }
+        }
+      }
+    },
     "Concentration": {
       "localizations": {
         "en": {
@@ -791,6 +882,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reads web"
+          }
+        }
+      }
+    },
+    "Continuer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
           }
         }
       }
@@ -1648,6 +1749,9 @@
         }
       }
     },
+    "Loudness": {
+      "extractionState": "manual"
+    },
     "Lu %@ sur aviationweather.gov": {
       "localizations": {
         "en": {
@@ -2252,6 +2356,16 @@
         }
       }
     },
+    "Plus tard": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        }
+      }
+    },
     "Plus vite": {
       "localizations": {
         "en": {
@@ -2262,9 +2376,52 @@
         }
       }
     },
+    "Podcast": {
+      "extractionState": "manual"
+    },
     "Port (debug)": {},
     "Portal": {},
     "Position": {},
+    "Pour afficher une petite lune quand un mode Concentration est actif.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To show a small moon when a Focus mode is on."
+          }
+        }
+      }
+    },
+    "Pour remplacer la barre de volume et de luminosité de macOS par celle de Phare. Coche Phare dans la liste qui s'ouvre.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To replace the macOS volume and brightness bar with Phare's. Check Phare in the list that opens."
+          }
+        }
+      }
+    },
+    "Pour ta prochaine réunion, le compte à rebours et le bouton « Rejoindre ». Ton agenda reste sur le Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For your next meeting, the countdown and the “Join” button. Your calendar stays on your Mac."
+          }
+        }
+      }
+    },
+    "Pour tes rappels du jour et l'ajout rapide dans l'Inbox. Tes rappels restent sur le Mac.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For today's reminders and quick add to your Inbox. Your reminders stay on your Mac."
+          }
+        }
+      }
+    },
     "Presse-papiers": {
       "localizations": {
         "en": {
@@ -2635,6 +2792,16 @@
         }
       }
     },
+    "Retour": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
     "Retour haptique": {
       "localizations": {
         "en": {
@@ -2744,6 +2911,9 @@
           }
         }
       }
+    },
+    "Rock": {
+      "extractionState": "manual"
     },
     "Roue de conversion": {
       "localizations": {
@@ -2986,6 +3156,16 @@
         }
       }
     },
+    "Survole l'encoche pour ouvrir Phare ; clic droit dessus pour les réglages.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hover over the notch to open Phare; right-click it for settings."
+          }
+        }
+      }
+    },
     "TAF sans période de validité": {
       "localizations": {
         "en": {
@@ -3027,6 +3207,16 @@
       }
     },
     "Terminal": {},
+    "Terminer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
     "Terminé": {
       "localizations": {
         "en": {
@@ -3047,12 +3237,32 @@
         }
       }
     },
+    "Ton encoche devient une île vivante : musique, agenda, fichiers, Claude Code… Quelques choix et c'est parti.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your notch becomes a living island: music, calendar, files, Claude Code… A few choices and you're off."
+          }
+        }
+      }
+    },
     "Tout effacer": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Clear all"
+          }
+        }
+      }
+    },
+    "Tu pourras tout changer dans les réglages.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can change everything in settings."
           }
         }
       }
@@ -3224,6 +3434,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flight %@"
+          }
+        }
+      }
+    },
+    "Volume et luminosité": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume and brightness"
           }
         }
       }
@@ -3465,6 +3685,7 @@
         }
       }
     },
+    "iPhone (Portal)": {},
     "il y a %lld h": {
       "localizations": {
         "en": {
@@ -3888,16 +4109,27 @@
         }
       }
     },
-    "♪": {},
-    "Loudness": {
-      "extractionState": "manual"
+    "⌥⌘I : ajout rapide.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌥⌘I: quick add."
+          }
+        }
+      }
     },
-    "Podcast": {
-      "extractionState": "manual"
+    "⌥⌘V : presse-papiers.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌥⌘V: clipboard."
+          }
+        }
+      }
     },
-    "Rock": {
-      "extractionState": "manual"
-    }
+    "♪": {}
   },
   "version": "1.0"
 }
