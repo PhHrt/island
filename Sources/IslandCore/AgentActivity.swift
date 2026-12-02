@@ -34,13 +34,14 @@ public struct AgentActivity: Equatable, Sendable {
         let phase: Phase
         let text: String
         switch event {
-        case "PreToolUse", "PostToolUse":
+        // Noms de Claude Code et Codex, puis ceux de Gemini CLI.
+        case "PreToolUse", "PostToolUse", "BeforeTool", "AfterTool":
             phase = .working
             text = describe(tool: tool, target: target)
-        case "UserPromptSubmit":
+        case "UserPromptSubmit", "BeforeAgent":
             phase = .working
             text = String(localized: "Nouvelle demande")
-        case "Stop":
+        case "Stop", "AfterAgent":
             phase = .finished
             text = String(localized: "Tâche terminée")
         case "Notification":
@@ -53,15 +54,20 @@ public struct AgentActivity: Equatable, Sendable {
         return AgentActivity(phase: phase, text: text, project: project, receivedAt: receivedAt)
     }
 
-    /// Phrase française pour un outil de Claude Code.
+    /// Phrase pour un outil de Claude Code, Codex ou Gemini CLI.
     public static func describe(tool: String, target: String) -> String {
         switch tool {
-        case "Read": return labeled(String(localized: "Lit"), fileName(target))
-        case "Edit", "MultiEdit", "NotebookEdit": return labeled(String(localized: "Modifie"), fileName(target))
-        case "Write": return labeled(String(localized: "Écrit"), fileName(target))
-        case "Bash": return labeled(String(localized: "Lance"), oneLine(target, limit: 60))
-        case "Grep", "Glob": return labeled(String(localized: "Cherche"), oneLine(target, limit: 60))
-        case "WebFetch", "WebSearch": return labeled(String(localized: "Consulte"), oneLine(target, limit: 60))
+        case "Read", "read_file", "read_many_files": return labeled(String(localized: "Lit"), fileName(target))
+        case "Edit", "MultiEdit", "NotebookEdit", "replace", "edit": return labeled(String(localized: "Modifie"), fileName(target))
+        // Codex modifie par patch : le fichier est dans l'en-tête (« *** Update File: chemin »).
+        case "apply_patch", "ApplyPatch": return labeled(String(localized: "Modifie"), patchedFile(target))
+        case "Write", "write_file": return labeled(String(localized: "Écrit"), fileName(target))
+        case "Bash", "run_shell_command", "shell", "shell_command", "exec_command", "local_shell":
+            return labeled(String(localized: "Lance"), oneLine(target, limit: 60))
+        case "Grep", "Glob", "glob", "grep_search", "search_file_content", "list_directory":
+            return labeled(String(localized: "Cherche"), oneLine(target, limit: 60))
+        case "WebFetch", "WebSearch", "web_fetch", "google_web_search", "web_search":
+            return labeled(String(localized: "Consulte"), oneLine(target, limit: 60))
         case "Task": return String(localized: "Sous-agent")
         case "": return String(localized: "Outil")
         default: return labeled(String(localized: "Utilise \(tool)"), "")
@@ -70,6 +76,15 @@ public struct AgentActivity: Equatable, Sendable {
 
     private static func labeled(_ verb: String, _ object: String) -> String {
         object.isEmpty ? verb : "\(verb) \(object)"
+    }
+
+    private static func patchedFile(_ patch: String) -> String {
+        for line in patch.components(separatedBy: .newlines) {
+            for prefix in ["*** Update File: ", "*** Add File: ", "*** Delete File: "] where line.hasPrefix(prefix) {
+                return fileName(String(line.dropFirst(prefix.count)).trimmingCharacters(in: .whitespaces))
+            }
+        }
+        return ""
     }
 
     private static func fileName(_ path: String) -> String {

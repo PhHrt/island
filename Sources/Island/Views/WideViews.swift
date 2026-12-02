@@ -107,12 +107,12 @@ struct WideExpandedView: View {
                 VStack(spacing: 0) {
                     ForEach(model.agentSessions) { session in
                         Button { model.jumpToSession(session) } label: {
-                            AgentActivityRow(activity: session.activity)
+                            AgentActivityRow(activity: session.activity, agent: session.agent)
                                 .frame(height: Layout.agentLine)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .help(session.jump.placeLabel.isEmpty ? "Session Claude Code"
+                        .help(session.jump.placeLabel.isEmpty ? String(localized: "Session \(session.agent.productName)")
                               : String(localized: "Revenir à la session (\(session.jump.placeLabel))"))
                     }
                 }
@@ -191,13 +191,13 @@ struct GeneralColumnView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(model.agentSessions.prefix(IslandPages.sessionsInColumn)) { session in
                         Button { model.jumpToSession(session) } label: {
-                            AgentActivityRow(activity: session.activity)
+                            AgentActivityRow(activity: session.activity, agent: session.agent, compact: true)
                                 .frame(height: 26)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .help(session.jump.placeLabel.isEmpty ? "Session Claude Code"
-                              : String(localized: "Revenir à la session (\(session.jump.placeLabel))"))
+                        .help(session.jump.placeLabel.isEmpty ? String(localized: "Session \(session.agent.productName)")
+                              : String(localized: "\(session.agent.productName) · revenir à la session (\(session.jump.placeLabel))"))
                     }
                 }
             }
@@ -432,15 +432,28 @@ struct InlineClaudeCard: View {
                 HStack(spacing: 10) {
                     AgentCharacterView(mood: .curious)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Claude Code demande l'autorisation" + (request.project.map { " · \($0)" } ?? ""))
+                        HStack(spacing: 5) {
+                            AgentDot(kind: request.agent, size: 6)
+                            Text((request.isNotice ? String(localized: "\(request.agent.name) attend ton accord")
+                                                   : String(localized: "\(request.agent.productName) demande l'autorisation"))
+                                 + (request.project.map { " · \($0)" } ?? ""))
+                        }
                             .font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).lineLimit(1)
                         Text(request.summary).font(.system(size: 13, weight: .medium)).lineLimit(1).truncationMode(.middle)
                     }
                     Spacer(minLength: 8)
-                    Button { model.respondToPermission(request, .deny) } label: { Text("Refuser").foregroundStyle(.primary) }
-                        .buttonStyle(.glass)
-                    Button("Autoriser") { model.respondToPermission(request, .allow) }
-                        .buttonStyle(TintedGlassButtonStyle(tint: .green))
+                    if request.isNotice {
+                        // Gemini ne laisse pas répondre d'ici : on y retourne.
+                        Button { model.dismissNotice(request) } label: { Text("Ignorer").foregroundStyle(.primary) }
+                            .buttonStyle(.glass)
+                        Button("Ouvrir le terminal") { model.openNotice(request) }
+                            .buttonStyle(TintedGlassButtonStyle(tint: request.agent.tint))
+                    } else {
+                        Button { model.respondToPermission(request, .deny) } label: { Text("Refuser").foregroundStyle(.primary) }
+                            .buttonStyle(.glass)
+                        Button("Autoriser") { model.respondToPermission(request, .allow) }
+                            .buttonStyle(TintedGlassButtonStyle(tint: .green))
+                    }
                 }
                 .frame(height: Layout.inlinePermission)
             }
@@ -458,7 +471,7 @@ struct InlineClaudeCard: View {
     }
 
     private func caption(_ q: AgentQuestion) -> String {
-        var parts = [String(localized: "Claude Code demande")]
+        var parts = [String(localized: "\(request.agent.productName) demande")]
         if !q.header.isEmpty { parts.append(q.header) }
         if let project = request.project { parts.append(project) }
         return parts.joined(separator: " · ")

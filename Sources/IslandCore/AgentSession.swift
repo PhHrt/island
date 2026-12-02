@@ -1,13 +1,15 @@
 import Foundation
 
-/// Une session Claude Code suivie par l'île (un fichier écrit par scripts/agent-activity.pl).
+/// Une session d'agent (Claude Code, Codex, Gemini CLI) suivie par l'île (un fichier écrit par scripts/agent-activity.pl).
 public struct AgentSession: Equatable, Sendable, Identifiable {
     public let id: String
+    public let agent: AgentKind
     public let activity: AgentActivity
     public let jump: AgentJump
 
-    public init(id: String, activity: AgentActivity, jump: AgentJump) {
+    public init(id: String, agent: AgentKind = .claude, activity: AgentActivity, jump: AgentJump) {
         self.id = id
+        self.agent = agent
         self.activity = activity
         self.jump = jump
     }
@@ -34,7 +36,7 @@ public struct AgentSession: Equatable, Sendable, Identifiable {
                              appBundleID: json["app"] as? String ?? "",
                              termProgram: json["term"] as? String ?? "",
                              tty: json["tty"] as? String ?? "")
-        return AgentSession(id: id, activity: activity, jump: jump)
+        return AgentSession(id: id, agent: AgentKind(stored: json["agent"] as? String), activity: activity, jump: jump)
     }
 
     /// Sessions à afficher : récentes (ou en attente d'une décision), décisions d'abord, puis travail en cours,

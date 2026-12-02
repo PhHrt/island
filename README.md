@@ -1,14 +1,14 @@
 # Phare
 
 **L'encoche de ton Mac, enfin utile.** Phare fait de l'encoche du MacBook une île vivante : musique et paroles,
-prochaine réunion et rappels, sessions Claude Code (questions, plans, autorisations), étagère de fichiers, volume
+prochaine réunion et rappels, sessions Claude Code, Codex et Gemini CLI (questions, plans, autorisations), étagère de fichiers, volume
 et luminosité, presse-papiers, roue de conversion… Elle s'ouvre quand tu en as besoin, puis s'efface.
 
 **[Télécharger Phare](https://github.com/PhHrt/phare/releases/latest/download/Phare.dmg)** ·
 [page de Phare](https://phhrt.github.io/phare/) · gratuit, open source (MIT), sans compte, sans publicité, sans télémétrie.
 
 *English: Phare turns your MacBook's notch into a living island — music and lyrics, your next meeting and
-reminders, Claude Code sessions (questions, plans, permissions), a file shelf, volume and brightness, clipboard
+reminders, Claude Code, Codex and Gemini CLI sessions (questions, plans, permissions), a file shelf, volume and brightness, clipboard
 history, a file conversion wheel. Free and open source, in English and French.
 [Download](https://github.com/PhHrt/phare/releases/latest/download/Phare.dmg) ·
 [website](https://phhrt.github.io/phare/).*
@@ -20,7 +20,7 @@ history, a file conversion wheel. Free and open source, in English and French.
 | Île large en pages | Page Général en colonnes, réglée dans l'île (crayon) : contenu, largeur, page ; pages qui n'apparaissent que quand il se passe quelque chose |
 | Lecture en cours | Pochette, titre, commandes, paroles synchronisées ([LRCLib](https://lrclib.net)) ; deux doigts sur l'île pour changer de morceau |
 | Agenda et Rappels | Réunion en cours ou suivante avec compte à rebours et « Rejoindre » ; rappels du jour à cocher ; ⌥⌘I pour ajouter une tâche |
-| Claude Code | Sessions en cours, questions à choix, plans, autorisations Autoriser / Refuser, quota ; branché d'un clic ([guide](docs/AGENT-HOOKS.md)) |
+| Agents de code | Claude Code : sessions, questions à choix, plans, autorisations, quota. Codex : sessions et autorisations. Gemini CLI : sessions et alerte qui ramène au terminal. Chaque agent se branche d'un clic, avec sa pastille de couleur ([guide](docs/AGENT-HOOKS.md)) |
 | Fichiers | Étagère sur l'encoche, AirDrop ; glisser un fichier puis ⇧ : roue de conversion (PDF, JPEG, Word, MP4…) |
 | Volume et luminosité | Barre fluide sous l'encoche à la place de celle de macOS |
 | Presse-papiers | ⌥⌘V : les 20 dernières copies, jamais les mots de passe |

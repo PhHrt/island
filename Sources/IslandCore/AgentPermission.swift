@@ -54,6 +54,11 @@ public struct AgentQuestion: Equatable, Sendable {
 /// L'agent attend la réponse ; sans réponse dans le délai, c'est le terminal qui demande.
 public struct PermissionRequest: Equatable, Identifiable, Sendable {
     public let id: String
+    public let agent: AgentKind
+    /// Session de l'agent (pour y revenir depuis une alerte).
+    public let session: String
+    /// Simple alerte : l'agent ne laisse pas répondre depuis l'île (Gemini) ; on peut seulement y revenir.
+    public let isNotice: Bool
     public let tool: String
     public let target: String
     public let project: String?
@@ -69,24 +74,33 @@ public struct PermissionRequest: Equatable, Identifiable, Sendable {
     public static let timeout: TimeInterval = 20
     public static let questionTimeout: TimeInterval = 60
     public static let planTimeout: TimeInterval = 120
+    /// Une alerte reste au plus deux minutes (elle disparaît dès que l'agent reprend).
+    public static let noticeTimeout: TimeInterval = 120
 
-    public init(id: String, tool: String, target: String, project: String?, createdAt: Date,
+    public init(id: String, agent: AgentKind = .claude, session: String = "", isNotice: Bool = false,
+                tool: String, target: String, project: String?, createdAt: Date,
                 questions: [AgentQuestion] = [], plan: String? = nil, timeout: TimeInterval? = nil) {
         self.id = id
+        self.agent = agent
+        self.session = session
+        self.isNotice = isNotice
         self.tool = tool
         self.target = target
         self.project = project
         self.createdAt = createdAt
         self.questions = questions
         self.plan = plan
-        self.timeout = timeout ?? (plan != nil ? Self.planTimeout : questions.isEmpty ? Self.timeout : Self.questionTimeout)
+        self.timeout = timeout ?? (isNotice ? Self.noticeTimeout : plan != nil ? Self.planTimeout
+                                   : questions.isEmpty ? Self.timeout : Self.questionTimeout)
     }
 
     public var isQuestion: Bool { !questions.isEmpty }
     public var isPlan: Bool { plan != nil }
 
-    /// Phrase affichée, par exemple « Lance rm -rf build ».
-    public var summary: String { AgentActivity.describe(tool: tool, target: target) }
+    /// Phrase affichée, par exemple « Lance rm -rf build ». Une alerte sans outil reprend le message de l'agent.
+    public var summary: String {
+        tool.isEmpty && !target.isEmpty ? target : AgentActivity.describe(tool: tool, target: target)
+    }
 
     public func isPending(at now: Date) -> Bool {
         now.timeIntervalSince(createdAt) < timeout
@@ -112,6 +126,9 @@ public struct PermissionRequest: Equatable, Identifiable, Sendable {
         let timeout = (json["timeout"] as? Double) ?? (json["timeout"] as? Int).map { Double($0) }
         return PermissionRequest(
             id: id,
+            agent: AgentKind(stored: json["agent"] as? String),
+            session: json["session"] as? String ?? "",
+            isNotice: json["notice"] as? Bool ?? false,
             tool: json["tool"] as? String ?? "",
             target: json["target"] as? String ?? "",
             project: cwd.isEmpty ? nil : URL(fileURLWithPath: cwd).lastPathComponent,

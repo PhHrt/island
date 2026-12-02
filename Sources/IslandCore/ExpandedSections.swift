@@ -15,7 +15,7 @@ public enum ExpandedSection: String, CaseIterable, Sendable, Identifiable {
         case .reminders: String(localized: "Rappels du jour")
         case .shelf: String(localized: "Étagère")
         case .portal: String(localized: "Dernier envoi Portal")
-        case .agents: String(localized: "Sessions Claude Code")
+        case .agents: String(localized: "Sessions d'agents")
         case .shortcuts: String(localized: "Raccourcis")
         case .claudeUsage: String(localized: "Quota Claude")
         case .systemStats: String(localized: "Processeur, mémoire, réseau")

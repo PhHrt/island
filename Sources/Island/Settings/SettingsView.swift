@@ -22,9 +22,6 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.wideLayout) private var wideLayout = true
     @AppStorage(Prefs.Key.replaceSystemHUD) private var replaceSystemHUD = true
     @State private var languageChanged = false
-    @State private var claudeConnected = false
-    @State private var confirmClaude = false
-    @State private var claudeError: String?
     @AppStorage(Prefs.Key.quickAdd) private var quickAdd = true
     @AppStorage(Prefs.Key.inboxList) private var inboxList = ""
     @AppStorage(Prefs.Key.clipboardHistory) private var clipboardHistory = true
@@ -204,37 +201,8 @@ struct GeneralSettings: View {
                 Toggle("Quota Claude (5 heures et 7 jours) dans l'île ouverte", isOn: $claudeUsage)
                 Toggle("Prévenir à 80 % et 95 % du quota de 5 heures", isOn: $claudeUsageAlerts)
                     .disabled(!claudeUsage)
-                HStack {
-                    Label(claudeConnected ? "Claude Code est connecté" : "Claude Code n'est pas connecté",
-                          systemImage: claudeConnected ? "checkmark.circle.fill" : "circle.dashed")
-                        .foregroundStyle(claudeConnected ? .green : .secondary)
-                    Spacer()
-                    Button(claudeConnected ? "Déconnecter" : "Connecter Claude Code") { confirmClaude = true }
-                }
-                .onAppear { claudeConnected = ClaudeConnector.isConnected }
-                .confirmationDialog(claudeConnected ? "Retirer les hooks de Phare ?" : "Connecter Claude Code ?", isPresented: $confirmClaude) {
-                    Button(claudeConnected ? "Déconnecter" : "Connecter") {
-                        do {
-                            try claudeConnected ? ClaudeConnector.disconnect() : ClaudeConnector.connect()
-                            claudeError = nil
-                        } catch {
-                            claudeError = error.localizedDescription
-                        }
-                        claudeConnected = ClaudeConnector.isConnected
-                    }
-                } message: {
-                    Text(claudeConnected
-                         ? "Phare retire seulement ses propres hooks de ~/.claude/settings.json ; tes autres réglages ne bougent pas. Une copie de sauvegarde est gardée à côté."
-                         : "Phare ajoute ses hooks à ~/.claude/settings.json ; tes autres réglages ne bougent pas. Une copie de sauvegarde est gardée à côté. Les sessions déjà ouvertes les prennent en compte au prochain démarrage.")
-                }
-                if let claudeError {
-                    Text(claudeError).font(.caption).foregroundStyle(.orange)
-                }
-                if claudeConnected, ClaudeConnector.statusLineTakenByOther {
-                    Text("Ta ligne d'état de Claude Code n'est pas celle de Phare : le quota Claude ne peut pas s'afficher.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Text("Les sessions Claude Code, leurs questions, leurs plans et leurs autorisations arrivent dans l'île (voir docs/AGENT-HOOKS.md).")
+                ForEach(AgentKind.allCases) { AgentConnectionRow(kind: $0) }
+                Text("Les sessions de chaque agent connecté arrivent dans l'île, avec sa pastille. Claude Code et Codex se règlent depuis l'île (autorisations ; questions et plans pour Claude) ; Gemini CLI prévient seulement et ramène au terminal. Voir docs/AGENT-HOOKS.md.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Agenda et Rappels") {
@@ -256,7 +224,7 @@ struct GeneralSettings: View {
                     ForEach(islandModel.reminderListNames(), id: \.self) { Text($0).tag($0) }
                 }
                 .disabled(!quickAdd)
-                Text("Tape une tâche ; une date en français (« demain à 14h », « vendredi ») devient son échéance, avec une alerte si l'heure est donnée. Le raccourci ⌥⌘I s'applique au prochain lancement de Phare.")
+                Text("Tape une tâche ; une date en français ou en anglais (« demain à 14h », « friday at 2pm ») devient son échéance, avec une alerte si l'heure est donnée. Le raccourci ⌥⌘I s'applique au prochain lancement de Phare.")
                     .font(.caption).foregroundStyle(.secondary)
                 Text("Lus sur le Mac avec EventKit, rien n'est envoyé. Les événements « toute la journée » et les invitations refusées sont ignorés. « Rejoindre » apparaît quand l'événement contient un lien Meet, Teams, Zoom, Webex, Whereby ou FaceTime.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -413,5 +381,66 @@ enum AppLanguage {
         task.arguments = ["-c", "sleep 1; open \"\(url.path)\""]
         try? task.run()
         NSApp.terminate(nil)
+    }
+}
+
+/// Une ligne par agent : connecté, à connecter, ou absent du Mac. Connecter ajoute les hooks de Phare au fichier
+/// de l'agent (copie de sauvegarde à côté) ; déconnecter ne retire que ceux de Phare.
+private struct AgentConnectionRow: View {
+    let kind: AgentKind
+    @State private var connected = false
+    @State private var installed = false
+    @State private var confirm = false
+    @State private var error: String?
+
+    private var connector: AgentConnector { AgentConnector(kind) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                AgentDot(kind: kind)
+                Text(kind.productName)
+                Spacer()
+                Text(status)
+                    .font(.callout)
+                    .foregroundStyle(connected ? AnyShapeStyle(.green) : AnyShapeStyle(.secondary))
+                if connected || installed {
+                    Button(connected ? "Déconnecter" : "Connecter") { confirm = true }
+                }
+            }
+            if let error {
+                Text(error).font(.caption).foregroundStyle(.orange)
+            }
+            if connected, connector.statusLineTakenByOther {
+                Text("Ta ligne d'état de Claude Code n'est pas celle de Phare : le quota Claude ne peut pas s'afficher.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .onAppear(perform: reload)
+        .confirmationDialog(connected ? String(localized: "Déconnecter \(kind.productName) ?")
+                                      : String(localized: "Connecter \(kind.productName) ?"), isPresented: $confirm) {
+            Button(connected ? "Déconnecter" : "Connecter") {
+                do {
+                    try connected ? connector.disconnect() : connector.connect()
+                    error = nil
+                } catch {
+                    self.error = error.localizedDescription
+                }
+                reload()
+            }
+        } message: {
+            Text(connected
+                 ? String(localized: "Phare retire seulement ses propres hooks de \(connector.displayPath) ; tes autres réglages ne bougent pas. Une copie de sauvegarde est gardée à côté.")
+                 : String(localized: "Phare ajoute ses hooks à \(connector.displayPath) ; tes autres réglages ne bougent pas. Une copie de sauvegarde est gardée à côté. Les sessions déjà ouvertes les prennent en compte au prochain démarrage."))
+        }
+    }
+
+    private var status: String {
+        connected ? String(localized: "Connecté") : installed ? String(localized: "Détecté") : String(localized: "Non installé")
+    }
+
+    private func reload() {
+        connected = connector.isConnected
+        installed = connector.isInstalled
     }
 }

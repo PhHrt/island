@@ -78,11 +78,11 @@ struct ExpandedView: View {
         case .agents:
             ForEach(model.agentSessions) { session in
                 Button { model.jumpToSession(session) } label: {
-                    AgentActivityRow(activity: session.activity)
+                    AgentActivityRow(activity: session.activity, agent: session.agent)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(session.jump.placeLabel.isEmpty ? "Session Claude Code"
+                .help(session.jump.placeLabel.isEmpty ? String(localized: "Session \(session.agent.productName)")
                       : String(localized: "Revenir à la session (\(session.jump.placeLabel))"))
             }
         case .shortcuts:
