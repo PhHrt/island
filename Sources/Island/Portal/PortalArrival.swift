@@ -30,6 +30,8 @@ final class PortalArrivalController {
         p.level = .statusBar
         p.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         p.backgroundColor = .clear
+        // Verre fumé et texte blanc : toujours en apparence sombre, même quand macOS est en thème clair.
+        p.appearance = NSAppearance(named: .darkAqua)
         p.isOpaque = false
         p.hasShadow = false
         p.ignoresMouseEvents = true

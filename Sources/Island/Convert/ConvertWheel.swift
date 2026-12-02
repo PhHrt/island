@@ -132,6 +132,7 @@ final class WheelPanel: NSPanel {
         isFloatingPanel = true
         level = .popUpMenu
         backgroundColor = .clear
+        appearance = NSAppearance(named: .darkAqua)
         isOpaque = false
         hasShadow = false
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]

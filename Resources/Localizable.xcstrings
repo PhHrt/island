@@ -1629,6 +1629,16 @@
         }
       }
     },
+    "La clé d'appairage n'est pas accessible : autorise Phare dans la demande du trousseau, puis relance Phare.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pairing key can't be accessed: allow Phare in the keychain prompt, then relaunch Phare."
+          }
+        }
+      }
+    },
     "Laisser le Mac se mettre en veille": {
       "localizations": {
         "en": {

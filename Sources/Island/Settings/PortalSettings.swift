@@ -47,19 +47,20 @@ struct PortalSettings: View {
             }
 
             Section("Appairer l'iPhone") {
+                if let pairing = portal.pairing {
                 HStack(alignment: .top, spacing: 18) {
-                    QRCodeView(text: portal.pairing.url.absoluteString)
+                    QRCodeView(text: pairing.url.absoluteString)
                         .frame(width: 150, height: 150)
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Scanne ce code avec l'app Phare Portal sur ton iPhone.")
-                        LabeledContent("Mac", value: portal.pairing.macName)
-                        LabeledContent("Empreinte", value: portal.pairing.fingerprint).monospaced()
+                        LabeledContent("Mac", value: pairing.macName)
+                        LabeledContent("Empreinte", value: pairing.fingerprint).monospaced()
                         Text("Vérifie que la même empreinte s'affiche sur l'iPhone.")
                             .font(.caption).foregroundStyle(.secondary)
                         HStack {
                             Button(copied ? "Copié" : "Copier le lien") {
                                 NSPasteboard.general.clearContents()
-                                NSPasteboard.general.setString(portal.pairing.url.absoluteString, forType: .string)
+                                NSPasteboard.general.setString(pairing.url.absoluteString, forType: .string)
                                 copied = true
                             }
                             Button("Nouvelle clé…") { confirmReset = true }
@@ -68,6 +69,10 @@ struct PortalSettings: View {
                     }
                 }
                 .padding(.vertical, 4)
+                } else {
+                    Text("La clé d'appairage n'est pas accessible : autorise Phare dans la demande du trousseau, puis relance Phare.")
+                        .font(.caption).foregroundStyle(.orange)
+                }
             }
 
             Section("Réception") {

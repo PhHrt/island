@@ -22,7 +22,9 @@ struct PortalItem: Equatable, Identifiable {
 final class PortalService {
     static let shared = PortalService()
 
-    private(set) var pairing: PortalPairing
+    /// Clé d'appairage avec l'iPhone ; nil tant qu'elle n'a pas été lue (lecture hors du fil principal).
+    private(set) var pairing: PortalPairing?
+    @ObservationIgnored private var startWhenReady = false
     private(set) var isRunning = false
     private(set) var port: UInt16?
     private(set) var lastError: String?
@@ -41,11 +43,27 @@ final class PortalService {
     static var macName: String { Host.current().localizedName ?? "Mac" }
 
     private init() {
-        pairing = Keychain.loadPairing() ?? {
-            let p = PortalPairing.generate(macName: PortalService.macName)
-            Keychain.save(p)
-            return p
-        }()
+        // Le trousseau peut afficher une demande d'accès (clé créée par Island) : jamais sur le fil principal,
+        // sinon toute l'app reste figée tant qu'on n'y a pas répondu.
+        DispatchQueue.global(qos: .userInitiated).async {
+            let loaded: PortalPairing?
+            switch Keychain.loadPairing() {
+            case .found(let p): loaded = p
+            case .notFound:
+                let p = PortalPairing.generate(macName: PortalService.macName)
+                Keychain.save(p)
+                loaded = p
+            case .denied:
+                // Accès refusé : surtout pas de nouvelle clé, l'iPhone déjà appairé ne pourrait plus envoyer.
+                loaded = nil
+            }
+            DispatchQueue.main.async {
+                let service = PortalService.shared
+                service.pairing = loaded
+                DebugLog.write("portal: clé \(loaded == nil ? "inaccessible (accès refusé)" : "prête")")
+                if service.startWhenReady, loaded != nil { service.startWhenReady = false; service.start() }
+            }
+        }
     }
 
     var destination: URL {
@@ -61,6 +79,7 @@ final class PortalService {
 
     func start() {
         guard server == nil else { return }
+        guard let pairing else { startWhenReady = true; return }
         refreshPending()
         let server = PortalServer(key: pairing.key, serviceName: pairing.macName, destination: destination)
         server.outbox = outbox
@@ -96,8 +115,9 @@ final class PortalService {
 
     /// Nouvelle clé : l'iPhone devra rescanner le QR code.
     func regenerateKey() {
-        pairing = PortalPairing.generate(macName: Self.macName)
-        Keychain.save(pairing)
+        let fresh = PortalPairing.generate(macName: Self.macName)
+        Keychain.save(fresh)
+        pairing = fresh
         stop()
         applyPreference()
     }
@@ -214,16 +234,33 @@ final class PortalService {
 
 /// Stockage de la clé d'appairage dans le trousseau macOS.
 enum Keychain {
-    private static let service = "dev.island.portal"
+    /// Clé rangée au nom de Phare : lue sans demande. L'ancienne (créée par Island) n'est lue qu'une fois, puis recopiée.
+    private static let service = "io.github.phhrt.phare.portal"
+    private static let legacyService = "dev.island.portal"
     private static let account = "pairing"
 
-    static func loadPairing() -> PortalPairing? {
+    enum Lookup { case found(PortalPairing), notFound, denied }
+
+    static func loadPairing() -> Lookup {
+        switch read(service) {
+        case .found(let p): return .found(p)
+        case .denied: return .denied
+        case .notFound:
+            let legacy = read(legacyService)
+            if case .found(let p) = legacy { save(p) }
+            return legacy
+        }
+    }
+
+    private static func read(_ service: String) -> Lookup {
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
                                     kSecAttrAccount as String: account, kSecReturnData as String: true]
         var out: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &out) == errSecSuccess, let data = out as? Data,
-              let s = String(data: data, encoding: .utf8), let url = URL(string: s) else { return nil }
-        return PortalPairing(url: url)
+        let status = SecItemCopyMatching(query as CFDictionary, &out)
+        if status == errSecItemNotFound { return .notFound }
+        guard status == errSecSuccess, let data = out as? Data, let s = String(data: data, encoding: .utf8),
+              let url = URL(string: s), let p = PortalPairing(url: url) else { return .denied }
+        return .found(p)
     }
 
     static func save(_ p: PortalPairing) {
