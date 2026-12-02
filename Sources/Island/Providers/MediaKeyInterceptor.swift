@@ -10,6 +10,7 @@ import IslandCore
 /// ⌥ seul (ouvre les réglages) : la touche repart vers macOS comme d'habitude. Island quitté : rien n'est intercepté.
 @MainActor
 final class MediaKeyInterceptor {
+    private weak var model: IslandModel?
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
     private var permissionTimer: Timer?
@@ -25,6 +26,19 @@ final class MediaKeyInterceptor {
 
 
     var isActive: Bool { tap != nil }
+
+    init(model: IslandModel) {
+        self.model = model
+    }
+
+    // Glissement de la luminosité : comme macOS, l'écran passe d'un cran à l'autre en douceur au lieu de sauter.
+    private static let glideDuration: TimeInterval = 0.18
+    private var glideTimer: Timer?
+    private var glideFrom: Double = 0
+    private var glideTo: Double = 0
+    private var glideStart = Date()
+    /// Niveau visé tant qu'un glissement est en cours : les appuis rapides s'enchaînent depuis lui, pas depuis l'écran.
+    private var brightnessTarget: Double?
 
     func start() {
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
@@ -112,11 +126,41 @@ final class MediaKeyInterceptor {
         if press.isDown {
             var current: Float = 0
             guard getBrightness(display, &current) == 0 else { return false }
-            let next = LevelStep.next(Double(current), up: press.key == .brightnessUp, fine: fine)
-            let status = setBrightness(display, Float(next))
-            DebugLog.write("luminosité: \(Int(current * 100)) % -> \(Int(next * 100)) % (réglage \(status))")
+            let from = brightnessTarget ?? Double(current)
+            let next = LevelStep.next(from, up: press.key == .brightnessUp, fine: fine)
+            // La barre d'Island suit l'appui tout de suite ; la relecture périodique se tait pendant le glissement.
+            model?.brightnessDrivenUntil = Date().addingTimeInterval(Self.glideDuration + 0.5)
+            model?.showLevel(LevelHUD(kind: .brightness, level: next))
+            glide(display: display, from: Double(current), to: next, setter: setBrightness)
         }
         return true
+    }
+
+    /// Fait glisser la luminosité jusqu'à `to` (60 images par seconde, départ vif puis ralenti).
+    private func glide(display: CGDirectDisplayID, from: Double, to: Double, setter: @escaping SetBrightness) {
+        glideFrom = from
+        glideTo = to
+        glideStart = Date()
+        brightnessTarget = to
+        guard glideTimer == nil else { return }
+        let timer = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let t = min(1, Date().timeIntervalSince(self.glideStart) / Self.glideDuration)
+                let eased = 1 - pow(1 - t, 3)
+                _ = setter(display, Float(self.glideFrom + (self.glideTo - self.glideFrom) * eased))
+                guard t >= 1 else { return }
+                self.glideTimer?.invalidate()
+                self.glideTimer = nil
+                // Le niveau visé reste la référence encore un instant, le temps d'un appui suivant.
+                let reached = self.glideTo
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                    if self?.glideTimer == nil, self?.brightnessTarget == reached { self?.brightnessTarget = nil }
+                }
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        glideTimer = timer
     }
 
     // MARK: Volume

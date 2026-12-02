@@ -439,6 +439,7 @@ struct CompactLevelView: View {
             .padding(.horizontal, 18)
             .padding(.top, 3)
         }
-        .animation(.easeOut(duration: 0.12), value: hud.level)
+        // Ressort sans rebond : un appui suivant reprend le mouvement en cours au lieu de repartir de zéro.
+        .animation(.smooth(duration: 0.24), value: hud.level)
     }
 }

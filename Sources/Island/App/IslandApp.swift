@@ -140,7 +140,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         st.start()
         stats = st
 
-        let keys = MediaKeyInterceptor()
+        let keys = MediaKeyInterceptor(model: model)
         keys.start()
         mediaKeys = keys
 

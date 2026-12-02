@@ -99,7 +99,8 @@ final class LevelHUDProvider {
     // MARK: Luminosité
 
     private func checkBrightness() {
-        guard let level = readBrightness(), brightnessWatcher.update(level: level), Prefs.levelHUD else { return }
+        guard let level = readBrightness(), brightnessWatcher.update(level: level), Prefs.levelHUD,
+              Date() >= model?.brightnessDrivenUntil ?? .distantPast else { return }
         model?.showLevel(LevelHUD(kind: .brightness, level: level))
     }
 
