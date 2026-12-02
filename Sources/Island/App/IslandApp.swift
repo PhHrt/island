@@ -62,6 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var keepAwake: KeepAwakeProvider?
     private var stats: SystemStatsProvider?
     private var flightWeather: FlightWeatherProvider?
+    private var mediaKeys: MediaKeyInterceptor?
     private var quickAddHotKey: GlobalHotKey?
     private var clipboardHotKey: GlobalHotKey?
     private var clipboard: ClipboardProvider?
@@ -138,6 +139,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let st = SystemStatsProvider(model: model)
         st.start()
         stats = st
+
+        let keys = MediaKeyInterceptor(model: model)
+        keys.start()
+        mediaKeys = keys
 
         let fw = FlightWeatherProvider(model: model)
         fw.start()
@@ -248,6 +253,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     if self.model.debugHold { self.model.isExpanded = true }
                     DebugLog.write("hold=\(self.model.debugHold) fenêtre=\(self.panel?.windowNumber ?? 0)")
                 case "shelf-clear": self.model.clearShelf()
+                case "brightness-down": self.mediaKeys?.simulate(.brightnessDown)
+                case "brightness-up": self.mediaKeys?.simulate(.brightnessUp)
                 case "page-next": self.model.showPage(step: 1)
                 case "page-prev": self.model.showPage(step: -1)
                 case "toggle":

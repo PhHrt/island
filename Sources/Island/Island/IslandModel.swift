@@ -168,6 +168,10 @@ final class IslandModel {
     @ObservationIgnored var setKeepAwake: (TimeInterval?) -> Void = { _ in }
     @ObservationIgnored var stopKeepAwake: () -> Void = {}
 
+    /// Jusqu'à quand la luminosité est pilotée par les touches (la relecture périodique ne doit pas montrer les
+    /// niveaux intermédiaires du glissement).
+    @ObservationIgnored var brightnessDrivenUntil = Date.distantPast
+
     // Volume ou luminosité qui vient de changer, affiché sous l'encoche un court instant.
     private(set) var levelHUD: LevelHUD?
     @ObservationIgnored private var levelTask: Task<Void, Never>?
