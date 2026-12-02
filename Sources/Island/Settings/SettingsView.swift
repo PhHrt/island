@@ -1,5 +1,6 @@
 import EventKit
 import IslandCore
+import ApplicationServices
 import SwiftUI
 
 struct GeneralSettings: View {
@@ -19,6 +20,7 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.systemStats) private var systemStats = true
     @AppStorage(Prefs.Key.flightWeather) private var flightWeather = true
     @AppStorage(Prefs.Key.wideLayout) private var wideLayout = true
+    @AppStorage(Prefs.Key.replaceSystemHUD) private var replaceSystemHUD = true
     @AppStorage(Prefs.Key.quickAdd) private var quickAdd = true
     @AppStorage(Prefs.Key.inboxList) private var inboxList = ""
     @AppStorage(Prefs.Key.clipboardHistory) private var clipboardHistory = true
@@ -73,6 +75,21 @@ struct GeneralSettings: View {
                 Toggle("Icône dans la barre de menus", isOn: $showMenuBarIcon)
                 Toggle("Ouvrir l'île au survol", isOn: $hoverToOpen)
                 Toggle("Volume et luminosité sous l'encoche", isOn: $levelHUD)
+                Toggle("Remplacer l'affichage de macOS (touches volume, muet, luminosité)", isOn: $replaceSystemHUD)
+                    .disabled(!levelHUD)
+                if levelHUD, replaceSystemHUD, !AXIsProcessTrusted() {
+                    HStack {
+                        Text("Island a besoin de l'autorisation Accessibilité pour intercepter ces touches.")
+                            .font(.caption).foregroundStyle(.orange)
+                        Spacer()
+                        Button("Ouvrir les réglages") {
+                            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+                        }
+                        .controlSize(.small)
+                    }
+                }
+                Text("Island applique le changement lui-même et seule sa barre s'affiche. Une sortie sans volume réglable, un écran externe ou ⌥ seul restent gérés par macOS ; Island quitté, les touches redeviennent normales.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Toggle("Bouton « Mac éveillé » dans l'île ouverte", isOn: $keepAwakeButton)
                 Toggle("Garder le Mac éveillé pendant qu'une session Claude Code travaille", isOn: $keepAwakeForAgents)
                 Text("Tasse orange : Mac et écran gardés éveillés à la main (clic droit pour une durée). Tasse bleue : une session Claude Code travaille, le Mac ne se met pas en veille mais l'écran peut s'éteindre ; 15 minutes après son dernier signal, la veille reprend.")

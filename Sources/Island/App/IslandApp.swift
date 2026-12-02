@@ -62,6 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var keepAwake: KeepAwakeProvider?
     private var stats: SystemStatsProvider?
     private var flightWeather: FlightWeatherProvider?
+    private var mediaKeys: MediaKeyInterceptor?
     private var quickAddHotKey: GlobalHotKey?
     private var clipboardHotKey: GlobalHotKey?
     private var clipboard: ClipboardProvider?
@@ -138,6 +139,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let st = SystemStatsProvider(model: model)
         st.start()
         stats = st
+
+        let keys = MediaKeyInterceptor()
+        keys.start()
+        mediaKeys = keys
 
         let fw = FlightWeatherProvider(model: model)
         fw.start()
