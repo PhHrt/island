@@ -74,17 +74,17 @@ struct GeneralLayoutTests {
 
     @Test func crowdedPageStacksTheTwoLightestColumns() {
         // Aujourd'hui et Agents (55 + 12 + 47 = 114) s'empilent.
-        let pages = paulLayout.slots(available: 740, height: paulHeight)
+        let pages = paulLayout.slots(available: 700, height: paulHeight)
         #expect(pages[0].map { $0.columns.map(\.kind) } == [[.music], [.today, .sessions], [.mac]])
         #expect(pages[0][1].isStacked)
-        // Raccourcis (165 + 20) ne tient pas à côté (musique 250 + 165 + Mac 120 + 40 = 575, + 185 > 740)
+        // Raccourcis (165 + 20) ne tient pas à côté (musique 250 + 165 + Mac 84 + 40 = 539, + 185 > 700)
         // et est trop haut pour s'empiler : page 2.
         #expect(pages[1].map { $0.columns.map(\.kind) } == [[.shortcuts]])
     }
 
     @Test func lightColumnsStackEvenWithRoom() {
         // Île la plus petite possible : même avec de la place, Aujourd'hui et Agents s'empilent ;
-        // Raccourcis (108) est trop haut pour s'empiler et remonte à côté (575 + 185 ≤ 1060).
+        // Raccourcis (108) est trop haut pour s'empiler et remonte à côté (539 + 185 ≤ 1060).
         let pages = paulLayout.slots(available: 1060, height: paulHeight)
         #expect(pages[0].map { $0.columns.map(\.kind) } == [[.music], [.today, .sessions], [.mac], [.shortcuts]])
         #expect(pages.count == 1)

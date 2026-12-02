@@ -49,9 +49,6 @@ struct StatusControls: View {
             if model.isFocusActive {
                 Image(systemName: "moon.fill").foregroundStyle(.indigo).help("Mode Concentration actif")
             }
-            if Prefs.callControls {
-                CallButtons()
-            }
             // La tasse reste visible tant que le Mac est gardé éveillé (c'est un témoin) ; sinon, elle est dans « … ».
             if Prefs.keepAwakeButton, model.keepAwakeLevel != .off {
                 KeepAwakeButton()

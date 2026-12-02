@@ -344,7 +344,7 @@ final class IslandModel {
     /// Largeur minimale : la barre du haut doit tenir (les deux côtés de l'encoche ont la même largeur, celle du
     /// plus rempli), et jamais moins de 500 points pour garder une silhouette stable (choix de Paul).
     var minimumWideWidth: CGFloat {
-        let wing = max(statusLeftWidth + 30, statusRightWidth)   // 30 : le crayon à côté de la date
+        let wing = max(statusLeftWidth, statusRightWidth)
         return max(500, 2 * wing + notch.width + 16 + 2 * Layout.wingInset)
     }
 
@@ -436,8 +436,10 @@ final class IslandModel {
         case .shortcuts:
             return title + CGFloat(min(Prefs.shortcuts.count, 3)) * 29
         case .mac:
-            // Une seule rangée de petites jauges rondes (24 points et leur légende).
-            return title + 40
+            // Une jauge par ligne (22 points, 4 d'écart) : processeur, mémoire, quota 5 h, réseau.
+            let stats = Prefs.systemStats ? c.contents.intersection([.cpu, .memory, .network]).count : 0
+            let rows = stats + (c.shows(.quota) && claudeUsage?.fiveHour != nil ? 1 : 0)
+            return title + CGFloat(rows) * 22 + CGFloat(max(rows - 1, 0)) * 4
         case .sessions:
             return title + CGFloat(min(agentSessions.count, IslandPages.sessionsInColumn)) * 26
         }

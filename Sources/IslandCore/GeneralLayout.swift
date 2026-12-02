@@ -52,9 +52,10 @@ public struct GeneralLayout: Codable, Equatable, Sendable {
             switch width {
             // Mac n'a plus qu'une rangée de petites jauges rondes : il lui faut moins de place.
             // Musique plus compacte (3 décembre 2026) : l'île garde une taille raisonnable.
-            case .narrow: kind == .music ? 190 : kind == .mac ? 96 : 130
-            case .normal: kind == .music ? 220 : kind == .mac ? 120 : 165
-            case .wide: kind == .music ? 250 : kind == .mac ? 160 : 230
+            // Mac : jauges en colonne, légende à côté.
+            case .narrow: kind == .music ? 190 : kind == .mac ? 72 : 130
+            case .normal: kind == .music ? 220 : kind == .mac ? 84 : 165
+            case .wide: kind == .music ? 250 : kind == .mac ? 110 : 230
             }
         }
 

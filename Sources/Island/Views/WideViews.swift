@@ -18,8 +18,6 @@ struct WideExpandedView: View {
             HStack(spacing: 0) {
                 HStack(spacing: 10) {
                     StatusDateWeather()
-                        .fixedSize()
-                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { model.statusLeftWidth = $0 }
                     // Crayon : modifier la page Général directement dans l'île.
                     if case .general = page, !model.editingGeneral, model.onboarding == nil {
                         Button { model.editingGeneral = true } label: {
@@ -29,8 +27,15 @@ struct WideExpandedView: View {
                         .buttonStyle(.plain)
                         .help(String(localized: "Modifier le Général"))
                     }
-                    Spacer(minLength: 0)
+                    // Micro et caméra à gauche : les deux côtés de l'encoche s'équilibrent, l'île rétrécit.
+                    if Prefs.callControls {
+                        HStack(spacing: 8) { CallButtons() }
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
                 }
+                .fixedSize()
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { model.statusLeftWidth = $0 }
                 .frame(width: wing, alignment: .leading)
                 Spacer(minLength: 0)
                 StatusControls()
@@ -336,8 +341,9 @@ struct MacColumn: View {
     let column: GeneralLayout.Column
 
     var body: some View {
-        // Une rangée de petites jauges rondes ; le réseau est une icône seule (sa qualité en infobulle).
-        HStack(alignment: .top, spacing: 6) {
+        // Petites jauges rondes l'une sous l'autre, chacune avec sa légende à côté : la colonne reste étroite
+        // et occupe la hauteur de la page. Le réseau dit sa qualité en un mot.
+        VStack(alignment: .leading, spacing: 4) {
             if Prefs.systemStats {
                 let s = model.systemStats
                 if column.shows(.cpu) {
@@ -358,14 +364,14 @@ struct MacColumn: View {
     }
 
     private func item<Top: View>(_ caption: String, @ViewBuilder top: () -> Top) -> some View {
-        VStack(spacing: 3) {
-            top().frame(width: 24, height: 24)
+        HStack(spacing: 6) {
+            top().frame(width: 22, height: 22)
             Text(caption)
-                .font(.system(size: 8.5, weight: .medium))
+                .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
-        .frame(width: 26)
     }
 
     private func ring(_ caption: String, _ help: String, _ value: Double?, _ tint: Color) -> some View {
@@ -386,7 +392,7 @@ struct MacColumn: View {
 
     private func network(_ quality: NetworkQuality?) -> some View {
         let q = quality ?? .good
-        return item(" ") {
+        return item(q.label) {
             ZStack {
                 Circle().fill(.primary.opacity(0.08))
                 switch q {
