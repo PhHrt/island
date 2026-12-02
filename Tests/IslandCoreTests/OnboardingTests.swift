@@ -15,6 +15,8 @@ struct OnboardingTests {
         // L'ajout rapide écrit dans Rappels : il demande Rappels même sans les rappels du jour.
         #expect(Onboarding.permissions(for: [.quickAdd]) == [.reminders, .focus])
         #expect(Onboarding.steps(for: []) == [.welcome, .features, .permission(.focus), .done])
+        // Claude Code coché : une étape pour le connecter, avant la fin.
+        #expect(Onboarding.steps(for: [.claude]) == [.welcome, .features, .permission(.focus), .claudeCode, .done])
     }
 
     @Test func essentialsAreASubset() {

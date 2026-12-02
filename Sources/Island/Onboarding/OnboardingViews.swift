@@ -141,6 +141,8 @@ struct OnboardingView: View {
             FeaturesStep(state: state)
         case .permission(let p):
             PermissionStep(permission: p)
+        case .claudeCode:
+            ClaudeStep()
         case .done:
             page(symbol: "checkmark.seal.fill", tint: .green, title: String(localized: "C'est prêt"), text: doneText(state)) {
                 Button("Terminer") { model.finishOnboarding() }.buttonStyle(TintedGlassButtonStyle(tint: .green))
@@ -253,5 +255,44 @@ private struct PermissionStep: View {
             .frame(maxHeight: .infinity)
             .animation(.spring(duration: 0.3, bounce: 0.25), value: granted)
         }
+    }
+}
+
+/// Brancher Claude Code depuis l'accueil.
+private struct ClaudeStep: View {
+    @Environment(IslandModel.self) private var model
+    @State private var connected = ClaudeConnector.isConnected
+    @State private var error: String?
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 16) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(connected ? .green : .orange)
+                .frame(width: 56, height: 56)
+                .glassEffect(.regular, in: Circle())
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Claude Code").font(.system(size: 17, weight: .semibold))
+                Text(error ?? String(localized: "Phare ajoute ses hooks à ~/.claude/settings.json (une copie de sauvegarde est gardée) : tes sessions, leurs questions et leurs autorisations arrivent dans l'île."))
+                    .font(.system(size: 12.5)).foregroundStyle(error == nil ? Color.secondary : Color.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 12)
+            if connected {
+                Label("Connecté", systemImage: "checkmark.circle.fill")
+                    .font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.green)
+                    .transition(.scale.combined(with: .opacity))
+                Button("Continuer") { model.onboardingMove(1) }.buttonStyle(TintedGlassButtonStyle(tint: .accentColor))
+            } else {
+                Button { model.onboardingMove(1) } label: { Text("Plus tard").foregroundStyle(.secondary) }.buttonStyle(.glass)
+                Button("Connecter") {
+                    do { try ClaudeConnector.connect(); connected = true; error = nil }
+                    catch { self.error = error.localizedDescription }
+                }
+                .buttonStyle(TintedGlassButtonStyle(tint: .orange))
+            }
+        }
+        .frame(maxHeight: .infinity)
+        .animation(.spring(duration: 0.3, bounce: 0.25), value: connected)
     }
 }

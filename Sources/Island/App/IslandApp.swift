@@ -186,6 +186,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         agentActivity = activity
         agentPermissions = permissions
 
+        ClaudeConnector.refreshIfConnected()
+
         // Premier lancement : l'accueil sort de l'encoche, après un court instant.
         if !Prefs.onboardingDone {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in self?.model.startOnboarding() }

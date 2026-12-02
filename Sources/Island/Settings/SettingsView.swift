@@ -22,6 +22,9 @@ struct GeneralSettings: View {
     @AppStorage(Prefs.Key.wideLayout) private var wideLayout = true
     @AppStorage(Prefs.Key.replaceSystemHUD) private var replaceSystemHUD = true
     @State private var languageChanged = false
+    @State private var claudeConnected = false
+    @State private var confirmClaude = false
+    @State private var claudeError: String?
     @AppStorage(Prefs.Key.quickAdd) private var quickAdd = true
     @AppStorage(Prefs.Key.inboxList) private var inboxList = ""
     @AppStorage(Prefs.Key.clipboardHistory) private var clipboardHistory = true
@@ -187,7 +190,37 @@ struct GeneralSettings: View {
                 Toggle("Quota Claude (5 heures et 7 jours) dans l'île ouverte", isOn: $claudeUsage)
                 Toggle("Prévenir à 80 % et 95 % du quota de 5 heures", isOn: $claudeUsageAlerts)
                     .disabled(!claudeUsage)
-                Text("Reçoit les signaux des hooks Claude Code : voir docs/AGENT-HOOKS.md.")
+                HStack {
+                    Label(claudeConnected ? "Claude Code est connecté" : "Claude Code n'est pas connecté",
+                          systemImage: claudeConnected ? "checkmark.circle.fill" : "circle.dashed")
+                        .foregroundStyle(claudeConnected ? .green : .secondary)
+                    Spacer()
+                    Button(claudeConnected ? "Déconnecter" : "Connecter Claude Code") { confirmClaude = true }
+                }
+                .onAppear { claudeConnected = ClaudeConnector.isConnected }
+                .confirmationDialog(claudeConnected ? "Retirer les hooks de Phare ?" : "Connecter Claude Code ?", isPresented: $confirmClaude) {
+                    Button(claudeConnected ? "Déconnecter" : "Connecter") {
+                        do {
+                            try claudeConnected ? ClaudeConnector.disconnect() : ClaudeConnector.connect()
+                            claudeError = nil
+                        } catch {
+                            claudeError = error.localizedDescription
+                        }
+                        claudeConnected = ClaudeConnector.isConnected
+                    }
+                } message: {
+                    Text(claudeConnected
+                         ? "Phare retire seulement ses propres hooks de ~/.claude/settings.json ; tes autres réglages ne bougent pas. Une copie de sauvegarde est gardée à côté."
+                         : "Phare ajoute ses hooks à ~/.claude/settings.json ; tes autres réglages ne bougent pas. Une copie de sauvegarde est gardée à côté. Les sessions déjà ouvertes les prennent en compte au prochain démarrage.")
+                }
+                if let claudeError {
+                    Text(claudeError).font(.caption).foregroundStyle(.orange)
+                }
+                if claudeConnected, ClaudeConnector.statusLineTakenByOther {
+                    Text("Ta ligne d'état de Claude Code n'est pas celle de Phare : le quota Claude ne peut pas s'afficher.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Text("Les sessions Claude Code, leurs questions, leurs plans et leurs autorisations arrivent dans l'île (voir docs/AGENT-HOOKS.md).")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Agenda et Rappels") {

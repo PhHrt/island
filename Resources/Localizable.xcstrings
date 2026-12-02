@@ -796,6 +796,26 @@
         }
       }
     },
+    "Claude Code est connecté": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code is connected"
+          }
+        }
+      }
+    },
+    "Claude Code n'est pas connecté": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code isn't connected"
+          }
+        }
+      }
+    },
     "Claude Code propose un plan": {
       "localizations": {
         "en": {
@@ -862,6 +882,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Focus"
+          }
+        }
+      }
+    },
+    "Connecter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect"
+          }
+        }
+      }
+    },
+    "Connecter Claude Code": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Claude Code"
+          }
+        }
+      }
+    },
+    "Connecter Claude Code ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Claude Code?"
           }
         }
       }
@@ -1063,6 +1113,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Decision needed"
+          }
+        }
+      }
+    },
+    "Déconnecter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect"
           }
         }
       }
@@ -1639,6 +1699,16 @@
         }
       }
     },
+    "Le fichier ~/.claude/settings.json n'est pas lisible : rien n'a été modifié.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ~/.claude/settings.json file can't be read: nothing was changed."
+          }
+        }
+      }
+    },
     "Le raccourci s'est arrêté avec une erreur.": {
       "localizations": {
         "en": {
@@ -1705,6 +1775,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apps that play audio appear here."
+          }
+        }
+      }
+    },
+    "Les sessions Claude Code, leurs questions, leurs plans et leurs autorisations arrivent dans l'île (voir docs/AGENT-HOOKS.md).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code sessions, their questions, plans and permissions arrive in the island (see docs/AGENT-HOOKS.md)."
           }
         }
       }
@@ -2265,6 +2345,26 @@
         }
       }
     },
+    "Phare ajoute ses hooks à ~/.claude/settings.json (une copie de sauvegarde est gardée) : tes sessions, leurs questions et leurs autorisations arrivent dans l'île.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phare adds its hooks to ~/.claude/settings.json (a backup copy is kept): your sessions, their questions and permissions arrive in the island."
+          }
+        }
+      }
+    },
+    "Phare ajoute ses hooks à ~/.claude/settings.json ; tes autres réglages ne bougent pas. Une copie de sauvegarde est gardée à côté. Les sessions déjà ouvertes les prennent en compte au prochain démarrage.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phare adds its hooks to ~/.claude/settings.json; your other settings don't change. A backup copy is kept next to it. Sessions already open pick them up the next time they start."
+          }
+        }
+      }
+    },
     "Phare applique le changement lui-même et seule sa barre s'affiche. Une sortie sans volume réglable, un écran externe ou ⌥ seul restent gérés par macOS ; Phare quitté, les touches redeviennent normales.": {
       "localizations": {
         "en": {
@@ -2301,6 +2401,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phare can't access the camera: open Settings"
+          }
+        }
+      }
+    },
+    "Phare retire seulement ses propres hooks de ~/.claude/settings.json ; tes autres réglages ne bougent pas. Une copie de sauvegarde est gardée à côté.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phare only removes its own hooks from ~/.claude/settings.json; your other settings don't change. A backup copy is kept next to it."
           }
         }
       }
@@ -2792,6 +2902,16 @@
         }
       }
     },
+    "Retirer les hooks de Phare ?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Phare's hooks?"
+          }
+        }
+      }
+    },
     "Retour": {
       "localizations": {
         "en": {
@@ -2833,6 +2953,7 @@
       }
     },
     "Reçoit les signaux des hooks Claude Code : voir docs/AGENT-HOOKS.md.": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3035,6 +3156,16 @@
         }
       }
     },
+    "Scripts des hooks introuvables dans Phare.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hook scripts not found in Phare."
+          }
+        }
+      }
+    },
     "Sessions": {},
     "Sessions Claude Code": {
       "localizations": {
@@ -3172,6 +3303,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "TAF without a validity period"
+          }
+        }
+      }
+    },
+    "Ta ligne d'état de Claude Code n'est pas celle de Phare : le quota Claude ne peut pas s'afficher.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Claude Code status line isn't Phare's: the Claude quota can't be shown."
           }
         }
       }
