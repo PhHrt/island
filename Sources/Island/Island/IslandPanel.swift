@@ -58,6 +58,7 @@ final class IslandPanelController {
         self.model = model
         let root = IslandView().environment(model)
         panel.contentView = FirstMouseHostingView(rootView: root)
+        applyAppearance()
         layout()
         panel.orderFrontRegardless()
 
@@ -69,7 +70,9 @@ final class IslandPanelController {
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification,
                                                object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let self, let s = self.screen, s.frame != self.currentScreenFrame else { return }
+                guard let self else { return }
+                self.applyAppearance()
+                guard let s = self.screen, s.frame != self.currentScreenFrame else { return }
                 self.layout()
             }
         }
@@ -132,6 +135,14 @@ final class IslandPanelController {
         }) {
             monitors.append(s)
         }
+    }
+
+    /// L'île est sombre (verre fumé ou noir) quel que soit le thème de macOS : en thème clair, le verre devenait
+    /// clair sous un texte blanc, illisible. Seule la matière « Clair » prend l'apparence claire.
+    private func applyAppearance() {
+        let light = Prefs.Theme(rawValue: UserDefaults.standard.string(forKey: Prefs.Key.theme) ?? "") == .light
+        let wanted = NSAppearance(named: light ? .aqua : .darkAqua)
+        if panel.appearance?.name != wanted?.name { panel.appearance = wanted }
     }
 
     private var screen: NSScreen? { IslandScreens.current }

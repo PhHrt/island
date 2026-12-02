@@ -264,6 +264,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     DebugLog.write("hold=\(self.model.debugHold) fenêtre=\(self.panel?.windowNumber ?? 0)")
                 case "shelf-clear": self.model.clearShelf()
                 case "onboarding": self.model.startOnboarding()
+                // `appearance:light|dark|system` : simule le thème de macOS pour Phare seul.
+                case _ where command.hasPrefix("appearance:"):
+                    switch command.dropFirst("appearance:".count) {
+                    case "light": NSApp.appearance = NSAppearance(named: .aqua)
+                    case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+                    default: NSApp.appearance = nil
+                    }
                 // `onboarding-preview:<n>` : montre l'étape n sans rien appliquer ; `onboarding-cancel` ferme sans rien changer.
                 case _ where command.hasPrefix("onboarding-preview:"):
                     var state = self.model.onboarding ?? OnboardingState()
@@ -285,7 +292,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     DebugLog.write("launch at login -> \(LaunchAtLogin.isEnabled) \(error ?? "")")
                 case "portal-info":
                     // Lien d'appairage et port, pour tester avec `portal-send` (journal local uniquement).
-                    DebugLog.write("portal-info \(PortalService.shared.pairing.url.absoluteString) port=\(PortalService.shared.port ?? 0)")
+                    DebugLog.write("portal-info \(PortalService.shared.pairing?.url.absoluteString ?? "-") port=\(PortalService.shared.port ?? 0)")
                 case "lock-preview":
                     // Aperçu de la carte d'écran verrouillé, sans verrouiller (5 s).
                     self.lockScreen?.show(onLockScreen: false)
