@@ -1,9 +1,8 @@
-ISLAND — INSTALLATION
-=====================
+PHARE — INSTALLATION
+====================
 
-Phare fait de l'encoche du Mac une zone vivante : musique en cours, paroles,
-égaliseur par app, écouteurs, batterie, météo, prochaine réunion et rappels,
-étagère de fichiers avec AirDrop, envoi de fichiers depuis l'iPhone.
+Phare fait de l'encoche du Mac une île vivante : musique et paroles, prochaine réunion
+et rappels, sessions Claude Code, étagère de fichiers, volume et luminosité, presse-papiers…
 
 Il faut macOS 26 ou plus récent (Mac Apple Silicon ou Intel).
 
@@ -15,61 +14,38 @@ Glisse « Phare » sur le dossier « Applications » dans cette fenêtre.
 
 2. PREMIER LANCEMENT
 --------------------
-Phare n'est pas distribuée par l'App Store, donc macOS la bloque la première fois :
+Phare n'est pas distribué par l'App Store, donc macOS le bloque la première fois :
 
   a. Ouvre Phare depuis le dossier Applications. macOS affiche un message
      disant qu'il ne peut pas vérifier l'app : clique sur « Terminé ».
   b. Ouvre Réglages Système → Confidentialité et sécurité.
-  c. Tout en bas, à côté de « Phare a été bloquée », clique sur « Ouvrir quand même »,
+  c. Tout en bas, à côté de « Phare a été bloqué », clique sur « Ouvrir quand même »,
      puis confirme avec ton mot de passe ou Touch ID.
 
-C'est à faire une seule fois.
+C'est à faire une seule fois. Ensuite, l'île sort de l'encoche et te guide : tes
+fonctions, puis les autorisations une par une. Les mises à jour arrivent toutes seules.
 
-SI MACOS DIT QUE « ISLAND EST ENDOMMAGÉ » (et ne propose pas « Ouvrir quand même ») :
+SI MACOS DIT QUE « PHARE EST ENDOMMAGÉ » (et ne propose pas « Ouvrir quand même ») :
 l'app n'est pas abîmée, c'est la protection des fichiers téléchargés. Ouvre l'app
 Terminal (Applications → Utilitaires), colle cette ligne puis appuie sur Entrée :
 
-    xattr -dr com.apple.quarantine /Applications/Island.app
+    xattr -dr com.apple.quarantine /Applications/Phare.app
 
 Relance ensuite Phare. Cette commande retire seulement la marque « téléchargé
 d'Internet » sur Phare ; elle ne touche à rien d'autre.
 
-SI RIEN NE S'AFFICHE EN HAUT DE L'ÉCRAN : vérifie la version de macOS
-(menu Pomme → À propos de ce Mac). Phare demande macOS 26 ou plus récent.
-
 
 3. RÉGLAGES
 -----------
-Phare n'a pas d'icône dans le Dock. Pour les réglages : icône en forme de pilule dans
-la barre de menus, ou clic droit sur l'île en haut de l'écran.
+Phare n'a pas d'icône dans le Dock. Pour les réglages : icône dans la barre de menus,
+ou clic droit sur l'île en haut de l'écran. Le crayon dans l'île ouverte règle la page
+Général (colonnes, contenu, largeur, pages).
 
   - Lancer Phare à l'ouverture de session : Réglages → Général.
-  - Sans encoche (écran externe, MacBook fermé) : l'île apparaît quand il se passe
-    quelque chose, ou quand la souris touche le haut de l'écran au centre.
-    Réglages → Général → Apparence pour la garder toujours visible ou choisir l'écran.
+  - Claude Code : Réglages → Agents IA → « Connecter Claude Code ».
+  - Langue : Réglages → Apparence (Automatique, Français, English).
 
 
-4. AUTORISATIONS (selon ce que tu utilises)
--------------------------------------------
-macOS les demande la première fois qu'une fonction en a besoin :
-
-  - Égaliseur par app : « Enregistrement audio système ». Si rien ne se passe,
-    Réglages Système → Confidentialité et sécurité → Enregistrement de l'écran
-    et de l'audio système → active Phare.
-  - Batterie des écouteurs : Bluetooth.
-  - Indicateur Concentration : accès au statut de Concentration.
-  - Portal (fichiers depuis l'iPhone) : réseau local.
-  - Prochaine réunion : Calendrier. Rappels du jour : Rappels.
-    Tout reste sur le Mac. À couper dans Réglages → Général → Agenda et Rappels.
-
-
-5. ÉTAGÈRE
-----------
-Glisse un fichier sur l'encoche : l'île s'ouvre et le garde. Reprends-le en le
-glissant ailleurs (il est copié), ou envoie toute l'étagère en AirDrop avec le
-bouton en haut à droite. Vider l'étagère ne supprime pas les fichiers.
-
-
-Rien n'est envoyé nulle part, à part le titre du morceau à LRCLib (paroles)
-et les coordonnées de la ville choisie à Open-Meteo (météo). Les deux se coupent
-dans les réglages.
+Rien n'est envoyé nulle part, à part le titre du morceau à LRCLib (paroles), les
+coordonnées de la ville choisie à Open-Meteo (météo) et la vérification des mises à
+jour sur GitHub. Tout se coupe dans les réglages.

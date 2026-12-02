@@ -19,6 +19,7 @@ mkdir -p "$STAGE"
 ditto build/Phare.app "$STAGE/Phare.app"
 ln -s /Applications "$STAGE/Applications"
 cp Resources/Installation.txt "$STAGE/Lisez-moi - Installation.txt"
+cp Resources/Installation-en.txt "$STAGE/Read me - Installation.txt"
 
 hdiutil create -volname "Phare $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null 2>&1
 SIGN_ID="${ISLAND_SIGN_ID:-$(security find-identity -v -p codesigning 2>/dev/null | awk '/Apple Development/ {print $2; exit}')}"
