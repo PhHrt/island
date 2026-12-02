@@ -25,6 +25,8 @@ final class IslandModel {
         }
     }
     var isHovering = false
+    /// Ouvre la fenêtre des réglages (action SwiftUI, branchée par la vue de l'île).
+    @ObservationIgnored var openSettingsWindow: () -> Void = {}
     /// Commande de debug `hold` : l'île reste ouverte même si la souris s'en va (captures d'écran).
     @ObservationIgnored var debugHold = false
 
@@ -234,7 +236,7 @@ final class IslandModel {
     }
 
     var mode: Mode {
-        if onboarding != nil || pendingPermission != nil || shelfTargeted { return .expanded }
+        if onboarding != nil || editingGeneral || pendingPermission != nil || shelfTargeted { return .expanded }
         if prompterOn { return .prompter }
         if isExpanded { return .expanded }
         if toast != nil || levelHUD != nil { return .compact }
@@ -270,6 +272,9 @@ final class IslandModel {
             let lyricsWidth = showsCompactLyrics ? Layout.compactLyricsWidth : 0
             return CGSize(width: max(n.width + 2 * Layout.compactWing, lyricsWidth),
                           height: n.height + (showsCompactLyrics ? Layout.lyricLine : 0))
+        case .expanded where editingGeneral:
+            return CGSize(width: max(n.width + 2 * Layout.compactWing, wideWidth),
+                          height: n.height + Layout.wideTop + Layout.generalEditor + Layout.wideBottom)
         case .expanded where onboarding != nil:
             return CGSize(width: max(n.width + 2 * Layout.compactWing, wideWidth),
                           height: n.height + Layout.wideTop + onboardingHeight + Layout.pageDots + Layout.wideBottom)
@@ -325,13 +330,33 @@ final class IslandModel {
 
     var wideWidth: CGFloat { CGFloat(IslandPages.width(forScreenWidth: Double(screenWidth))) }
 
-    /// Colonnes de la page Général, réparties sur une ou plusieurs pages selon la largeur.
-    var generalColumnPages: [[GeneralColumn]] {
+    /// Disposition du Général choisie par l'utilisateur (colonnes, contenu, largeur, page).
+    var generalLayout: GeneralLayout = Prefs.generalLayout {
+        didSet { if generalLayout != oldValue { Prefs.generalLayout = generalLayout } }
+    }
+    /// Mode édition du Général (crayon) : l'île reste ouverte et montre l'éditeur.
+    var editingGeneral = false {
+        didSet { if editingGeneral { isExpanded = true } }
+    }
+
+    /// Une colonne a-t-elle quelque chose à montrer en ce moment ?
+    func isColumnShown(_ c: GeneralLayout.Column) -> Bool {
+        switch c.kind {
+        case .music: Prefs.showMusic && nowPlaying != nil
+        case .today: (c.shows(.meeting) && agendaEvent != nil) || (c.shows(.flight) && Prefs.flightWeather && flight != nil)
+        case .reminders: !agendaTasks.isEmpty
+        case .shortcuts: Prefs.shortcutsInIsland && !Prefs.shortcuts.isEmpty
+        case .mac:
+            (Prefs.systemStats && !c.contents.isDisjoint(with: [.cpu, .memory, .network]))
+                || (c.shows(.quota) && claudeUsage?.fiveHour != nil)
         // Jusqu'à 3 sessions, elles tiennent dans une colonne ; au-delà, elles ont leur page.
-        let columns = IslandPages.columns(order: sectionOrder) { section in
-            section == .agents ? activityVisible && agentSessions.count <= IslandPages.sessionsInColumn : isVisible(section)
+        case .sessions: activityVisible && agentSessions.count <= IslandPages.sessionsInColumn
         }
-        return IslandPages.chunk(columns, available: Double(wideWidth - 2 * Layout.wideInset))
+    }
+
+    /// Pages du Général : celles choisies par l'utilisateur, sans les colonnes qui n'ont rien à montrer.
+    var generalColumnPages: [[GeneralLayout.Column]] {
+        generalLayout.pages(where: isColumnShown, available: Double(wideWidth - 2 * Layout.wideInset))
     }
 
     var portalRecent: Bool {
@@ -365,22 +390,23 @@ final class IslandModel {
     }
 
     /// Hauteur d'une page Général : celle de sa colonne la plus haute (titre compris).
-    func generalHeight(_ columns: [GeneralColumn]) -> CGFloat {
+    func generalHeight(_ columns: [GeneralLayout.Column]) -> CGFloat {
         let title: CGFloat = 21
-        let heights = columns.map { column -> CGFloat in
-            switch column {
+        let heights = columns.map { c -> CGFloat in
+            switch c.kind {
             case .music:
                 return 100
             case .today:
-                let event: CGFloat = agendaEvent != nil ? 34 : 0
-                let flight: CGFloat = Prefs.flightWeather && flight != nil ? 48 : 0
+                let event: CGFloat = c.shows(.meeting) && agendaEvent != nil ? 34 : 0
+                let flight: CGFloat = c.shows(.flight) && Prefs.flightWeather && flight != nil ? 48 : 0
                 return title + event + flight + (event > 0 && flight > 0 ? 8 : 0)
             case .reminders:
                 return title + CGFloat(min(agendaTasks.count, 3)) * 24 + (agendaTasks.count > 3 ? 16 : 0)
             case .shortcuts:
                 return title + CGFloat(min(Prefs.shortcuts.count, 3)) * 29
             case .mac:
-                return title + (Prefs.systemStats ? 3 * 20 : 0) + (claudeUsage?.fiveHour != nil ? 20 : 0)
+                let stats = Prefs.systemStats ? c.contents.intersection([.cpu, .memory, .network]).count : 0
+                return title + CGFloat(stats) * 20 + (c.shows(.quota) && claudeUsage?.fiveHour != nil ? 20 : 0)
             case .sessions:
                 return title + CGFloat(min(agentSessions.count, IslandPages.sessionsInColumn)) * 26
             }
@@ -522,6 +548,8 @@ enum Layout {
     /// Accueil : une page simple, ou la grille des fonctions.
     static let onboardingPage: CGFloat = 112
     static let onboardingFeatures: CGFloat = 150
+    /// Éditeur du Général dans l'île : en-tête, cartes, réglages de la colonne choisie.
+    static let generalEditor: CGFloat = 160
     static let widePlan: CGFloat = 250
     /// Taille fixe de la fenêtre transparente qui héberge l'île.
     static let panelSize = CGSize(width: 1100, height: 720)

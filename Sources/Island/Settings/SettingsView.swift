@@ -131,20 +131,28 @@ struct GeneralSettings: View {
                 Text("Sur un écran externe ou MacBook fermé, l'île apparaît quand il se passe quelque chose ou quand la souris touche le haut de l'écran, au centre.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Section(wideLayout ? "Page Général" : "Île ouverte") {
-                let order = ExpandedSection.order(from: expandedOrder)
-                if wideLayout {
-                    // Aperçu : les colonnes du Général telles qu'elles s'afficheront, dans l'ordre choisi.
-                    GeneralColumnsPreview(columns: IslandPages.columns(order: order) { visibility($0).wrappedValue })
+            if wideLayout {
+                Section("Page Général") {
+                    // Même éditeur que dans l'île : colonnes, largeur, contenu, page.
+                    GeneralEditor(inSettings: true)
+                        .padding(14)
+                        .background(.black, in: UnevenRoundedRectangle(bottomLeadingRadius: 22, bottomTrailingRadius: 22, style: .continuous))
+                        .environment(\.colorScheme, .dark)
+                    HStack {
+                        Text("Glisse les colonnes pour les réordonner, ✕ pour en masquer une, clic pour sa largeur, son contenu et sa page. Une colonne n'apparaît que lorsqu'elle a quelque chose à montrer.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Modifier dans l'île") { islandModel.editingGeneral = true }
+                    }
                 }
+            } else {
+            Section("Île ouverte") {
+                let order = ExpandedSection.order(from: expandedOrder)
                 ForEach(Array(order.enumerated()), id: \.element) { index, section in
                     HStack(spacing: 10) {
                         Image(systemName: section.symbol).frame(width: 18).foregroundStyle(.secondary)
                         Toggle(section.label, isOn: visibility(section))
                         Spacer()
-                        if wideLayout {
-                            Text(placement(section)).font(.caption).foregroundStyle(.tertiary)
-                        }
                         Button { move(section, by: -1) } label: { Image(systemName: "chevron.up") }
                             .disabled(index == 0)
                             .help("Monter")
@@ -162,6 +170,7 @@ struct GeneralSettings: View {
                      ? "Un bloc coché n'apparaît que lorsqu'il a quelque chose à montrer. La réunion et le vol partagent la colonne Aujourd'hui, le quota et les mesures la colonne Mac. Si les colonnes ne tiennent pas dans la largeur, le Général continue sur une deuxième page."
                      : "Un bloc coché n'apparaît que lorsqu'il a quelque chose à montrer. La ligne du bas (date, météo, sortie audio, batterie) reste toujours affichée, et une demande d'autorisation de Claude Code passe toujours en premier.")
                     .font(.caption).foregroundStyle(.secondary)
+            }
             }
             Section("Micro et caméra") {
                 Toggle("Boutons micro et caméra dans l'île ouverte", isOn: $callControls)
@@ -338,14 +347,6 @@ struct GeneralSettings: View {
         expandedOrder = ExpandedSection.serialize(ExpandedSection.moving(section, by: offset, in: order))
     }
 
-    /// Où va un bloc dans l'île large.
-    private func placement(_ section: ExpandedSection) -> String {
-        switch section {
-        case .shelf, .portal: return String(localized: "page Fichiers")
-        case .agents: return String(localized: "colonne Claude Code, page au-delà de 3")
-        default: return IslandPages.column(for: section).map { String(localized: "colonne \($0.title)") } ?? ""
-        }
-    }
 
     /// Case « afficher » d'un bloc : reprend le réglage de la fonction elle-même quand il existe.
     private func visibility(_ section: ExpandedSection) -> Binding<Bool> {
@@ -387,45 +388,6 @@ struct SettingsView: View {
     }
 }
 
-/// Aperçu des colonnes du Général dans les réglages : une île noire en miniature, une tuile par colonne.
-struct GeneralColumnsPreview: View {
-    let columns: [GeneralColumn]
-
-    var body: some View {
-        HStack(spacing: 6) {
-            if columns.isEmpty {
-                Text("Aucune colonne : le Général montre « Rien en lecture ».")
-                    .font(.caption).foregroundStyle(.white.opacity(0.6))
-                    .frame(maxWidth: .infinity)
-            }
-            ForEach(columns) { column in
-                VStack(alignment: .leading, spacing: 4) {
-                    Image(systemName: symbol(column)).font(.system(size: 12, weight: .semibold))
-                    Text(column.title).font(.system(size: 10.5, weight: .medium)).lineLimit(1)
-                }
-                .foregroundStyle(.white.opacity(0.85))
-                .padding(8)
-                .frame(maxWidth: column == .music ? 160 : 100, minHeight: 50, alignment: .topLeading)
-                .background(.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-            }
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity)
-        .background(.black, in: UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18, style: .continuous))
-        .animation(.spring(duration: 0.3, bounce: 0.15), value: columns)
-    }
-
-    private func symbol(_ c: GeneralColumn) -> String {
-        switch c {
-        case .music: "music.note"
-        case .today: "calendar"
-        case .reminders: "checklist"
-        case .shortcuts: "square.2.layers.3d"
-        case .mac: "cpu"
-        case .sessions: "sparkles"
-        }
-    }
-}
 
 /// Langue de Phare, indépendante de celle du Mac (comme le réglage « Langue » par app de macOS) :
 /// vide = langue du Mac. Prise en compte au lancement suivant.

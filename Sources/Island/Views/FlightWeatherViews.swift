@@ -40,7 +40,7 @@ struct FlightWeatherRow: View {
         let verdict = flight.briefing?.verdict
         return HStack(spacing: 4) {
             Circle().fill(Self.tint(verdict)).frame(width: 7, height: 7)
-            Text(verdict?.label ?? String(localized: "Lecture…"))
+            Text(Self.verdictLabel(flight))
                 .font(.system(size: 11.5, weight: .semibold))
                 .foregroundStyle(Self.tint(verdict))
         }
@@ -74,6 +74,12 @@ struct FlightWeatherRow: View {
         if let at = flight.fetchedAt { lines.append(String(localized: "Lu \(at.formatted(.relative(presentation: .named))) sur aviationweather.gov")) }
         lines.append(String(localized: "Avis indicatif : la décision revient à l'instructeur."))
         return lines.joined(separator: "\n")
+    }
+
+    /// « Dans tes minima »…, « À venir » pour un vol trop lointain pour avoir une prévision, « Lecture… » sinon.
+    static func verdictLabel(_ flight: FlightBriefing) -> String {
+        guard let b = flight.briefing else { return String(localized: "Lecture…") }
+        return b == FlightWeather.notYetForecast ? String(localized: "À venir") : b.verdict.label
     }
 
     static func tint(_ verdict: FlightWeather.Verdict?) -> Color {
