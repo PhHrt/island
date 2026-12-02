@@ -16,14 +16,31 @@ struct WideExpandedView: View {
         let wing = max(0, (width - 2 * Layout.wingInset - model.notch.width - 16) / 2)
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                StatusDateWeather().frame(width: wing, alignment: .leading)
+                HStack(spacing: 10) {
+                    StatusDateWeather()
+                    // Crayon : modifier la page Général directement dans l'île.
+                    if case .general = page, !model.editingGeneral, model.onboarding == nil {
+                        Button { model.editingGeneral = true } label: {
+                            Image(systemName: "pencil").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+                                .frame(width: 20, height: 20).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .help(String(localized: "Modifier le Général"))
+                    }
+                    Spacer(minLength: 0)
+                }
+                .frame(width: wing, alignment: .leading)
                 Spacer(minLength: 0)
                 StatusControls().frame(width: wing, alignment: .trailing)
             }
             .padding(.horizontal, Layout.wingInset - Layout.wideInset)
             .frame(width: width - 2 * Layout.wideInset, height: model.notch.height)
 
-            if model.onboarding != nil {
+            if model.editingGeneral {
+                GeneralEditor()
+                    .padding(.top, Layout.wideTop)
+                    .frame(width: width - 2 * Layout.wideInset, height: Layout.wideTop + Layout.generalEditor, alignment: .top)
+            } else if model.onboarding != nil {
                 OnboardingView()
                     .padding(.top, Layout.wideTop)
                     .frame(width: width - 2 * Layout.wideInset, height: Layout.wideTop + model.onboardingHeight + Layout.pageDots,
@@ -135,17 +152,18 @@ struct PageDots: View {
 
 /// Page Général : les colonnes côte à côte, séparées d'un filet.
 struct GeneralPageView: View {
-    let columns: [GeneralColumn]
+    let columns: [GeneralLayout.Column]
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            ForEach(Array(columns.enumerated()), id: \.element) { index, column in
+            ForEach(Array(columns.enumerated()), id: \.element.id) { index, column in
                 if index > 0 {
                     Rectangle().fill(.primary.opacity(0.08)).frame(width: 0.5)
                         .padding(.horizontal, IslandPages.columnSpacing / 2)
                 }
+                // Largeur choisie ; si la page est trop pleine, les colonnes se resserrent ensemble.
                 GeneralColumnView(column: column)
-                    .frame(minWidth: column.width, maxWidth: column == .music ? 380 : column == .sessions ? 340 : 230,
+                    .frame(minWidth: column.points * 0.7, idealWidth: column.points, maxWidth: column.points * 1.25,
                            alignment: .topLeading)
             }
             Spacer(minLength: 0)
@@ -157,10 +175,10 @@ struct GeneralPageView: View {
 struct GeneralColumnView: View {
     @Environment(IslandModel.self) private var model
     @AppStorage(Prefs.Key.shortcuts) private var shortcutsStored = ""
-    let column: GeneralColumn
+    let column: GeneralLayout.Column
 
     var body: some View {
-        switch column {
+        switch column.kind {
         case .music:
             if let np = model.nowPlaying {
                 MusicColumn(nowPlaying: np)
@@ -184,7 +202,7 @@ struct GeneralColumnView: View {
                 }
             }
         case .today:
-            titled { TodayColumn() }
+            titled { TodayColumn(column: column) }
         case .reminders:
             titled {
                 VStack(alignment: .leading, spacing: 2) {
@@ -206,13 +224,13 @@ struct GeneralColumnView: View {
                 }
             }
         case .mac:
-            titled { MacColumn() }
+            titled { MacColumn(column: column) }
         }
     }
 
     private func titled<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text(column.title)
+            Text(column.kind.title)
                 .font(.system(size: 10.5, weight: .semibold))
                 .foregroundStyle(.tertiary)
             content()
@@ -244,11 +262,12 @@ struct MusicColumn: View {
 /// Réunion en cours ou suivante, et prochain vol.
 struct TodayColumn: View {
     @Environment(IslandModel.self) private var model
+    let column: GeneralLayout.Column
 
     var body: some View {
         TimelineView(.everyMinute) { ctx in
             VStack(alignment: .leading, spacing: 8) {
-                if let event = model.agendaEvent {
+                if column.shows(.meeting), let event = model.agendaEvent {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(event.title).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
                         HStack(spacing: 6) {
@@ -262,7 +281,7 @@ struct TodayColumn: View {
                     }
                     .help(event.calendar.isEmpty ? event.title : "\(event.title) · \(event.calendar)")
                 }
-                if Prefs.flightWeather, let flight = model.flight {
+                if column.shows(.flight), Prefs.flightWeather, let flight = model.flight {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 5) {
                             Image(systemName: "airplane").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
@@ -285,22 +304,29 @@ struct TodayColumn: View {
 /// Processeur, mémoire, réseau et quota Claude, une mesure par ligne.
 struct MacColumn: View {
     @Environment(IslandModel.self) private var model
+    let column: GeneralLayout.Column
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if Prefs.systemStats {
                 let s = model.systemStats
-                gauge(String(localized: "cpu"), String(localized: "Processeur"), s?.cpu, SystemStatsRow.tint(s?.cpu ?? 0))
-                gauge("memorychip", "Mémoire", s?.memory, SystemStatsRow.tint(s?.pressure ?? .normal))
-                HStack(spacing: 8) {
-                    Image(systemName: "network").foregroundStyle(.secondary).frame(width: 16)
-                    Text("↓ " + (s.map { SystemStats.rateLabel($0.download) } ?? "–"))
-                    Text("↑ " + (s.map { SystemStats.rateLabel($0.upload) } ?? "–"))
+                if column.shows(.cpu) {
+                    gauge("cpu", String(localized: "Processeur"), s?.cpu, SystemStatsRow.tint(s?.cpu ?? 0))
                 }
-                .foregroundStyle(.secondary)
+                if column.shows(.memory) {
+                    gauge("memorychip", String(localized: "Mémoire"), s?.memory, SystemStatsRow.tint(s?.pressure ?? .normal))
+                }
+                if column.shows(.network) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "network").foregroundStyle(.secondary).frame(width: 16)
+                        Text("↓ " + (s.map { SystemStats.rateLabel($0.download) } ?? "–"))
+                        Text("↑ " + (s.map { SystemStats.rateLabel($0.upload) } ?? "–"))
+                    }
+                    .foregroundStyle(.secondary)
+                }
             }
-            if let usage = model.claudeUsage, let w = usage.fiveHour {
-                gauge(String(localized: "gauge.with.dots.needle.50percent"), String(localized: "Quota Claude sur 5 heures"), w.percent / 100,
+            if column.shows(.quota), let usage = model.claudeUsage, let w = usage.fiveHour {
+                gauge("gauge.with.dots.needle.50percent", String(localized: "Quota Claude sur 5 heures"), w.percent / 100,
                       ClaudeUsageRow.tint(w.percent), label: "5 h")
             }
         }
@@ -490,7 +516,7 @@ struct FilesPageView: View {
                         action("iPhone", "iphone.and.arrow.forward") { model.sendShelfToPhone() }
                             .help("Envoyer à l'iPhone avec Portal (récupéré à l'ouverture de l'app)")
                     }
-                    action(String(localized: "Vider"), String(localized: "xmark")) { model.clearShelf() }
+                    action(String(localized: "Vider"), "xmark") { model.clearShelf() }
                         .help("Vider l'étagère (les fichiers ne sont pas supprimés)")
                 }
                 .frame(width: 120)

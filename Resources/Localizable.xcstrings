@@ -282,6 +282,16 @@
         }
       }
     },
+    "Ajouter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
     "Ajouter (Entrée) · Échap pour annuler": {
       "localizations": {
         "en": {
@@ -428,16 +438,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No apps"
-          }
-        }
-      }
-    },
-    "Aucune colonne : le Général montre « Rien en lecture ».": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No columns: General shows “Nothing playing”."
           }
         }
       }
@@ -932,6 +932,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reads web"
+          }
+        }
+      }
+    },
+    "Contenu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Content"
           }
         }
       }
@@ -1449,6 +1459,26 @@
         }
       }
     },
+    "Glisse les colonnes pour les réordonner, ✕ pour en masquer une, clic pour sa largeur, son contenu et sa page. Une colonne n'apparaît que lorsqu'elle a quelque chose à montrer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag columns to reorder them, ✕ to hide one, click for its width, content and page. A column only appears when it has something to show."
+          }
+        }
+      }
+    },
+    "Glisse pour réordonner · ✕ pour masquer · clic pour régler": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to reorder · ✕ to hide · click to adjust"
+          }
+        }
+      }
+    },
     "Glissement": {
       "localizations": {
         "en": {
@@ -1709,6 +1739,26 @@
         }
       }
     },
+    "Large": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wide"
+          }
+        }
+      }
+    },
+    "Largeur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Width"
+          }
+        }
+      }
+    },
     "Le fichier ~/.claude/settings.json n'est pas lisible : rien n'a été modifié.": {
       "localizations": {
         "en": {
@@ -1913,6 +1963,16 @@
         }
       }
     },
+    "Masquer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide"
+          }
+        }
+      }
+    },
     "Matière de l'île ouverte": {
       "localizations": {
         "en": {
@@ -1989,6 +2049,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Edits"
+          }
+        }
+      }
+    },
+    "Modifier dans l'île": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit in the island"
+          }
+        }
+      }
+    },
+    "Modifier le Général": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit General"
           }
         }
       }
@@ -2123,6 +2203,16 @@
         }
       }
     },
+    "Normale": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        }
+      }
+    },
     "Nouvelle clé": {
       "localizations": {
         "en": {
@@ -2253,6 +2343,8 @@
         }
       }
     },
+    "Page 1": {},
+    "Page 2": {},
     "Page Général": {
       "localizations": {
         "en": {
@@ -2962,17 +3054,6 @@
         }
       }
     },
-    "Reçoit les signaux des hooks Claude Code : voir docs/AGENT-HOOKS.md.": {
-      "extractionState": "stale",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Receives signals from Claude Code hooks: see docs/AGENT-HOOKS.md."
-          }
-        }
-      }
-    },
     "Reçu": {
       "localizations": {
         "en": {
@@ -3102,6 +3183,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Answer in the Claude Code terminal"
+          }
+        }
+      }
+    },
+    "Réseau": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network"
+          }
+        }
+      }
+    },
+    "Réunion": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meeting"
           }
         }
       }
@@ -3498,6 +3599,26 @@
         }
       }
     },
+    "Vers la page 1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to page 1"
+          }
+        }
+      }
+    },
+    "Vers la page 2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to page 2"
+          }
+        }
+      }
+    },
     "Vider": {
       "localizations": {
         "en": {
@@ -3620,8 +3741,6 @@
       }
     },
     "Widgets": {},
-    "arrow.down": {},
-    "arrow.up": {},
     "aucune prévision complète pour une partie du vol": {
       "localizations": {
         "en": {
@@ -3682,8 +3801,6 @@
         }
       }
     },
-    "com.apple.WebKit": {},
-    "cpu": {},
     "cumulonimbus": {},
     "dans %lld h": {
       "localizations": {
@@ -3795,7 +3912,6 @@
         }
       }
     },
-    "gauge.with.dots.needle.50percent": {},
     "givrant": {
       "localizations": {
         "en": {
@@ -4038,7 +4154,6 @@
         }
       }
     },
-    "xmark": {},
     "« %@ » en cours…": {
       "localizations": {
         "en": {
@@ -4216,6 +4331,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Status"
+          }
+        }
+      }
+    },
+    "Étroite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Narrow"
           }
         }
       }

@@ -61,6 +61,7 @@ enum Prefs {
         static let wideLayout = "wideLayout"
         static let replaceSystemHUD = "replaceSystemHUD"
         static let onboardingDone = "onboardingDone"
+        static let generalLayout = "generalLayout"
         static let quickAdd = "quickAdd"
         static let inboxList = "inboxList"
         static let clipboardHistory = "clipboardHistory"
@@ -195,6 +196,28 @@ enum Prefs {
     static var flightWeather: Bool { d.bool(forKey: Key.flightWeather) }
     static var wideLayout: Bool { d.bool(forKey: Key.wideLayout) }
     static var replaceSystemHUD: Bool { d.bool(forKey: Key.replaceSystemHUD) }
+    /// Disposition du Général ; la première fois, reprise de l'ancien réglage par blocs.
+    static var generalLayout: GeneralLayout {
+        get {
+            if let s = d.string(forKey: Key.generalLayout), let l = GeneralLayout(serialized: s) { return l }
+            let order = ExpandedSection.order(from: d.string(forKey: Key.expandedOrder) ?? "")
+            return GeneralLayout.migrated(order: order) { section in
+                switch section {
+                case .music: d.bool(forKey: Key.showMusic)
+                case .agenda: d.bool(forKey: Key.agenda)
+                case .reminders: d.bool(forKey: Key.reminders)
+                case .flight: d.bool(forKey: Key.flightWeather)
+                case .shortcuts: d.bool(forKey: Key.shortcutsInIsland)
+                case .claudeUsage: d.bool(forKey: Key.claudeUsage)
+                case .systemStats: d.bool(forKey: Key.systemStats)
+                case .agents: d.bool(forKey: Key.agentActivity)
+                case .shelf, .portal: false
+                }
+            }
+        }
+        set { d.set(newValue.serialized, forKey: Key.generalLayout) }
+    }
+
     /// Vrai une fois l'accueil terminé : avant, aucune demande d'autorisation ne part toute seule.
     static var onboardingDone: Bool {
         get { d.bool(forKey: Key.onboardingDone) }

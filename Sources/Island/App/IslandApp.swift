@@ -264,6 +264,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     DebugLog.write("hold=\(self.model.debugHold) fenêtre=\(self.panel?.windowNumber ?? 0)")
                 case "shelf-clear": self.model.clearShelf()
                 case "onboarding": self.model.startOnboarding()
+                case "edit-general": self.model.editingGeneral.toggle()
                 // `appearance:light|dark|system` : simule le thème de macOS pour Phare seul.
                 case _ where command.hasPrefix("appearance:"):
                     switch command.dropFirst("appearance:".count) {

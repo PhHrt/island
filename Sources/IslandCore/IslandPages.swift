@@ -24,7 +24,7 @@ public enum IslandPage: Hashable, Sendable {
 
 /// Colonnes de la page Général. Plusieurs blocs de l'ancienne île partagent une colonne (la réunion et le vol
 /// forment « Aujourd'hui », le quota et les mesures du Mac forment « Mac »).
-public enum GeneralColumn: String, Hashable, Sendable, Identifiable {
+public enum GeneralColumn: String, Hashable, Sendable, Identifiable, Codable, CaseIterable {
     case music, today, reminders, shortcuts, mac, sessions
 
     public var id: String { rawValue }

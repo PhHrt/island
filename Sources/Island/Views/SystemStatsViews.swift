@@ -7,11 +7,11 @@ struct SystemStatsRow: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            gauge(String(localized: "cpu"), String(localized: "Processeur"), stats?.cpu, tint: Self.tint(stats?.cpu ?? 0))
+            gauge("cpu", String(localized: "Processeur"), stats?.cpu, tint: Self.tint(stats?.cpu ?? 0))
             gauge("memorychip", memoryHelp, stats?.memory, tint: Self.tint(stats?.pressure ?? .normal))
             HStack(spacing: 10) {
-                rate(String(localized: "arrow.down"), stats?.download, help: String(localized: "Reçu"))
-                rate(String(localized: "arrow.up"), stats?.upload, help: String(localized: "Envoyé"))
+                rate("arrow.down", stats?.download, help: String(localized: "Reçu"))
+                rate("arrow.up", stats?.upload, help: String(localized: "Envoyé"))
             }
             Spacer(minLength: 0)
         }
