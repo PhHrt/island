@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 # Lit le JSON d'un hook Claude Code sur l'entrée standard et garde l'essentiel, une session par fichier, dans
-# ~/Library/Application Support/Island/agent/sessions/<session_id>.json (écriture atomique).
+# ~/Library/Application Support/Phare/agent/sessions/<session_id>.json (écriture atomique).
 # Le contenu des fichiers (Write, Edit) n'est jamais gardé : seul le chemin, la commande ou le motif l'est.
 # Garde aussi de quoi revenir à la session : session de l'app Claude, ou app hôte et terminal (tty).
 # SessionEnd supprime le fichier. Appelé par scripts/agent-hook.sh activity ; ne doit jamais faire échouer
@@ -17,7 +17,7 @@ exit 0 unless ref $in eq 'HASH';
 my $sid = defined $in->{session_id} ? $in->{session_id} : '';
 $sid = 'inconnue' unless $sid =~ /^[A-Za-z0-9_-]{1,80}$/;
 
-my $dir  = "$ENV{HOME}/Library/Application Support/Island/agent/sessions";
+my $dir  = "$ENV{HOME}/Library/Application Support/Phare/agent/sessions";
 my $file = "$dir/$sid.json";
 make_path($dir);
 

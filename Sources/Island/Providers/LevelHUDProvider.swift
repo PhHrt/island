@@ -4,7 +4,7 @@ import CoreAudio
 import IslandCore
 
 /// Volume de la sortie audio et luminosité de l'écran intégré : quand ils changent (touches, Centre de contrôle,
-/// une app), l'île les affiche sous l'encoche. L'affichage de macOS reste là : Island ne peut pas le masquer.
+/// une app), l'île les affiche sous l'encoche. L'affichage de macOS reste là : Phare ne peut pas le masquer.
 @MainActor
 final class LevelHUDProvider {
     private weak var model: IslandModel?

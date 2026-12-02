@@ -47,7 +47,7 @@ struct DiagnosticsView: View {
 
     var body: some View {
         Form {
-            Section("Ressources (Island)") {
+            Section("Ressources (Phare)") {
                 LabeledContent("CPU", value: String(format: "%.1f %%", sample.cpuPercent))
                 LabeledContent("Mémoire", value: ByteCountFormatter.string(fromByteCount: Int64(sample.footprint), countStyle: .memory))
                 LabeledContent("Helper musique", value: sample.helperRunning ? "en marche" : "arrêté")
@@ -87,7 +87,7 @@ struct DiagnosticsView: View {
     private var report: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         var lines = [
-            "Island \(v) · macOS \(ProcessInfo.processInfo.operatingSystemVersionString)",
+            "Phare \(v) · macOS \(ProcessInfo.processInfo.operatingSystemVersionString)",
             String(format: "CPU %.1f %% · mémoire %@", sample.cpuPercent,
                    ByteCountFormatter.string(fromByteCount: Int64(sample.footprint), countStyle: .memory)),
             "Helper musique : \(sample.helperRunning ? "en marche" : "arrêté")",
@@ -134,7 +134,7 @@ struct ResourceSample {
 }
 
 enum ProcessHelpers {
-    /// Vrai si un processus enfant d'Island a `needle` dans ses arguments (via sysctl, sans lancer `ps`).
+    /// Vrai si un processus enfant de Phare a `needle` dans ses arguments (via sysctl, sans lancer `ps`).
     static func isRunning(nameContains needle: String) -> Bool {
         var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0]
         var size = 0

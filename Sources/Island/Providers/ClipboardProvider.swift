@@ -4,7 +4,7 @@ import PortalKit
 
 /// Surveille le presse-papiers (lecture du compteur de changements deux fois par seconde, très légère) et garde
 /// les 20 derniers éléments en mémoire. Jamais les copies marquées confidentielles ni celles des gestionnaires
-/// de mots de passe. Rien n'est écrit sur le disque : l'historique disparaît en quittant Island.
+/// de mots de passe. Rien n'est écrit sur le disque : l'historique disparaît en quittant Phare.
 @MainActor
 final class ClipboardProvider {
     private weak var model: IslandModel?

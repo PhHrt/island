@@ -1,4 +1,4 @@
-# Island — guide de développement
+# Phare — guide de développement
 
 Pour la présentation et l'installation, voir le [README](../README.md).
 
@@ -21,26 +21,26 @@ les autorisations (audio système, Bluetooth) entre deux builds. L'EQ demande «
 
 `scripts/check.sh` lance les tests et le build en local. Sur un repo public, le workflow `.github/workflows/ci.yml` fait la même chose à chaque push.
 
-Debug : `touch ~/Library/Logs/Island.log` active un petit journal (raisons de fermeture, etc.).
+Debug : `touch ~/Library/Logs/Phare.log` active un petit journal (raisons de fermeture, etc.).
 
 ## Distribuer un DMG
 
 `scripts/make-dmg.sh` produit `build/Island-<version>.dmg` : app universelle (Apple Silicon + Intel, macOS 26+),
 raccourci vers Applications et notice `Resources/Installation.txt`. L'app est signée « Apple Development » mais pas
 notarisée : au premier lancement, Réglages Système → Confidentialité et sécurité → « Ouvrir quand même ».
-Les commandes de debug y sont inactives (`defaults write dev.island.app debugCommands -bool YES` pour les activer).
+Les commandes de debug y sont inactives (`defaults write io.github.phhrt.phare debugCommands -bool YES` pour les activer).
 
 Sans encoche (écran externe, MacBook fermé), l'île se place sur l'écran principal et reste invisible au repos ;
 elle apparaît pour une activité ou au survol du haut de l'écran. Test sur un MacBook :
-`defaults write dev.island.app simulateNoNotch -bool YES` puis relancer Island.
+`defaults write io.github.phhrt.phare simulateNoNotch -bool YES` puis relancer Phare.
 
 ## Portal (iPhone ↔ Mac)
 
 - App iPhone dans `PortalApp/` : `cd PortalApp && xcodegen && open IslandPortal.xcodeproj`. Pour l'installer sur
   ton iPhone, choisis ton équipe dans Signing & Capabilities (un compte gratuit expire au bout de 7 jours).
-- Appairage : Island → Réglages → Portal, scanner le QR code (ou coller le lien sur simulateur).
+- Appairage : Phare → Réglages → Portal, scanner le QR code (ou coller le lien sur simulateur).
 - Réseau local uniquement, TLS avec la clé du QR code (stockée dans le trousseau des deux côtés).
-- Du Mac vers l'iPhone : le Mac met les envois en attente (`~/Library/Application Support/Island/portal/outbox/`),
+- Du Mac vers l'iPhone : le Mac met les envois en attente (`~/Library/Application Support/Phare/portal/outbox/`),
   l'app Portal les récupère à son ouverture (message `fetch`, accusé de réception par envoi). Les fichiers arrivent
   dans Fichiers > Sur mon iPhone > Portal > Reçus du Mac ; le texte est copié. Debug : `island-debug.sh "phone-send:<chemin>"`.
 - Test sans iPhone : `swift run -c release portal-send "<lien>" <port> <fichier>` (port : `island-debug.sh portal-info`).
@@ -48,7 +48,7 @@ elle apparaît pour une activité ou au survol du haut de l'écran. Test sur un 
 - **Renouvellement automatique** (profil gratuit de 7 jours) : `scripts/install-refresh.sh` installe une tâche
   launchd (12 h 15 et 20 h 15) qui lance `scripts/refresh-iphone.sh`. Elle ne fait rien tant qu'il reste plus de
   3 jours, sinon reconstruit et réinstalle l'app (câble ou même Wi-Fi). Config locale non versionnée :
-  `scripts/refresh-iphone.local.env` (`DEVICE_ID`, `TEAM_ID`). Journal : `~/Library/Logs/Island-refresh.log`.
+  `scripts/refresh-iphone.local.env` (`DEVICE_ID`, `TEAM_ID`). Journal : `~/Library/Logs/Phare-refresh.log`.
   Retirer la tâche : `scripts/install-refresh.sh --remove`.
 
 ## Structure

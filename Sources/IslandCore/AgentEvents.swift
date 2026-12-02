@@ -8,7 +8,7 @@ public enum AgentEvent: String, Equatable, Sendable, CaseIterable {
     /// L'agent attend une décision de l'utilisateur (hook `Notification`).
     case attention
 
-    public static let notificationPrefix = "dev.island.agent."
+    public static let notificationPrefix = "io.github.phhrt.phare.agent."
 
     public init?(notificationName: String) {
         guard notificationName.hasPrefix(Self.notificationPrefix) else { return nil }

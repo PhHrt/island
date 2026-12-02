@@ -1,13 +1,13 @@
 #!/usr/bin/perl
 # Hook PermissionRequest de Claude Code : quand Claude Code s'apprête à demander une autorisation,
-# demande à Island d'autoriser ou de refuser. Ne se déclenche pas pour les outils déjà autorisés.
+# demande à Phare d'autoriser ou de refuser. Ne se déclenche pas pour les outils déjà autorisés.
 # Écrit la demande, attend la réponse pendant 20 s, puis répond à Claude Code sur sa sortie standard.
-# Hook PreToolUse sur AskUserQuestion : montre les questions à choix dans Island et renvoie les réponses
+# Hook PreToolUse sur AskUserQuestion : montre les questions à choix dans Phare et renvoie les réponses
 # (60 s ; « Terminal » dans l'île rend la main tout de suite).
-# Hook PreToolUse sur ExitPlanMode : montre le plan dans Island ; « Accepter » le valide, « Continuer à planifier »
+# Hook PreToolUse sur ExitPlanMode : montre le plan dans Phare ; « Accepter » le valide, « Continuer à planifier »
 # le refuse avec la remarque de l'utilisateur, que Claude reçoit (120 s).
-# Sans réponse, si Island n'est pas ouverte ou si la fonction est désactivée, rien n'est affiché :
-# Claude Code demande alors dans le terminal, comme sans Island. Ce script ne doit jamais bloquer longtemps.
+# Sans réponse, si Phare n'est pas ouverte ou si la fonction est désactivée, rien n'est affiché :
+# Claude Code demande alors dans le terminal, comme sans Phare. Ce script ne doit jamais bloquer longtemps.
 use strict;
 use utf8;
 use warnings;
@@ -42,7 +42,7 @@ for my $key (qw(file_path command pattern url description)) {
     if (defined $ti->{$key} && !ref $ti->{$key} && length $ti->{$key}) { $target = $ti->{$key}; last }
 }
 
-my $base    = "$ENV{HOME}/Library/Application Support/Island/agent/permissions";
+my $base    = "$ENV{HOME}/Library/Application Support/Phare/agent/permissions";
 my $req_dir = "$base/requests";
 my $res_dir = "$base/responses";
 make_path($req_dir, $res_dir);
@@ -62,7 +62,7 @@ my %request = (
 $request{questions} = $questions if $questions;
 $request{plan} = substr($plan, 0, 60_000) if defined $plan;
 write_json($req_file, \%request);
-system('/usr/bin/notifyutil', '-p', 'dev.island.agent.permission');
+system('/usr/bin/notifyutil', '-p', 'io.github.phhrt.phare.agent.permission');
 
 my $deadline = time + $timeout;
 while (time < $deadline) {
@@ -101,8 +101,8 @@ while (time < $deadline) {
             my $feedback = defined $res->{feedback} && !ref $res->{feedback} ? $res->{feedback} : '';
             $feedback =~ s/^\s+|\s+$//g;
             my $reason = length $feedback
-                ? "L'utilisateur n'accepte pas encore ce plan (réponse donnée dans Island). Reste en mode plan et révise-le : $feedback"
-                : "L'utilisateur n'accepte pas encore ce plan (réponse donnée dans Island). Reste en mode plan et demande-lui ce qu'il faut changer.";
+                ? "L'utilisateur n'accepte pas encore ce plan (réponse donnée dans Phare). Reste en mode plan et révise-le : $feedback"
+                : "L'utilisateur n'accepte pas encore ce plan (réponse donnée dans Phare). Reste en mode plan et demande-lui ce qu'il faut changer.";
             print JSON::PP->new->utf8->canonical->encode({
                 hookSpecificOutput => {
                     hookEventName            => 'PreToolUse',
@@ -112,7 +112,7 @@ while (time < $deadline) {
             });
         } elsif (!$is_question && !$is_plan && ($decision eq 'allow' || $decision eq 'deny')) {
             my %d = (behavior => $decision);
-            $d{message} = 'Refusé dans Island' if $decision eq 'deny';
+            $d{message} = 'Refusé dans Phare' if $decision eq 'deny';
             print JSON::PP->new->utf8->canonical->encode({
                 hookSpecificOutput => {
                     hookEventName => 'PermissionRequest',
@@ -129,14 +129,14 @@ finish();
 
 # Prévient l'île que la demande est close (réponse, terminal ou délai dépassé) : la carte disparaît.
 sub finish {
-    system('/usr/bin/notifyutil', '-p', 'dev.island.agent.permission');
+    system('/usr/bin/notifyutil', '-p', 'io.github.phhrt.phare.agent.permission');
     exit 0;
 }
 
-# Island tourne-t-elle, et la fonction est-elle activée (réglage « Agents IA ») ?
+# Phare tourne-t-elle, et la fonction est-elle activée (réglage « Agents IA ») ?
 sub island_wants_decisions {
-    return 0 if system('/usr/bin/pgrep -x Island >/dev/null 2>&1') != 0;
-    my $value = `/usr/bin/defaults read dev.island.app agentPermissions 2>/dev/null`;
+    return 0 if system('/usr/bin/pgrep -x Phare >/dev/null 2>&1') != 0;
+    my $value = `/usr/bin/defaults read io.github.phhrt.phare agentPermissions 2>/dev/null`;
     chomp $value;
     return $value ne '0';   # clé absente : valeur par défaut, activée
 }

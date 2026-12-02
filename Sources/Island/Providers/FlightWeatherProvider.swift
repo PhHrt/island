@@ -14,7 +14,7 @@ final class FlightWeatherProvider {
     private var lastFlightKey = ""
     private var demoFlight: (title: String, start: Date, end: Date)?
     private var cached: (metars: [FlightWeather.Metar], taf: FlightWeather.Taf?)?
-    private let queue = DispatchQueue(label: "dev.island.flight", qos: .utility)
+    private let queue = DispatchQueue(label: "io.github.phhrt.phare.flight", qos: .utility)
     private let session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
         c.timeoutIntervalForRequest = 15
@@ -35,7 +35,7 @@ final class FlightWeatherProvider {
 
     static var configSummary: String {
         guard let c = config else {
-            return "Aucun profil aviation trouvé : Island reprend le terrain, les pistes et les calendriers de vol du profil Portal (~/.portal/profil.json)."
+            return "Aucun profil aviation trouvé : Phare reprend le terrain, les pistes et les calendriers de vol du profil Portal (~/.portal/profil.json)."
         }
         let m = c.minima
         return "Repris du profil Portal : vols du calendrier \(c.calendars.joined(separator: ", ")), terrain \(c.aerodrome), METAR \(c.metarStations.joined(separator: ", ")), TAF \(c.tafStation), pistes \(c.runways.map { String(format: "%02d", Int($0) / 10) }.joined(separator: "/")). Minima : vent \(Int(m.maxWind)) kt, rafales \(Int(m.maxGust)), travers \(Int(m.maxCrosswind)), visibilité \(Int(m.minVisibilityKm)) km, plafond \(m.minCeilingFt) ft."

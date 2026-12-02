@@ -34,7 +34,7 @@ final class PortalService {
     @ObservationIgnored private var server: PortalServer?
     /// Envois du Mac vers l'iPhone, récupérés par l'app Portal à son ouverture.
     @ObservationIgnored let outbox = PortalOutbox(directory: FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Application Support/Island/portal/outbox", isDirectory: true))
+        .appendingPathComponent("Library/Application Support/Phare/portal/outbox", isDirectory: true))
     /// Nombre d'envois qui attendent l'iPhone.
     private(set) var pendingForPhone = 0
 

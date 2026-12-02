@@ -8,10 +8,13 @@ struct IslandApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @AppStorage(Prefs.Key.showMenuBarIcon) private var showMenuBarIcon = true
 
-    init() { Prefs.registerDefaults() }
+    init() {
+        LegacyMigration.run()
+        Prefs.registerDefaults()
+    }
 
     var body: some Scene {
-        MenuBarExtra("Island", systemImage: "capsule.fill", isInserted: $showMenuBarIcon) {
+        MenuBarExtra("Phare", systemImage: "capsule.fill", isInserted: $showMenuBarIcon) {
             Button(delegate.model.prompterOn ? "Fermer le prompteur" : "Prompteur") {
                 delegate.model.prompterOn ? delegate.model.stopPrompter() : delegate.model.startPrompter()
             }
@@ -27,7 +30,7 @@ struct IslandApp: App {
             SettingsLink { Text("Réglages…") }
                 .keyboardShortcut(",")
             Divider()
-            Button("Quitter Island") { NSApp.terminate(nil) }
+            Button("Quitter Phare") { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
         }
         Settings {
@@ -185,9 +188,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Commandes de debug (`scripts/island-debug.sh …`). N'importe quel programme du Mac peut poster une
         // notification distribuée : elles ne sont donc actives que si on l'a demandé explicitement avec
-        // `defaults write dev.island.app debugCommands -bool YES` (jamais dans une version distribuée).
+        // `defaults write io.github.phhrt.phare debugCommands -bool YES` (jamais dans une version distribuée).
         guard UserDefaults.standard.bool(forKey: "debugCommands") else { return }
-        DistributedNotificationCenter.default().addObserver(forName: .init("dev.island.debug"), object: nil,
+        DistributedNotificationCenter.default().addObserver(forName: .init("io.github.phhrt.phare.debug"), object: nil,
                                                             queue: .main) { [weak self] note in
             MainActor.assumeIsolated {
                 guard let self else { return }

@@ -64,7 +64,7 @@ struct GeneralSettings: View {
     var body: some View {
         Form {
             Section("Général") {
-                Toggle("Lancer Island à l'ouverture de session", isOn: $launchAtLogin)
+                Toggle("Lancer Phare à l'ouverture de session", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, on in
                         loginError = LaunchAtLogin.set(on)
                         launchAtLogin = LaunchAtLogin.isEnabled
@@ -79,7 +79,7 @@ struct GeneralSettings: View {
                     .disabled(!levelHUD)
                 if levelHUD, replaceSystemHUD, !AXIsProcessTrusted() {
                     HStack {
-                        Text("Island a besoin de l'autorisation Accessibilité pour intercepter ces touches.")
+                        Text("Phare a besoin de l'autorisation Accessibilité pour intercepter ces touches.")
                             .font(.caption).foregroundStyle(.orange)
                         Spacer()
                         Button("Ouvrir les réglages") {
@@ -88,7 +88,7 @@ struct GeneralSettings: View {
                         .controlSize(.small)
                     }
                 }
-                Text("Island applique le changement lui-même et seule sa barre s'affiche. Une sortie sans volume réglable, un écran externe ou ⌥ seul restent gérés par macOS ; Island quitté, les touches redeviennent normales.")
+                Text("Phare applique le changement lui-même et seule sa barre s'affiche. Une sortie sans volume réglable, un écran externe ou ⌥ seul restent gérés par macOS ; Phare quitté, les touches redeviennent normales.")
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Bouton « Mac éveillé » dans l'île ouverte", isOn: $keepAwakeButton)
                 Toggle("Garder le Mac éveillé pendant qu'une session Claude Code travaille", isOn: $keepAwakeForAgents)
@@ -149,7 +149,7 @@ struct GeneralSettings: View {
             }
             Section("Micro et caméra") {
                 Toggle("Boutons micro et caméra dans l'île ouverte", isOn: $callControls)
-                Text("Micro orange : une app l'écoute. Un clic le coupe pour tout le Mac (barré rouge, et « Muet » sous l'encoche tant qu'une app écoute) ; un autre clic le rallume. Island le rallume toujours en quittant. Caméra verte : une app l'utilise ; un clic ouvre un aperçu en miroir, qui s'éteint quand l'île se referme.")
+                Text("Micro orange : une app l'écoute. Un clic le coupe pour tout le Mac (barré rouge, et « Muet » sous l'encoche tant qu'une app écoute) ; un autre clic le rallume. Phare le rallume toujours en quittant. Caméra verte : une app l'utilise ; un clic ouvre un aperçu en miroir, qui s'éteint quand l'île se referme.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Musique") {
@@ -182,13 +182,13 @@ struct GeneralSettings: View {
                 Toggle("Prévenir 5 minutes avant une réunion", isOn: $meetingToasts)
                     .disabled(!agenda)
                 if agenda, EKEventStore.authorizationStatus(for: .event) == .denied {
-                    accessDenied("Island n'a pas accès à Calendrier.", reminders: false)
+                    accessDenied("Phare n'a pas accès à Calendrier.", reminders: false)
                 }
                 Toggle("Rappels du jour (cocher depuis l'île)", isOn: $reminders)
                 Stepper("Rappels affichés : \(remindersCount)", value: $remindersCount, in: 1...5)
                     .disabled(!reminders)
                 if reminders, EKEventStore.authorizationStatus(for: .reminder) == .denied {
-                    accessDenied("Island n'a pas accès à Rappels.", reminders: true)
+                    accessDenied("Phare n'a pas accès à Rappels.", reminders: true)
                 }
                 Toggle("Ajout rapide dans l'Inbox (bouton + et ⌥⌘I)", isOn: $quickAdd)
                 Picker("Liste de l'ajout rapide", selection: $inboxList) {
@@ -196,7 +196,7 @@ struct GeneralSettings: View {
                     ForEach(islandModel.reminderListNames(), id: \.self) { Text($0).tag($0) }
                 }
                 .disabled(!quickAdd)
-                Text("Tape une tâche ; une date en français (« demain à 14h », « vendredi ») devient son échéance, avec une alerte si l'heure est donnée. Le raccourci ⌥⌘I s'applique au prochain lancement d'Island.")
+                Text("Tape une tâche ; une date en français (« demain à 14h », « vendredi ») devient son échéance, avec une alerte si l'heure est donnée. Le raccourci ⌥⌘I s'applique au prochain lancement de Phare.")
                     .font(.caption).foregroundStyle(.secondary)
                 Text("Lus sur le Mac avec EventKit, rien n'est envoyé. Les événements « toute la journée » et les invitations refusées sont ignorés. « Rejoindre » apparaît quand l'événement contient un lien Meet, Teams, Zoom, Webex, Whereby ou FaceTime.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -240,7 +240,7 @@ struct GeneralSettings: View {
             .task { availableShortcuts = await ShortcutsProvider.available() }
             Section("Presse-papiers") {
                 Toggle("Historique du presse-papiers (bouton et ⌥⌘V)", isOn: $clipboardHistory)
-                Text("Les 20 derniers éléments copiés (texte, images, fichiers), en mémoire seulement : rien n'est écrit sur le disque, tout disparaît en quittant Island. Les mots de passe ne sont jamais gardés (copies marquées confidentielles, gestionnaires de mots de passe). Recherche, ↑ ↓ et Entrée pour recopier.")
+                Text("Les 20 derniers éléments copiés (texte, images, fichiers), en mémoire seulement : rien n'est écrit sur le disque, tout disparaît en quittant Phare. Les mots de passe ne sont jamais gardés (copies marquées confidentielles, gestionnaires de mots de passe). Recherche, ↑ ↓ et Entrée pour recopier.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section("Roue de conversion") {

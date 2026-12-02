@@ -53,14 +53,14 @@ final class NowPlayingProvider {
 
     private static var artworkDir: URL {
         let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("dev.island.app/artwork", isDirectory: true)
+            .appendingPathComponent("io.github.phhrt.phare/artwork", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }
 
     private func launch() {
         guard let dir = Self.helperDir else {
-            NSLog("Island: helper Now Playing introuvable dans le bundle")
+            NSLog("Phare: helper Now Playing introuvable dans le bundle")
             return
         }
         let p = Process()
@@ -93,7 +93,7 @@ final class NowPlayingProvider {
             process = p
             input = inp.fileHandleForWriting
         } catch {
-            NSLog("Island: lancement du helper impossible: \(error)")
+            NSLog("Phare: lancement du helper impossible: \(error)")
         }
     }
 

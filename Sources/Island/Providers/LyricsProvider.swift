@@ -12,7 +12,7 @@ final class LyricsProvider {
     private let session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
         c.timeoutIntervalForRequest = 10
-        c.httpAdditionalHeaders = ["User-Agent": "Island/0.1 (https://github.com/PhHrt/island)"]
+        c.httpAdditionalHeaders = ["User-Agent": "Island/0.1 (https://github.com/PhHrt/phare)"]
         return URLSession(configuration: c)
     }()
 
@@ -45,7 +45,7 @@ final class LyricsProvider {
 
     private static let cacheDir: URL = {
         let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("dev.island.app/lyrics", isDirectory: true)
+            .appendingPathComponent("io.github.phhrt.phare/lyrics", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }()

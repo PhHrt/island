@@ -110,7 +110,7 @@ struct EqualizerEditor: View {
             .frame(height: 210)
 
             HStack {
-                Text("Le son de l'app passe par Island seulement quand l'égaliseur est actif. Rien n'est enregistré.")
+                Text("Le son de l'app passe par Phare seulement quand l'égaliseur est actif. Rien n'est enregistré.")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Remettre à plat") { store.update(app) { $0.gains = Array(repeating: 0, count: Equalizer.bandCount); $0.preset = "Plat" } }

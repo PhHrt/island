@@ -1,6 +1,6 @@
-# Island et les agents IA : hooks Claude Code
+# Phare et les agents IA : hooks Claude Code
 
-Island affiche ce que fait Claude Code (fichier lu ou modifié, commande lancée, décision attendue) dans la vue
+Phare affiche ce que fait Claude Code (fichier lu ou modifié, commande lancée, décision attendue) dans la vue
 ouverte, signale par un toast et un son la fin d'une tâche ou une décision attendue, et permet d'autoriser ou de
 refuser une action (Bash, écriture, édition, web) ou répondre à ses questions à choix depuis l'île.
 Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
@@ -47,7 +47,7 @@ Tout passe par `scripts/agent-hook.sh`, branché sur les hooks de Claude Code.
 }
 ```
 
-3. Lance Island (ou relance-la). Réglages → « Agents IA » : alertes, son, activité.
+3. Lance Phare (ou relance-la). Réglages → « Agents IA » : alertes, son, activité.
 
 ## Plusieurs sessions
 
@@ -58,7 +58,7 @@ elle attend une décision), ou tout de suite à `SessionEnd`.
 Un clic sur une ligne ramène à la session :
 - **app Claude** (onglet Code) : ouvre la session elle-même (`claude://claude.ai/epitaxy/<session>`) ;
 - **Terminal** et **iTerm2** : sélectionne l'onglet qui porte la session (via son tty) et met sa fenêtre devant.
-  macOS demande une fois l'autorisation « Automatisation » pour Island ;
+  macOS demande une fois l'autorisation « Automatisation » pour Phare ;
 - **autres apps** (VS Code, Ghostty, Warp…) : met l'app au premier plan.
 
 ## Autorisations depuis l'île
@@ -102,7 +102,7 @@ dans `~/.claude/settings.json`, au même niveau que `"hooks"` :
 ```
 
 Le script (`scripts/agent-statusline.pl`) écrit les pourcentages et les heures de remise à zéro dans
-`~/Library/Application Support/Island/agent/usage.json`, prévient l'île, et affiche dans Claude Code une ligne
+`~/Library/Application Support/Phare/agent/usage.json`, prévient l'île, et affiche dans Claude Code une ligne
 courte : modèle, dossier, `5 h 23 % · 7 j 41 %`.
 
 - Les chiffres n'arrivent qu'après la première réponse d'une session, et seulement pour un abonnement Pro / Max.
@@ -135,11 +135,11 @@ echo '{"session_id":"essai","hook_event_name":"PreToolUse","tool_name":"Read","t
 
 ## Ce qui est gardé, et où
 
-- Demandes de permission : `~/Library/Application Support/Island/agent/permissions/`, une demande et une réponse
+- Demandes de permission : `~/Library/Application Support/Phare/agent/permissions/`, une demande et une réponse
   par appel, supprimées dès qu'elles sont traitées ou expirées.
 
 - Signaux `done` et `attention` : seulement un nom de notification, rien d'autre.
-- Activité : `~/Library/Application Support/Island/agent/sessions/<session>.json`, le dernier événement de
+- Activité : `~/Library/Application Support/Phare/agent/sessions/<session>.json`, le dernier événement de
   chaque session. Le script (`scripts/agent-activity.pl`) garde le chemin du fichier, la commande Bash ou le motif
   de recherche (tronqués à 300 caractères), et de quoi revenir à la session : identifiant de la session dans l'app
   Claude, app hôte, terminal (tty). Il ne garde jamais le contenu écrit par Write ou Edit. Le fichier est supprimé

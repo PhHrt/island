@@ -15,7 +15,7 @@ public struct AgentSession: Equatable, Sendable, Identifiable {
     /// Dossier des sessions, un fichier JSON par session.
     public static var directoryURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/Island/agent/sessions")
+            .appendingPathComponent("Library/Application Support/Phare/agent/sessions")
     }
 
     /// Nombre maximal de sessions affichées dans l'île.

@@ -2,7 +2,7 @@
 # Installe (ou retire avec --remove) la tâche launchd qui lance refresh-iphone.sh deux fois par jour.
 set -e
 REPO="${0:A:h:h}"
-LABEL="dev.island.refresh-iphone"
+LABEL="io.github.phhrt.phare.refresh-iphone"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
@@ -32,8 +32,8 @@ cat > "$PLIST" <<EOF
     </array>
     <key>RunAtLoad</key><false/>
     <key>ProcessType</key><string>Background</string>
-    <key>StandardOutPath</key><string>$HOME/Library/Logs/Island-refresh.log</string>
-    <key>StandardErrorPath</key><string>$HOME/Library/Logs/Island-refresh.log</string>
+    <key>StandardOutPath</key><string>$HOME/Library/Logs/Phare-refresh.log</string>
+    <key>StandardErrorPath</key><string>$HOME/Library/Logs/Phare-refresh.log</string>
 </dict>
 </plist>
 EOF

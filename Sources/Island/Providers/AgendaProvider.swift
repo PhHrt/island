@@ -17,7 +17,7 @@ final class AgendaProvider {
     private var reload: Timer?
     private var lastPrefs = ""
     /// Lecture de Calendrier hors du fil principal (une requête peut prendre près d'une seconde).
-    private let queue = DispatchQueue(label: "dev.island.agenda", qos: .utility)
+    private let queue = DispatchQueue(label: "io.github.phhrt.phare.agenda", qos: .utility)
     private var fetchScheduled = false
     private var fetchGeneration = 0
 

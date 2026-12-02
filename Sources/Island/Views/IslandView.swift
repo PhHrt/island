@@ -9,7 +9,7 @@ struct IslandView: View {
     @AppStorage(Prefs.Key.wideLayout) private var wideLayout = true
 
     /// Ouverture : ressort souple, à peine élastique. Fermeture : plus courte et sans rebond, l'île rentre dans l'encoche.
-    /// Façon Dynamic Island : l'île jaillit de l'encoche avec un léger rebond, et y rentre vite, à peine élastique.
+    /// Façon Dynamic Phare : l'île jaillit de l'encoche avec un léger rebond, et y rentre vite, à peine élastique.
     private static let openSpring = Animation.spring(duration: 0.5, bounce: 0.26)
     private static let closeSpring = Animation.spring(duration: 0.36, bounce: 0.1)
     /// Changement de taille sans changer de mode (un bloc apparaît, une ligne de paroles) : doux et sans rebond.
@@ -82,7 +82,7 @@ struct IslandView: View {
                 openSettings()
             }
             Divider()
-            Button("Quitter Island") { NSApp.terminate(nil) }
+            Button("Quitter Phare") { NSApp.terminate(nil) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         // Le modificateur le plus proche de la vue l'emporte : un changement de mode garde son propre ressort,

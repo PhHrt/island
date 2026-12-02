@@ -4,7 +4,7 @@ import IslandCore
 import Observation
 
 /// Empêche la veille du Mac (assertion IOKit, comme `caffeinate`) : à la main depuis l'île, ou tout seul pendant
-/// qu'une session Claude Code travaille. Rien n'est gardé au redémarrage d'Island.
+/// qu'une session Claude Code travaille. Rien n'est gardé au redémarrage de Phare.
 @MainActor
 final class KeepAwakeProvider {
     private weak var model: IslandModel?
@@ -84,7 +84,7 @@ final class KeepAwakeProvider {
         case .system: type = kIOPMAssertPreventUserIdleSystemSleep as String
         case .display: type = kIOPMAssertPreventUserIdleDisplaySleep as String
         }
-        let reason = level == .system ? "Island : une session Claude Code travaille" : "Island : Mac gardé éveillé"
+        let reason = level == .system ? "Phare : une session Claude Code travaille" : "Phare : Mac gardé éveillé"
         let result = IOPMAssertionCreateWithName(type as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
                                                  reason as CFString, &assertion)
         DebugLog.write("éveil: \(level == .system ? "Mac (agent)" : "Mac et écran") \(result == kIOReturnSuccess ? "ok" : "échec \(result)")")

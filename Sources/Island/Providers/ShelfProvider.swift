@@ -2,7 +2,7 @@ import AppKit
 import IslandCore
 
 /// Étagère de l'île : fichiers déposés sur l'île, gardés par leur chemin (pas de copie) dans
-/// ~/Library/Application Support/Island/shelf.json, et envoyables en AirDrop.
+/// ~/Library/Application Support/Phare/shelf.json, et envoyables en AirDrop.
 @MainActor
 final class ShelfProvider: NSObject, NSSharingServiceDelegate {
     private let model: IslandModel
@@ -11,7 +11,7 @@ final class ShelfProvider: NSObject, NSSharingServiceDelegate {
 
     private static var storeURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/Island/shelf.json")
+            .appendingPathComponent("Library/Application Support/Phare/shelf.json")
     }
 
     init(model: IslandModel) {
