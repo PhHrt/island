@@ -126,7 +126,22 @@ struct IslandView: View {
             // Seule la bande de l'encoche reste noire, pour la rejoindre sans couture, puis s'efface vite.
             let band = model.notch.height / max(model.islandSize.height, 1)
             ZStack(alignment: .top) {
-                Color.clear.glassEffect(.regular.tint(.black.opacity(0.12)), in: shape)
+                // Verre clair : on voit davantage le fond, une ombre douce détache l'île du bureau.
+                Color.clear
+                    .glassEffect(.regular.tint(.black.opacity(0.06)), in: shape)
+                    .shadow(color: .black.opacity(0.28), radius: 22, y: 10)
+                // Liseré de lumière : la lumière accroche les bords, plus fort en bas et sur les côtés.
+                shape.stroke(LinearGradient(stops: [.init(color: .white.opacity(0), location: 0),
+                                                    .init(color: .white.opacity(0.10), location: band * 1.6),
+                                                    .init(color: .white.opacity(0.28), location: 1)],
+                                            startPoint: .top, endPoint: .bottom), lineWidth: 1.2)
+                // Reflet intérieur doux sous l'encoche, comme une lentille éclairée d'en haut.
+                LinearGradient(stops: [.init(color: .white.opacity(0), location: band),
+                                       .init(color: .white.opacity(0.07), location: band * 1.4),
+                                       .init(color: .white.opacity(0), location: 0.7)],
+                               startPoint: .top, endPoint: .bottom)
+                    .clipShape(shape)
+                    .allowsHitTesting(false)
                 LinearGradient(stops: [.init(color: .black, location: 0),
                                        .init(color: .black, location: band * 0.75),
                                        .init(color: .black.opacity(0), location: min(1, band * 1.5))],

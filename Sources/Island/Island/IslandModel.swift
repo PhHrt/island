@@ -30,8 +30,27 @@ final class IslandModel {
     /// Commande de debug `hold` : l'île reste ouverte même si la souris s'en va (captures d'écran).
     @ObservationIgnored var debugHold = false
 
+    /// Commande de debug `layout-demo:…` : contenu fictif pour vérifier la mise en page dans toutes les
+    /// configurations. Pendant la démo, l'île lit ce contenu ; les providers continuent de mettre à jour l'état
+    /// réel, qui revient dès la fin de la démo.
+    struct LayoutDemo {
+        var nowPlaying: NowPlaying?
+        var agentSessions: [AgentSession] = []
+        var agendaEvent: AgendaEvent?
+        var agendaTasks: [AgendaTask] = []
+        var claudeUsage: ClaudeUsage?
+        var flight: FlightBriefing?
+    }
+    var layoutDemo: LayoutDemo?
+    /// Taille réelle de chaque colonne du Général, mesurée pendant une démo (comparée à la hauteur prévue).
+    @ObservationIgnored var measuredColumns: [GeneralColumn: CGSize] = [:]
+
     // Données des providers
-    var nowPlaying: NowPlaying?
+    var nowPlaying: NowPlaying? {
+        get { if let layoutDemo { return layoutDemo.nowPlaying }; return realNowPlaying }
+        set { realNowPlaying = newValue }
+    }
+    var realNowPlaying: NowPlaying?
     var battery: BatteryState?
     var lyrics: Lyrics?
     var weather: WeatherReport?
@@ -42,14 +61,26 @@ final class IslandModel {
 
     // Activité de Claude Code (hooks), affichée en vue ouverte tant qu'elle est récente.
     // Sessions Claude Code récentes (une ligne chacune), décisions attendues d'abord.
-    var agentSessions: [AgentSession] = []
+    var agentSessions: [AgentSession] {
+        get { if let layoutDemo { return layoutDemo.agentSessions }; return realAgentSessions }
+        set { realAgentSessions = newValue }
+    }
+    var realAgentSessions: [AgentSession] = []
     @ObservationIgnored var jumpToSession: (AgentSession) -> Void = { _ in }
 
     var activityVisible: Bool { Prefs.agentActivity && !agentSessions.isEmpty }
 
     // Agenda et Rappels (EventKit) : réunion en cours ou suivante, rappels du jour.
-    var agendaEvent: AgendaEvent?
-    var agendaTasks: [AgendaTask] = []
+    var agendaEvent: AgendaEvent? {
+        get { if let layoutDemo { return layoutDemo.agendaEvent }; return realAgendaEvent }
+        set { realAgendaEvent = newValue }
+    }
+    var realAgendaEvent: AgendaEvent?
+    var agendaTasks: [AgendaTask] {
+        get { if let layoutDemo { return layoutDemo.agendaTasks }; return realAgendaTasks }
+        set { realAgendaTasks = newValue }
+    }
+    var realAgendaTasks: [AgendaTask] = []
     var calendarAccess: AgendaProvider.Access = .unknown
     var remindersAccess: AgendaProvider.Access = .unknown
     @ObservationIgnored var completeTask: (AgendaTask) -> Void = { _ in }
@@ -74,7 +105,11 @@ final class IslandModel {
     @ObservationIgnored var toggleMicMute: () -> Void = {}
 
     // Quota de l'abonnement Claude (5 heures, 7 jours), relayé par la ligne d'état de Claude Code.
-    var claudeUsage: ClaudeUsage?
+    var claudeUsage: ClaudeUsage? {
+        get { if let layoutDemo { return layoutDemo.claudeUsage }; return realClaudeUsage }
+        set { realClaudeUsage = newValue }
+    }
+    var realClaudeUsage: ClaudeUsage?
 
     // Raccourcis Apple lancés depuis l'île (état par nom, le temps de l'exécution).
     var shortcutStates: [String: ShortcutRunState] = [:]
@@ -144,7 +179,11 @@ final class IslandModel {
     var systemStats: SystemStats?
 
     // Prochain vol de l'agenda et son avis météo (METAR/TAF contre les minima élève).
-    var flight: FlightBriefing?
+    var flight: FlightBriefing? {
+        get { if let layoutDemo { return layoutDemo.flight }; return realFlight }
+        set { realFlight = newValue }
+    }
+    var realFlight: FlightBriefing?
 
     // Saisie au clavier dans l'île (l'île accepte le clavier seulement pendant ce temps).
     enum TextEntry: Equatable { case inbox, clipboard, planFeedback }
@@ -286,7 +325,7 @@ final class IslandModel {
                           height: n.height + Layout.wideTop + onboardingHeight + Layout.pageDots + Layout.wideBottom)
         case .expanded where Prefs.wideLayout:
             let dots: CGFloat = pages.count > 1 && textEntry != .clipboard ? Layout.pageDots : 0
-            return CGSize(width: max(n.width + 2 * Layout.compactWing, wideWidth),
+            return CGSize(width: max(n.width + 2 * Layout.compactWing, expandedWidth),
                           height: n.height + Layout.wideTop + widePageHeight + dots + Layout.wideBottom)
         case .expanded where textEntry == .clipboard:
             // L'historique remplace les blocs le temps de la recherche.
@@ -334,7 +373,31 @@ final class IslandModel {
         return (r.isQuestion ? Layout.inlineQuestion : Layout.inlinePermission) + 10
     }
 
+    /// Largeur maximale de l'île ouverte (selon l'écran).
     var wideWidth: CGFloat { CGFloat(IslandPages.width(forScreenWidth: Double(screenWidth))) }
+
+    /// Largeurs naturelles des deux côtés de la barre du haut (date et météo ; boutons et batterie), mesurées.
+    var statusLeftWidth: CGFloat = 0
+    var statusRightWidth: CGFloat = 0
+
+    /// Largeur minimale : la barre du haut doit tenir (les deux côtés de l'encoche ont la même largeur, celle du
+    /// plus rempli), et jamais moins de 500 points pour garder une silhouette stable (choix de Paul).
+    var minimumWideWidth: CGFloat {
+        let wing = max(statusLeftWidth, statusRightWidth)
+        return max(500, 2 * wing + notch.width + 16 + 2 * Layout.wingInset)
+    }
+
+    /// Largeur de l'île ouverte : celle de la page Général affichée (ses colonnes, sans les étirer), entre le
+    /// minimum et le maximum. Les autres pages, la saisie et les cartes gardent la largeur maximale.
+    var expandedWidth: CGFloat {
+        guard case .general(let i) = currentPage, textEntry == nil, !cameraPreviewOn,
+              !(i == 0 && claudeInline && pendingPermission != nil) else { return wideWidth }
+        let slots = generalColumnPages
+        guard slots.indices.contains(i) else { return max(minimumWideWidth, min(wideWidth, minimumWideWidth)) }
+        let content = slots[i].reduce(0) { $0 + CGFloat($1.points) }
+            + CGFloat(max(slots[i].count - 1, 0)) * CGFloat(IslandPages.columnSpacing + 0.5)
+        return min(wideWidth, max(minimumWideWidth, content + 2 * Layout.wideInset))
+    }
 
     /// Disposition du Général choisie par l'utilisateur (colonnes, contenu, largeur, page).
     var generalLayout: GeneralLayout = Prefs.generalLayout {
@@ -360,9 +423,11 @@ final class IslandModel {
         }
     }
 
-    /// Pages du Général : celles choisies par l'utilisateur, sans les colonnes qui n'ont rien à montrer.
-    var generalColumnPages: [[GeneralLayout.Column]] {
-        generalLayout.pages(where: isColumnShown, available: Double(wideWidth - 2 * Layout.wideInset))
+    /// Pages du Général : celles choisies par l'utilisateur, sans les colonnes qui n'ont rien à montrer ;
+    /// les colonnes peu remplies s'empilent quand la page manque de largeur (voir GeneralLayout.slots).
+    var generalColumnPages: [[GeneralLayout.Slot]] {
+        generalLayout.slots(where: isColumnShown, available: Double(wideWidth - 2 * Layout.wideInset),
+                            height: { Double(self.columnHeight($0)) })
     }
 
     var portalRecent: Bool {
@@ -395,27 +460,34 @@ final class IslandModel {
         }
     }
 
-    /// Hauteur d'une page Général : celle de sa colonne la plus haute (titre compris).
-    func generalHeight(_ columns: [GeneralLayout.Column]) -> CGFloat {
+    /// Hauteur d'une colonne, titre compris.
+    func columnHeight(_ c: GeneralLayout.Column) -> CGFloat {
         let title: CGFloat = 21
-        let heights = columns.map { c -> CGFloat in
-            switch c.kind {
-            case .music:
-                return 100
-            case .today:
-                let event: CGFloat = c.shows(.meeting) && agendaEvent != nil ? 34 : 0
-                let flight: CGFloat = c.shows(.flight) && Prefs.flightWeather && flight != nil ? 48 : 0
-                return title + event + flight + (event > 0 && flight > 0 ? 8 : 0)
-            case .reminders:
-                return title + CGFloat(min(agendaTasks.count, 3)) * 24 + (agendaTasks.count > 3 ? 16 : 0)
-            case .shortcuts:
-                return title + CGFloat(min(Prefs.shortcuts.count, 3)) * 29
-            case .mac:
-                let stats = Prefs.systemStats ? c.contents.intersection([.cpu, .memory, .network]).count : 0
-                return title + CGFloat(stats) * 20 + (c.shows(.quota) && claudeUsage?.fiveHour != nil ? 20 : 0)
-            case .sessions:
-                return title + CGFloat(min(agentSessions.count, IslandPages.sessionsInColumn)) * 26
-            }
+        switch c.kind {
+        case .music:
+            return 100
+        case .today:
+            let event: CGFloat = c.shows(.meeting) && agendaEvent != nil ? 34 : 0
+            let flight: CGFloat = c.shows(.flight) && Prefs.flightWeather && flight != nil ? 48 : 0
+            return title + event + flight + (event > 0 && flight > 0 ? 8 : 0)
+        case .reminders:
+            return title + CGFloat(min(agendaTasks.count, 3)) * 24 + (agendaTasks.count > 3 ? 16 : 0)
+        case .shortcuts:
+            return title + CGFloat(min(Prefs.shortcuts.count, 3)) * 29
+        case .mac:
+            // Une jauge par ligne (22 points, 4 d'écart) : processeur, mémoire, quota 5 h, réseau.
+            let stats = Prefs.systemStats ? c.contents.intersection([.cpu, .memory, .network]).count : 0
+            let rows = stats + (c.shows(.quota) && claudeUsage?.fiveHour != nil ? 1 : 0)
+            return title + CGFloat(rows) * 22 + CGFloat(max(rows - 1, 0)) * 4
+        case .sessions:
+            return title + CGFloat(min(agentSessions.count, IslandPages.sessionsInColumn)) * 26
+        }
+    }
+
+    /// Hauteur d'une page Général : celle de sa place la plus haute (deux colonnes empilées comptent ensemble).
+    func generalHeight(_ slots: [GeneralLayout.Slot]) -> CGFloat {
+        let heights = slots.map { slot in
+            slot.columns.map(columnHeight).reduce(0, +) + CGFloat(GeneralLayout.stackGap) * CGFloat(max(slot.columns.count - 1, 0))
         }
         return max(heights.max() ?? 0, 44) + 4
     }

@@ -20,7 +20,9 @@ struct StatusDateWeather: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
+            // Date courte pour une île plus étroite ; la date complète en infobulle.
+            Text(Date.now, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
+                .help(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).year()))
             if let w = model.weather {
                 HStack(spacing: 4) {
                     Image(systemName: w.symbol)
@@ -47,21 +49,11 @@ struct StatusControls: View {
             if model.isFocusActive {
                 Image(systemName: "moon.fill").foregroundStyle(.indigo).help("Mode Concentration actif")
             }
-            if Prefs.callControls {
-                CallButtons()
-            }
-            if Prefs.prompter {
-                PrompterButton()
-            }
-            if Prefs.quickAdd {
-                QuickAddButton()
-            }
-            if Prefs.clipboardHistory {
-                ClipboardButton()
-            }
-            if Prefs.keepAwakeButton {
+            // La tasse reste visible tant que le Mac est gardé éveillé (c'est un témoin) ; sinon, elle est dans « … ».
+            if Prefs.keepAwakeButton, model.keepAwakeLevel != .off {
                 KeepAwakeButton()
             }
+            MoreMenu()
             OutputMenu()
             AirPlayButton().frame(width: 18, height: 18).help("AirPlay")
             if let b = model.battery {
@@ -181,3 +173,46 @@ struct PortalShelf: View {
         }
     }
 }
+
+/// « … » : les actions moins fréquentes, rangées pour que la barre du haut (et donc l'île) reste étroite.
+struct MoreMenu: View {
+    @Environment(IslandModel.self) private var model
+
+    private var isEmpty: Bool {
+        !Prefs.prompter && !Prefs.quickAdd && !Prefs.clipboardHistory && !Prefs.keepAwakeButton
+    }
+
+    var body: some View {
+        if !isEmpty {
+            Menu {
+                if Prefs.quickAdd {
+                    Button("Ajouter une tâche dans l'Inbox", systemImage: "plus.circle") { model.beginTextEntry(.inbox) }
+                        .keyboardShortcut("i", modifiers: [.command, .option])
+                }
+                if Prefs.clipboardHistory {
+                    Button("Historique du presse-papiers", systemImage: "doc.on.clipboard") { model.beginTextEntry(.clipboard) }
+                        .keyboardShortcut("v", modifiers: [.command, .option])
+                }
+                if Prefs.prompter {
+                    Button("Prompteur", systemImage: "text.aligncenter") { model.startPrompter() }
+                }
+                if Prefs.keepAwakeButton {
+                    Menu("Garder le Mac éveillé", systemImage: "cup.and.saucer") {
+                        Button("Jusqu'à ce que je l'arrête") { model.setKeepAwake(nil) }
+                        ForEach(KeepAwake.durations.indices, id: \.self) { i in
+                            let d = KeepAwake.durations[i]
+                            Button(KeepAwake.durationLabel(d)) { model.setKeepAwake(d) }
+                        }
+                    }
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle").foregroundStyle(.secondary)
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("Plus d'actions")
+        }
+    }
+}
+

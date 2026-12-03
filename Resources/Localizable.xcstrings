@@ -4,6 +4,22 @@
     "": {},
     " · max %lld°": {},
     " · min %lld°": {},
+    "%@ : %lld %%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$lld%%"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ : %2$lld %%"
+          }
+        }
+      }
+    },
     "%@ attend ton accord": {
       "localizations": {
         "en": {
@@ -46,16 +62,16 @@
     },
     "%@ · revenir à la session (%@)": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ · revenir à la session (%2$@)"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · back to the session (%2$@)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · revenir à la session (%2$@)"
           }
         }
       }
@@ -690,6 +706,16 @@
         }
       }
     },
+    "Bon": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good"
+          }
+        }
+      }
+    },
     "Bouton prompteur dans l'île ouverte": {
       "localizations": {
         "en": {
@@ -760,7 +786,16 @@
         }
       }
     },
-    "CPU": {},
+    "CPU": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU"
+          }
+        }
+      }
+    },
     "Calendrier": {
       "localizations": {
         "en": {
@@ -1384,6 +1419,26 @@
         }
       }
     },
+    "Excellent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excellent"
+          }
+        }
+      }
+    },
+    "Faible": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weak"
+          }
+        }
+      }
+    },
     "Fermer l'aperçu": {
       "localizations": {
         "en": {
@@ -1430,6 +1485,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Text, Markdown, RTF or Word files. The text stays on this Mac."
+          }
+        }
+      }
+    },
+    "Filaire": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wired"
           }
         }
       }
@@ -1581,6 +1646,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clipboard history (⌥⌘V)"
+          }
+        }
+      }
+    },
+    "Hors ligne": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline"
           }
         }
       }
@@ -2139,6 +2214,16 @@
         }
       }
     },
+    "Moyen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fair"
+          }
+        }
+      }
+    },
     "Muet": {
       "localizations": {
         "en": {
@@ -2635,6 +2720,16 @@
         }
       }
     },
+    "Plus d'actions": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More actions"
+          }
+        }
+      }
+    },
     "Plus tard": {
       "localizations": {
         "en": {
@@ -2867,6 +2962,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your Claude plan quota, reported by Claude Code %@"
+          }
+        }
+      }
+    },
+    "RAM": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAM"
           }
         }
       }
@@ -3280,6 +3385,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Network"
+          }
+        }
+      }
+    },
+    "Réseau : %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network: %@"
           }
         }
       }
@@ -4472,6 +4587,7 @@
         }
       }
     },
+    "–": {},
     "⌥⌘I : ajout rapide.": {
       "localizations": {
         "en": {

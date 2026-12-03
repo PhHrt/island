@@ -27,14 +27,26 @@ struct WideExpandedView: View {
                         .buttonStyle(.plain)
                         .help(String(localized: "Modifier le Général"))
                     }
-                    Spacer(minLength: 0)
+                    // Micro et caméra à gauche : les deux côtés de l'encoche s'équilibrent, l'île rétrécit.
+                    if Prefs.callControls {
+                        HStack(spacing: 8) { CallButtons() }
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
                 }
+                .fixedSize()
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { model.statusLeftWidth = $0 }
                 .frame(width: wing, alignment: .leading)
                 Spacer(minLength: 0)
-                StatusControls().frame(width: wing, alignment: .trailing)
+                StatusControls()
+                    .fixedSize()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { model.statusRightWidth = $0 }
+                    .frame(width: wing, alignment: .trailing)
             }
             .padding(.horizontal, Layout.wingInset - Layout.wideInset)
             .frame(width: width - 2 * Layout.wideInset, height: model.notch.height)
+            // La barre du haut est toujours sur la bande noire de l'encoche, même en thème clair : texte clair.
+            .environment(\.colorScheme, .dark)
 
             if model.editingGeneral {
                 GeneralEditor()
@@ -92,7 +104,7 @@ struct WideExpandedView: View {
                             .transition(.opacity.combined(with: .offset(y: -6)))
                     }
                     if columns.indices.contains(i) {
-                        GeneralPageView(columns: columns[i])
+                        GeneralPageView(slots: columns[i])
                     } else if !(i == 0 && model.claudeInline) {
                         NothingPlaying()
                     }
@@ -151,35 +163,56 @@ struct PageDots: View {
 }
 
 /// Page Général : les colonnes côte à côte, séparées d'un filet.
+/// Deux colonnes peu remplies peuvent partager une place, l'une sous l'autre (empilement automatique).
 struct GeneralPageView: View {
-    let columns: [GeneralLayout.Column]
+    @Environment(IslandModel.self) private var model
+    let slots: [GeneralLayout.Slot]
+    /// Chaque colonne garde son identité d'une disposition à l'autre : quand deux colonnes s'empilent ou se
+    /// séparent, elles glissent à leur nouvelle place au lieu d'apparaître d'un coup.
+    @Namespace private var space
 
     var body: some View {
         GeometryReader { geo in
-            let scale = Self.scale(for: columns, available: geo.size.width)
+            let scale = Self.scale(for: slots, available: geo.size.width)
             HStack(alignment: .top, spacing: 0) {
-                ForEach(Array(columns.enumerated()), id: \.element.id) { index, column in
+                // Peu de contenu dans une île à sa largeur minimale : les colonnes se centrent au lieu de laisser
+                // un vide à droite.
+                Spacer(minLength: 0)
+                ForEach(Array(slots.enumerated()), id: \.element.id) { index, slot in
                     if index > 0 {
                         Rectangle().fill(.primary.opacity(0.08)).frame(width: 0.5)
                             .padding(.horizontal, IslandPages.columnSpacing / 2)
                     }
-                    GeneralColumnView(column: column)
-                        .frame(width: column.points * scale, alignment: .topLeading)
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(slot.columns.enumerated()), id: \.element.id) { row, column in
+                            if row > 0 {
+                                Rectangle().fill(.primary.opacity(0.08)).frame(height: 0.5)
+                                    .padding(.vertical, (GeneralLayout.stackGap - 0.5) / 2)
+                            }
+                            GeneralColumnView(column: column)
+                                .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                                    if model.layoutDemo != nil { model.measuredColumns[column.kind] = size }
+                                }
+                                .matchedGeometryEffect(id: column.id, in: space)
+                        }
+                    }
+                    .frame(width: slot.points * scale, alignment: .topLeading)
                 }
                 Spacer(minLength: 0)
             }
+            .animation(.spring(duration: 0.45, bounce: 0.12), value: slots.map(\.id))
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
-    /// Largeurs calculées ici plutôt que laissées à SwiftUI, qui laissait déborder la dernière colonne :
-    /// les colonnes s'élargissent jusqu'à 25 % pour remplir la page, et se resserrent toutes ensemble autant
-    /// qu'il le faut pour tenir dans l'île (une page réglée trop pleine reste entière).
-    static func scale(for columns: [GeneralLayout.Column], available: CGFloat) -> CGFloat {
-        let total = columns.reduce(0) { $0 + $1.points }
+    /// Largeurs calculées ici plutôt que laissées à SwiftUI, qui laissait déborder la dernière colonne.
+    /// L'île prend la largeur de ses colonnes : elles ne s'étirent pas, et ne se resserrent ensemble que si
+    /// la page dépasse la largeur maximale de l'île.
+    static func scale(for slots: [GeneralLayout.Slot], available: CGFloat) -> CGFloat {
+        let total = slots.reduce(0) { $0 + $1.points }
         guard total > 0 else { return 1 }
-        let gaps = CGFloat(max(0, columns.count - 1)) * (IslandPages.columnSpacing + 0.5)
-        return min(1.25, max(0, available - gaps) / total)
+        let gaps = CGFloat(max(0, slots.count - 1)) * (IslandPages.columnSpacing + 0.5)
+        return min(1, max(0, available - gaps) / total)
     }
 }
 
@@ -317,51 +350,73 @@ struct MacColumn: View {
     let column: GeneralLayout.Column
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        // Petites jauges rondes l'une sous l'autre, chacune avec sa légende à côté : la colonne reste étroite
+        // et occupe la hauteur de la page. Le réseau dit sa qualité en un mot.
+        VStack(alignment: .leading, spacing: 4) {
             if Prefs.systemStats {
                 let s = model.systemStats
                 if column.shows(.cpu) {
-                    gauge("cpu", String(localized: "Processeur"), s?.cpu, SystemStatsRow.tint(s?.cpu ?? 0))
+                    ring(String(localized: "CPU"), String(localized: "Processeur"), s?.cpu, SystemStatsRow.tint(s?.cpu ?? 0))
                 }
                 if column.shows(.memory) {
-                    gauge("memorychip", String(localized: "Mémoire"), s?.memory, SystemStatsRow.tint(s?.pressure ?? .normal))
-                }
-                if column.shows(.network) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "network").foregroundStyle(.secondary).frame(width: 16)
-                        Text("↓ " + (s.map { SystemStats.rateLabel($0.download) } ?? "–"))
-                        Text("↑ " + (s.map { SystemStats.rateLabel($0.upload) } ?? "–"))
-                    }
-                    .minimumScaleFactor(0.8)
-                    .foregroundStyle(.secondary)
+                    ring(String(localized: "RAM"), String(localized: "Mémoire"), s?.memory, SystemStatsRow.tint(s?.pressure ?? .normal))
                 }
             }
             if column.shows(.quota), let usage = model.claudeUsage, let w = usage.fiveHour {
-                gauge("gauge.with.dots.needle.50percent", String(localized: "Quota Claude sur 5 heures"), w.percent / 100,
-                      ClaudeUsageRow.tint(w.percent), label: "5 h")
+                ring("5 h", String(localized: "Quota Claude sur 5 heures"), w.percent / 100, ClaudeUsageRow.tint(w.percent))
+            }
+            if Prefs.systemStats, column.shows(.network) {
+                network(model.systemStats?.network)
             }
         }
-        .font(.system(size: 11, weight: .medium, design: .rounded))
         .monospacedDigit()
-        .lineLimit(1)
     }
 
-    private func gauge(_ symbol: String, _ help: String, _ value: Double?, _ tint: Color, label: String? = nil) -> some View {
-        HStack(spacing: 7) {
-            Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 16)
-            Capsule().fill(.primary.opacity(0.12))
-                .frame(height: 4)
-                .overlay(alignment: .leading) {
-                    GeometryReader { g in
-                        Capsule().fill(tint).frame(width: g.size.width * min(1, max(0, value ?? 0)))
-                    }
-                }
-                .frame(height: 4)
-            Text(value.map { String(localized: "\(Int(($0 * 100).rounded())) %") } ?? "–").frame(width: 36, alignment: .trailing)
+    private func item<Top: View>(_ caption: String, @ViewBuilder top: () -> Top) -> some View {
+        HStack(spacing: 6) {
+            top().frame(width: 22, height: 22)
+            Text(caption)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
-        .animation(.easeOut(duration: 0.4), value: value)
-        .help(label.map { "\(help) (\($0))" } ?? help)
     }
+
+    private func ring(_ caption: String, _ help: String, _ value: Double?, _ tint: Color) -> some View {
+        item(caption) {
+            ZStack {
+                Circle().stroke(.primary.opacity(0.12), lineWidth: 2.5)
+                Circle()
+                    .trim(from: 0, to: min(1, max(0, value ?? 0)))
+                    .stroke(tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text(value.map { "\(Int(($0 * 100).rounded()))" } ?? "–")
+                    .font(.system(size: 8.5, weight: .semibold, design: .rounded))
+            }
+            .animation(.easeOut(duration: 0.4), value: value)
+        }
+        .help(value.map { String(localized: "\(help) : \(Int(($0 * 100).rounded())) %") } ?? help)
+    }
+
+    private func network(_ quality: NetworkQuality?) -> some View {
+        let q = quality ?? .good
+        return item(q.label) {
+            ZStack {
+                Circle().fill(.primary.opacity(0.08))
+                switch q {
+                case .wired: Image(systemName: "cable.connector").font(.system(size: 10, weight: .semibold))
+                case .offline: Image(systemName: "wifi.slash").font(.system(size: 10, weight: .semibold)).foregroundStyle(.red)
+                default:
+                    Image(systemName: "wifi", variableValue: Double(q.bars) / 3)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(q == .poor ? AnyShapeStyle(.orange) : AnyShapeStyle(.primary))
+                }
+            }
+        }
+        .help(String(localized: "Réseau : \(q.label)"))
+    }
+
 }
 
 /// Page Claude : autorisation, question à choix ou plan, en pleine largeur.
