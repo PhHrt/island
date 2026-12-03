@@ -264,6 +264,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     self.model.runShortcut(String(command.dropFirst("shortcut:".count)))
                 case "prompter": self.model.prompterOn ? self.model.stopPrompter() : self.model.startPrompter()
                 case "prompter-pause": self.model.togglePrompterPause()
+                case _ where command.hasPrefix("layout-demo:"):
+                    let spec = String(command.dropFirst("layout-demo:".count))
+                    self.model.startLayoutDemo(spec)
+                    // Laisser l'île s'ouvrir et se dessiner avant de mesurer.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        DebugLog.write(self.model.layoutReport(spec: spec))
+                    }
+                case "layout-demo-end": self.model.endLayoutDemo()
                 case "hold":
                     // L'île reste ouverte pour une capture : `screencapture -l <fenêtre>` ne montre qu'elle.
                     self.model.debugHold.toggle()

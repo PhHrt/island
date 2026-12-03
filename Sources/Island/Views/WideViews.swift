@@ -45,6 +45,8 @@ struct WideExpandedView: View {
             }
             .padding(.horizontal, Layout.wingInset - Layout.wideInset)
             .frame(width: width - 2 * Layout.wideInset, height: model.notch.height)
+            // La barre du haut est toujours sur la bande noire de l'encoche, même en thème clair : texte clair.
+            .environment(\.colorScheme, .dark)
 
             if model.editingGeneral {
                 GeneralEditor()
@@ -163,6 +165,7 @@ struct PageDots: View {
 /// Page Général : les colonnes côte à côte, séparées d'un filet.
 /// Deux colonnes peu remplies peuvent partager une place, l'une sous l'autre (empilement automatique).
 struct GeneralPageView: View {
+    @Environment(IslandModel.self) private var model
     let slots: [GeneralLayout.Slot]
     /// Chaque colonne garde son identité d'une disposition à l'autre : quand deux colonnes s'empilent ou se
     /// séparent, elles glissent à leur nouvelle place au lieu d'apparaître d'un coup.
@@ -172,6 +175,9 @@ struct GeneralPageView: View {
         GeometryReader { geo in
             let scale = Self.scale(for: slots, available: geo.size.width)
             HStack(alignment: .top, spacing: 0) {
+                // Peu de contenu dans une île à sa largeur minimale : les colonnes se centrent au lieu de laisser
+                // un vide à droite.
+                Spacer(minLength: 0)
                 ForEach(Array(slots.enumerated()), id: \.element.id) { index, slot in
                     if index > 0 {
                         Rectangle().fill(.primary.opacity(0.08)).frame(width: 0.5)
@@ -184,6 +190,9 @@ struct GeneralPageView: View {
                                     .padding(.vertical, (GeneralLayout.stackGap - 0.5) / 2)
                             }
                             GeneralColumnView(column: column)
+                                .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                                    if model.layoutDemo != nil { model.measuredColumns[column.kind] = size }
+                                }
                                 .matchedGeometryEffect(id: column.id, in: space)
                         }
                     }

@@ -30,8 +30,27 @@ final class IslandModel {
     /// Commande de debug `hold` : l'île reste ouverte même si la souris s'en va (captures d'écran).
     @ObservationIgnored var debugHold = false
 
+    /// Commande de debug `layout-demo:…` : contenu fictif pour vérifier la mise en page dans toutes les
+    /// configurations. Pendant la démo, l'île lit ce contenu ; les providers continuent de mettre à jour l'état
+    /// réel, qui revient dès la fin de la démo.
+    struct LayoutDemo {
+        var nowPlaying: NowPlaying?
+        var agentSessions: [AgentSession] = []
+        var agendaEvent: AgendaEvent?
+        var agendaTasks: [AgendaTask] = []
+        var claudeUsage: ClaudeUsage?
+        var flight: FlightBriefing?
+    }
+    var layoutDemo: LayoutDemo?
+    /// Taille réelle de chaque colonne du Général, mesurée pendant une démo (comparée à la hauteur prévue).
+    @ObservationIgnored var measuredColumns: [GeneralColumn: CGSize] = [:]
+
     // Données des providers
-    var nowPlaying: NowPlaying?
+    var nowPlaying: NowPlaying? {
+        get { if let layoutDemo { return layoutDemo.nowPlaying }; return realNowPlaying }
+        set { realNowPlaying = newValue }
+    }
+    var realNowPlaying: NowPlaying?
     var battery: BatteryState?
     var lyrics: Lyrics?
     var weather: WeatherReport?
@@ -42,14 +61,26 @@ final class IslandModel {
 
     // Activité de Claude Code (hooks), affichée en vue ouverte tant qu'elle est récente.
     // Sessions Claude Code récentes (une ligne chacune), décisions attendues d'abord.
-    var agentSessions: [AgentSession] = []
+    var agentSessions: [AgentSession] {
+        get { if let layoutDemo { return layoutDemo.agentSessions }; return realAgentSessions }
+        set { realAgentSessions = newValue }
+    }
+    var realAgentSessions: [AgentSession] = []
     @ObservationIgnored var jumpToSession: (AgentSession) -> Void = { _ in }
 
     var activityVisible: Bool { Prefs.agentActivity && !agentSessions.isEmpty }
 
     // Agenda et Rappels (EventKit) : réunion en cours ou suivante, rappels du jour.
-    var agendaEvent: AgendaEvent?
-    var agendaTasks: [AgendaTask] = []
+    var agendaEvent: AgendaEvent? {
+        get { if let layoutDemo { return layoutDemo.agendaEvent }; return realAgendaEvent }
+        set { realAgendaEvent = newValue }
+    }
+    var realAgendaEvent: AgendaEvent?
+    var agendaTasks: [AgendaTask] {
+        get { if let layoutDemo { return layoutDemo.agendaTasks }; return realAgendaTasks }
+        set { realAgendaTasks = newValue }
+    }
+    var realAgendaTasks: [AgendaTask] = []
     var calendarAccess: AgendaProvider.Access = .unknown
     var remindersAccess: AgendaProvider.Access = .unknown
     @ObservationIgnored var completeTask: (AgendaTask) -> Void = { _ in }
@@ -74,7 +105,11 @@ final class IslandModel {
     @ObservationIgnored var toggleMicMute: () -> Void = {}
 
     // Quota de l'abonnement Claude (5 heures, 7 jours), relayé par la ligne d'état de Claude Code.
-    var claudeUsage: ClaudeUsage?
+    var claudeUsage: ClaudeUsage? {
+        get { if let layoutDemo { return layoutDemo.claudeUsage }; return realClaudeUsage }
+        set { realClaudeUsage = newValue }
+    }
+    var realClaudeUsage: ClaudeUsage?
 
     // Raccourcis Apple lancés depuis l'île (état par nom, le temps de l'exécution).
     var shortcutStates: [String: ShortcutRunState] = [:]
@@ -144,7 +179,11 @@ final class IslandModel {
     var systemStats: SystemStats?
 
     // Prochain vol de l'agenda et son avis météo (METAR/TAF contre les minima élève).
-    var flight: FlightBriefing?
+    var flight: FlightBriefing? {
+        get { if let layoutDemo { return layoutDemo.flight }; return realFlight }
+        set { realFlight = newValue }
+    }
+    var realFlight: FlightBriefing?
 
     // Saisie au clavier dans l'île (l'île accepte le clavier seulement pendant ce temps).
     enum TextEntry: Equatable { case inbox, clipboard, planFeedback }

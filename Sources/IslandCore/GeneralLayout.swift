@@ -150,11 +150,13 @@ public struct GeneralLayout: Codable, Equatable, Sendable {
     public static let stackMinLimit: Double = 120
 
     /// Pages en places, avec empilement automatique (choix de Paul, 3 décembre 2026) : le but est une île
-    /// aussi petite que possible.
-    /// 1. Les deux colonnes les plus légères (jamais la musique) s'empilent dès que la pile reste assez basse
-    ///    (la colonne la plus haute de la page, ou 120 points), et ainsi de suite.
-    /// 2. Une colonne de la page 2 remonte si elle tient dans la largeur maximale, à côté ou empilée sur une
-    ///    colonne légère.
+    /// aussi petite que possible, sans jamais couper le contenu en resserrant les colonnes.
+    /// 1. Une page se range ainsi : colonnes côte à côte, puis les deux plus légères (jamais la musique)
+    ///    s'empilent tant que la pile reste assez basse (la colonne la plus haute de la page, ou 120 points).
+    /// 2. Si la page dépasse quand même la largeur de l'île, sa dernière colonne passe à la page suivante
+    ///    (et ainsi de suite) ; une page garde toujours au moins une colonne.
+    /// 3. La page 1 accueille ensuite, dans l'ordre, les colonnes suivantes tant qu'elle tient encore
+    ///    (empilées ou à côté, selon ce que le rangement trouve de plus étroit).
     /// - Parameters:
     ///   - height: hauteur de chaque colonne (titre compris), en points.
     public func slots(where include: (Column) -> Bool = { _ in true }, available: Double,
@@ -163,61 +165,58 @@ public struct GeneralLayout: Codable, Equatable, Sendable {
         var pages = pageNumbers.map { n in columns.filter { $0.page == n && include($0) } }.filter { !$0.isEmpty }
         guard !pages.isEmpty else { return [] }
 
-        func used(_ slots: [Slot]) -> Double {
-            slots.reduce(0) { $0 + $1.points } + spacing * Double(max(slots.count - 1, 0))
+        func pack(_ cols: [Column]) -> [Slot] {
+            Self.pack(cols, spacing: spacing, height: height)
         }
-        func slotHeight(_ s: Slot) -> Double {
-            s.columns.reduce(0) { $0 + height($1) } + Self.stackGap * Double(max(s.columns.count - 1, 0))
+        func fits(_ cols: [Column]) -> Bool {
+            Self.width(of: pack(cols), spacing: spacing) <= available
         }
-        func limit(_ slots: [Slot]) -> Double {
-            max(Self.stackMinLimit, slots.map(slotHeight).max() ?? 0)
-        }
-        func stackable(_ s: Slot) -> Bool { !s.isStacked && s.columns.first?.kind != .music }
 
-        /// Empile la paire la plus légère ; faux s'il n'y en a aucune qui tienne.
-        func stackLightestPair(_ slots: inout [Slot]) -> Bool {
-            let cap = limit(slots)
+        // 2. Débordement : la dernière colonne passe à la page suivante.
+        var p = 0
+        while p < pages.count {
+            while pages[p].count > 1, !fits(pages[p]) {
+                let moved = pages[p].removeLast()
+                if p + 1 < pages.count { pages[p + 1].insert(moved, at: 0) } else { pages.append([moved]) }
+            }
+            p += 1
+        }
+        // 3. La page 1 reprend, dans l'ordre, ce qui tient encore.
+        if pages.count > 1 {
+            while let next = pages[1].first, fits(pages[0] + [next]) {
+                pages[0].append(next)
+                pages[1].removeFirst()
+            }
+        }
+        return pages.filter { !$0.isEmpty }.map(pack)
+    }
+
+    /// Range des colonnes en places : côte à côte, puis empile les deux plus légères tant que la pile reste
+    /// assez basse. Jamais la musique dans une pile, jamais plus de deux colonnes par pile.
+    static func pack(_ cols: [Column], spacing: Double = IslandPages.columnSpacing, height: (Column) -> Double) -> [Slot] {
+        var slots = cols.map { Slot([$0]) }
+        func slotHeight(_ s: Slot) -> Double {
+            s.columns.reduce(0) { $0 + height($1) } + stackGap * Double(max(s.columns.count - 1, 0))
+        }
+        // La plus haute colonne seule de la page fixe la hauteur qu'une pile peut atteindre.
+        let cap = max(stackMinLimit, cols.map(height).max() ?? 0)
+        while true {
             var best: (i: Int, j: Int, h: Double)?
-            for i in slots.indices where stackable(slots[i]) {
-                for j in slots.indices where j > i && stackable(slots[j]) {
-                    let h = slotHeight(slots[i]) + slotHeight(slots[j]) + Self.stackGap
+            for i in slots.indices where !slots[i].isStacked && slots[i].columns[0].kind != .music {
+                for j in slots.indices where j > i && !slots[j].isStacked && slots[j].columns[0].kind != .music {
+                    let h = slotHeight(slots[i]) + slotHeight(slots[j]) + stackGap
                     if h <= cap, h < (best?.h ?? .infinity) { best = (i, j, h) }
                 }
             }
-            guard let best else { return false }
+            guard let best else { return slots }
             slots[best.i].columns += slots[best.j].columns
             slots.remove(at: best.j)
-            return true
         }
+    }
 
-        var result: [[Slot]] = pages.map { $0.map { Slot([$0]) } }
-        while stackLightestPair(&result[0]) {}
-        // Remonter des colonnes de la page 2, dans l'ordre, tant qu'elles tiennent : d'abord empilées sur une
-        // colonne légère (sans élargir l'île), sinon à côté si la largeur maximale le permet.
-        if result.count >= 2 {
-            var rest: [Slot] = []
-            for slot in result[1] {
-                guard rest.isEmpty, let column = slot.columns.first else { rest.append(slot); continue }
-                let cap = limit(result[0])
-                let onto = result[0].indices
-                    .filter { stackable(result[0][$0]) && column.kind != .music
-                        && slotHeight(result[0][$0]) + Self.stackGap + height(column) <= cap }
-                    .min { slotHeight(result[0][$0]) < slotHeight(result[0][$1]) }
-                if let onto {
-                    result[0][onto].columns.append(column)
-                } else if used(result[0]) + spacing + column.points <= available {
-                    result[0].append(slot)
-                    while stackLightestPair(&result[0]) {}
-                } else {
-                    rest.append(slot)
-                }
-            }
-            result[1] = rest
-        }
-        for p in result.indices.dropFirst() {
-            while stackLightestPair(&result[p]) {}
-        }
-        return result.filter { !$0.isEmpty }
+    /// Largeur d'une rangée de places, écarts compris.
+    static func width(of slots: [Slot], spacing: Double = IslandPages.columnSpacing) -> Double {
+        slots.reduce(0) { $0 + $1.points } + spacing * Double(max(slots.count - 1, 0))
     }
 
     // MARK: Édition
